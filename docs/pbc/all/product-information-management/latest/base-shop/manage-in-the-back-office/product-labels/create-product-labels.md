@@ -47,9 +47,10 @@ Review the [reference information](#reference-information-create-product-labels)
 9. In the **STORE RELATION** pane, select one or more stores.
 10. In the **TRANSLATIONS** pane, enter a **NAME** for each locale.
 11. Click **Next**.
-    This opens the **Products** tab.
 
     ![The Settings tab of the Create a Product Label page with the GENERAL, BEHAVIOR, STORE RELATION, and TRANSLATIONS panes filled in and the Next button highlighted](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-tab.png)
+
+    This opens the **Products** tab.
 
 12. In the **Available products** subtab, select one or more products to assign the label to.
 

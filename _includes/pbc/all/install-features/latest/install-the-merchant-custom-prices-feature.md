@@ -19,7 +19,7 @@ Install the required features:
 Install the required modules using Composer:
 
 ```bash
-composer require spryker-feature/merchant-custom-prices:"{{page.release_tag}}" spryker/price-product-merchant-relationship-gui:"^1.5.2" --update-with-dependencies
+composer require spryker-feature/merchant-custom-prices:"{{page.release_tag}}" --update-with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -42,6 +42,7 @@ Adjust the schema definition so that entity changes can trigger events:
 | AFFECTED ENTITY | TRIGGERED EVENTS |
 | --- | --- |
 | spy_price_product_merchant_relationship | Entity.spy_price_product_merchant_relationship.create<br>Entity.spy_price_product_merchant_relationship.update<br>Entity.spy_price_product_merchant_relationship.delete |
+| spy_merchant_relationship_to_company_business_unit | Entity.spy_merchant_relationship_to_company_business_unit.create<br>Entity.spy_merchant_relationship_to_company_business_unit.update<br>Entity.spy_merchant_relationship_to_company_business_unit.delete |
 
 **src/Pyz/Zed/PriceProductMerchantRelationship/Persistence/Propel/Schema/spy_price_product_merchant_relationship.schema.xml**
 
@@ -57,6 +58,25 @@ Adjust the schema definition so that entity changes can trigger events:
 		<behavior name="event">
 			<parameter name="spy_price_product_merchant_relationship_all" column="*"/>
 		</behavior>
+    </table>
+
+</database>
+```
+
+**src/Pyz/Zed/MerchantRelationship/Persistence/Propel/Schema/spy_merchant_relationship.schema.xml**
+
+```xml
+<?xml version="1.0"?>
+<database xmlns="spryker:schema-01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          name="zed"
+          xsi:schemaLocation="spryker:schema-01 https://static.spryker.com/schema-01.xsd"
+          namespace="Orm\Zed\MerchantRelationship\Persistence"
+          package="src.Orm.Zed.MerchantRelationship.Persistence">
+
+    <table name="spy_merchant_relationship_to_company_business_unit">
+        <behavior name="event">
+            <parameter name="spy_merchant_relationship_to_company_business_unit_all" column="*"/>
+        </behavior>
     </table>
 
 </database>
@@ -81,6 +101,7 @@ Make sure that the following changes in transfer objects have been applied:
 {% endinfo_block %}
 
 {% info_block warningBox "Verification" %}
+
 Make sure that the following changes have been applied by checking your database.
 
 | TRANSFER | TYPE | EVENT |
@@ -98,6 +119,7 @@ Make sure that the changes were implemented successfully. For this purpose, trig
 | CLASS PATH | METHOD NAME |
 | --- | --- |
 | src/Orm/Zed/PriceProductMerchantRelationship/Persistence/Base/SpyPriceProductMerchantRelationship.php | prepareSaveEventName()<br>addSaveEventToMemory()  <br>addDeleteEventToMemory()|
+| src/Orm/Zed/MerchantRelationship/Persistence/Base/SpyMerchantRelationshipToCompanyBusinessUnit.php | prepareSaveEventName()<br>addSaveEventToMemory()<br>addDeleteEventToMemory() |
 
 {% endinfo_block %}
 
@@ -128,26 +150,26 @@ use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Eve
 
 class EventDependencyProvider extends SprykerEventDependencyProvider
 {
-	public function getEventSubscriberCollection(): EventSubscriberCollectionInterface
-		{
-			$eventSubscriberCollection = parent::getEventSubscriberCollection();
-			$eventSubscriberCollection->add(new PriceProductMerchantRelationshipStorageEventSubscriber());
+    public function getEventSubscriberCollection(): EventSubscriberCollectionInterface
+    {
+        $eventSubscriberCollection = parent::getEventSubscriberCollection();
+        $eventSubscriberCollection->add(new PriceProductMerchantRelationshipStorageEventSubscriber());
 
-			return $eventSubscriberCollection;
-		}
+        return $eventSubscriberCollection;
+    }
 }
 ```
 
 {% info_block warningBox "Verification" %}
 
-Make sure when prices are exported, created, updated, or deleted manually in Zed UI, they are exported (or removed to the key-value store (Redis or Valkey) accordingly.
+After you import data in [Import data](#import-price-product-merchant-relationships), make sure that the imported prices are exported to the key-value store (Redis or Valkey). After you add the price form plugins in [Set up behavior](#set-up-merchant-relationship-related-price-handling), make sure that prices you create, update, or delete in the Back Office are exported to or removed from the key-value store.
 
 | STORAGE TYPE                      | TARGET ENTITY | EXAMPLE EXPECTED DATA IDENTIFIER |
 |-----------------------------------| --- | --- |
 | Key-value store (Redis or Valkey) | Product Abstract Price | kv:price_product_abstract_merchant_relationship:de:1:1 |
 | Key-value store (Redis or Valkey) | Product Concrete Price | kv:price_product_concrete_merchant_relationship:de:1:1 |
 
- {% endinfo_block %}
+{% endinfo_block %}
 
 **Example Expected Data Fragment: Product Abstract Price**
 
@@ -244,7 +266,7 @@ class EventBehaviorDependencyProvider extends SprykerEventBehaviorDependencyProv
 
 {% info_block warningBox "Verification" %}
 
-Run `console publish:trigger-events -r price_product_abstract_merchant_relationship,price_product_concrete_merchant_relationship`. After the event queue is processed, make sure that the `spy_price_product_abstract_merchant_relationship_storage` and `spy_price_product_concrete_merchant_relationship_storage` tables contain the merchant relationship prices.
+After you import data in [Import data](#import-price-product-merchant-relationships), run `console publish:trigger-events -r price_product_abstract_merchant_relationship,price_product_concrete_merchant_relationship`. After the event queue is processed, make sure that the `spy_price_product_abstract_merchant_relationship_storage` and `spy_price_product_concrete_merchant_relationship_storage` tables contain the imported prices.
 
 {% endinfo_block %}
 
@@ -499,6 +521,7 @@ class PriceProductDependencyProvider extends SprykerPriceProductDependencyProvid
 	protected function getPriceProductDecisionPlugins(): array
 	{
 		return [
+			// Keep MerchantRelationshipPriceProductFilterPlugin before other filter plugins, for example PriceProductVolumeFilterPlugin.
 			new MerchantRelationshipPriceProductFilterPlugin(),
 		];
 	}
@@ -531,13 +554,14 @@ class PriceProductStorageDependencyProvider extends SprykerPriceProductStorageDe
 
 {% info_block warningBox "Verification" %}
 
-Make sure that there is the **Merchant Price Dimension** drop-down in the Back Office on the **Price & Tax** tab of the abstract product edit page and on the **Price & Stock** tab of the product variant edit page. When you select some Merchant Relationship, the current page should be reloaded and the prices table should display prices from the selected Merchant Relationship if they exist or an empty table should be displayed when they do not exist. Make sure that when you added/changed prices for some Merchant Relationship, they appear after submitting the form and reloading the page. Make sure that key-value store (Redis or Valkey) keys are updated/created for this product and business units are assigned to the selected MR.
+Make sure that the **Merchant Price Dimension** drop-down is displayed on the **Price & Tax** tab of the abstract product edit page and on the **Price & Stock** tab of the product variant edit page. When you select a merchant relationship, the page reloads and the prices table shows the prices of that merchant relationship, or an empty table if it has none. When you add or change prices for a merchant relationship and save the form, the prices are displayed after the page reloads, and the key-value store (Redis or Valkey) keys of this product are created or updated for the business units assigned to that merchant relationship.
 
 {% endinfo_block %}
 
 {% info_block warningBox "Verification" %}
 
 Make sure that a logged in user, who belongs to a company business unit and that business unit is assigned to some Merchant Relationship with specified prices, sees Merchant Relationship prices on the Catalog and on the Product page.<br>Make sure that this user sees MIN price if their business unit is assigned to multiple Merchant Relationships with different prices for the same product.
+
 {% endinfo_block %}
 
 ### Ensure compatibility

@@ -43,18 +43,18 @@ Review the [reference information](#reference-information-create-product-labels)
 5. To make the product label active after creating it, select the **IS ACTIVE** checkbox.
 6. In the **BEHAVIOR** pane, select a **VALID FROM** date.
 7. Select a **VALID TO** date.
-8. Select the **IS EXCLUSIVE** checkbox.
+8. Optional: To display only this label on the products it is assigned to, select the **IS EXCLUSIVE** checkbox.
 9. In the **STORE RELATION** pane, select one or more stores.
 10. In the **TRANSLATIONS** pane, enter a **NAME** for each locale.
 11. Click **Next**.
 
-    ![The Settings tab of the Create a Product Label page with the GENERAL, BEHAVIOR, STORE RELATION, and TRANSLATIONS panes filled in and the Next button highlighted](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-tab.png)
+    ![The TRANSLATIONS pane and the footer of the Settings tab on the Create a Product Label page, with Save on the left and the Next button highlighted on the right](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-next.png)
 
     This opens the **Products** tab.
 
-12. In the **Available products** subtab, select one or more products to assign the label to.
+12. In the **Available products** subtab, select the checkboxes next to the products you want to assign the label to.
 
-    ![The Products tab of the Create a Product Label page with two products selected in the Available products subtab](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-products-tab.png)
+    ![The Available products subtab of the Products tab on the Create a Product Label page, with the checkboxes of two products selected and highlighted](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-available-products.png)
 
 13. Click **Save**.
     This opens the **Edit Product Label** page with a success message displayed.

@@ -1,7 +1,7 @@
 ---
 title: Create product labels
 description: Learn how to create product labels directly in the Spryker Cloud Commerce OS Back Office
-last_updated: Jul 30, 2021
+last_updated: Nov 25, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/creating-product-labels
 originalArticleId: fddd9b4b-1aec-473d-922d-e56f7040ee2e
@@ -49,7 +49,12 @@ Review the [reference information](#reference-information-create-product-labels)
 11. Click **Next**.
     This opens the **Products** tab.
 
-12. In the **Available** subtab, select one or more products to assign the label to.
+    ![The Settings tab of the Create a Product Label page with the GENERAL, BEHAVIOR, STORE RELATION, and TRANSLATIONS panes filled in and the Next button highlighted](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-tab.png)
+
+12. In the **Available products** subtab, select one or more products to assign the label to.
+
+    ![The Products tab of the Create a Product Label page with two products selected in the Available products subtab](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-products-tab.png)
+
 13. Click **Save**.
     This opens the **Edit Product Label** page with a success message displayed.
 

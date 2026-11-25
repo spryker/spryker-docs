@@ -63,6 +63,8 @@ Adjust the schema definition so that entity changes can trigger events:
 </database>
 ```
 
+The events of `spy_merchant_relationship_to_company_business_unit` let the event subscriber of step 3 publish the merchant relationship prices of a company business unit when you assign it to a merchant relationship or remove it from one:
+
 **src/Pyz/Zed/MerchantRelationship/Persistence/Propel/Schema/spy_merchant_relationship.schema.xml**
 
 ```xml
@@ -104,7 +106,7 @@ Make sure that the following changes in transfer objects have been applied:
 
 Make sure that the following changes have been applied by checking your database.
 
-| TRANSFER | TYPE | EVENT |
+| DATABASE ENTITY | TYPE | EVENT |
 | --- | --- | --- |
 | spy_price_product_merchant_relationship | table | created |
 | spy_price_product_concrete_merchant_relationship_storage | table | created |
@@ -266,7 +268,7 @@ class EventBehaviorDependencyProvider extends SprykerEventBehaviorDependencyProv
 
 {% info_block warningBox "Verification" %}
 
-After you import data in [Import data](#import-price-product-merchant-relationships), run `console publish:trigger-events -r price_product_abstract_merchant_relationship,price_product_concrete_merchant_relationship`. After the event queue is processed, make sure that the `spy_price_product_abstract_merchant_relationship_storage` and `spy_price_product_concrete_merchant_relationship_storage` tables contain the imported prices.
+Make sure that `console publish:trigger-events --help` lists `price_product_abstract_merchant_relationship` and `price_product_concrete_merchant_relationship` as available resources.
 
 {% endinfo_block %}
 
@@ -408,8 +410,8 @@ Enable the following behaviors by registering the plugins:
 | MerchantRelationshipPriceProductDimensionExpanderStrategyPlugin | Sets the type, the merchant relationship name, and the merchant status in a `PriceProductDimensionTransfer` that has `idMerchantRelationship`. | None | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
 | MerchantRelationshipPriceProductFilterPlugin | Filters out the prices of inactive merchants. If the price filter has `idMerchantRelationship`, also filters out the prices of other merchant relationships. Register it before the other price filter plugins, such as `PriceProductVolumeFilterPlugin`. | None | Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProduct |
 | PriceProductMerchantRelationshipStorageDimensionPlugin | Adds MR prices to the list of available prices for the current customer when they are read from the key-value store (Redis or Valkey). | None | Spryker\Client\PriceProductMerchantRelationshipStorage\Plugin\PriceProductStorageExtension |
-| MerchantRelationshipProductAbstractFormExpanderPlugin | Adds select control to PIM (abstract products) where an admin can choose Merchant Relationship on the **Price & Tax** tab to manage prices for a concrete Merchant Relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
-| MerchantRelationshipProductConcreteFormExpanderPlugin | Adds select control to PIM (product variants) where an admin can choose Merchant Relationship on the **Price & Stock** tab to manage prices for a concrete Merchant Relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
+| MerchantRelationshipProductAbstractFormExpanderPlugin | Adds the **Merchant Price Dimension** drop-down to the **Price & Tax** tab of the abstract product edit page, so you can manage the prices of a specific merchant relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
+| MerchantRelationshipProductConcreteFormExpanderPlugin | Adds the **Merchant Price Dimension** drop-down to the **Price & Stock** tab of the product variant edit page, so you can manage the prices of a specific merchant relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
 
 **src/Pyz/Zed/ProductManagement/ProductManagementDependencyProvider.php**
 

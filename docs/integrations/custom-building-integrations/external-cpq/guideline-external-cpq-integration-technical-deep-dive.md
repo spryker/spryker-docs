@@ -1,22 +1,23 @@
 ---
 title: "Integrating an external CPQ with Spryker: technical deep dive"
 description: Technical detail of a CPQ integration with Spryker - behavior per storefront step and pattern, data contracts, pricing, quoting, failure handling, security and extension points.
-last_updated: Nov 24, 2026
+last_updated: Nov 26, 2026
 template: concept-topic-template
 ---
 
 The detail behind the [integration guideline](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html): what happens per step and pattern, and where the
-project plugs in. Codes in brackets name CPQ capabilities. This document uses three:
+project plugs in. Codes in brackets name CPQ capabilities. This document uses four:
 
-- **C1 On-demand validation:** the CPQ confirms a stored or submitted configuration and its price.
+- **C1 On-demand validation:** the CPQ confirms a stored or submitted configuration, its price and its stock.
 - **C2 Stored configurations:** the CPQ restores a configuration by identifier.
 - **C3 Bill of materials:** the CPQ returns manufacturing output per configuration.
+- **C10 Configuration stock:** the CPQ returns the available quantity per configuration.
 
 [What to establish about the CPQ](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#what-to-establish-about-the-cpq) lists all capabilities.
 
 ## Patterns
 
-[Patterns](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#patterns) in the guideline describes both patterns and how to choose between them.
+[Patterns](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#configurator-patterns) in the guideline describes both patterns and how to choose between them.
 
 - **Embedded:** the configurator's own UI runs on its own host. The storefront asks an adapter on the CPQ side for a
   redirect URL through the
@@ -29,25 +30,29 @@ project plugs in. Codes in brackets name CPQ capabilities. This document uses th
 
 Differences only; shared behaviour in the middle column.
 
+<div class="width-100">
+
 | Step | Both | Embedded | Headless |
 |---|---|---|---|
 | Catalog and search | Base product listed with its catalog price | — | — |
 | Product page | Shows the default configuration's display data, or the buyer's session configuration | Configure button posts to the gateway | Project route or resource opens the project UI |
 | Start configuration | Context: customer, store, locale, currency, price mode (+ project: company, business unit) | Server-to-server request for a redirect URL, then redirect | Session start call per product |
 | Finish configuration | Instance carries configurator key, configuration, display data, completeness, prices, available quantity | Signed post back; signature, timestamp and mandatory fields checked; instance stored in session | Commit and price call; Zed builds the instance |
-| Add to cart | Line separated by instance hash; price from the instance; project check validates and prices through on-demand validation (C1) | Instance taken from the session | Instance written by Zed |
+| Add to cart | Line separated by instance hash; price and available quantity from the instance; project check validates, prices and checks stock through on-demand validation (C1) | Instance taken from the session | Instance written by Zed |
 | Change a configured line | The new instance replaces the line | Reconfigure through the gateway from the cart | Project UI restores from a stored configuration (C2) or full configuration |
 | [Wishlist, shopping list](/docs/pbc/all/shopping-list-and-wishlist/latest/shopping-list-and-wishlist.html) | Instance stored with the item; not refreshed on open; checked when moved to the cart | Reconfigure through the gateway | Project UI |
 | [Request for quote](/docs/pbc/all/request-for-quote/latest/request-for-quote.html) | Built from the cart; core checks completeness; project check validates and prices through on-demand validation (C1); agent changes price and quantity; configuration changes go back to the buyer's cart | — | — |
-| Checkout | Core blocks incomplete lines; project check validates and prices before the order through on-demand validation (C1); a changed price blocks and shows the new one | — | — |
+| Checkout | Core blocks incomplete lines; project check validates, prices and checks stock before the order through on-demand validation (C1); a changed price or stock below the cart quantity blocks and shows the new value | — | — |
 | Order | Order item keeps key, configuration and display data; storefront, back office and returns show it | — | — |
 | [Reorder](/docs/pbc/all/customer-relationship-management/latest/base-shop/reorder-feature-overview.html) | Configuration restored as incomplete for confirmation; with on-demand validation (C1) a project check revalidates and reprices; otherwise the buyer reconfigures | Reconfigure through the gateway | Project UI |
+
+</div>
 
 ## The configured line
 
 - **Product:** the concrete product that carries the configurator key in Spryker's product configuration data.
 - **Configuration instance:** configurator key, configuration, display data, completeness flag, prices, available
-  quantity, quantity.
+  quantity, quantity. The available quantity is the stock the CPQ reports for the configuration (C10).
 - **Configuration:** stored and returned by Spryker as is. Either the CPQ's reference to a stored configuration (C2) or the full document. Spryker stores it on the cart, wishlist, shopping list and order.
 - **Display data:** what storefront, back office and returns render. Rendering is project work per configurator key.
 - **Line identity:** the group key gets the hash of the instance appended, so two configurations of one product stay
@@ -56,6 +61,8 @@ Differences only; shared behaviour in the middle column.
   requirements. Merchant and offer references are part of item identity.
 - **Price:** the instance prices per currency and price mode, with optional volume prices. The cart takes the price
   whose instance hash matches the line. A source price on the item overrides it.
+- **Stock:** the cart quantity cannot exceed the instance's available quantity. Without an available quantity from the
+  CPQ (C10), Spryker availability of the concrete product applies. A negotiated quote changes the price, not the stock.
 
 ## Data contracts
 
@@ -97,6 +104,8 @@ configuration so the project check can skip calls while it is valid. For
 When the CPQ returns a price breakdown that cart or order must show, aggregate it in a calculation plugin and store it on the order item.
 To lower the number of calls to the CPQ and still show prices to buyers, we recommend these prices per step:
 
+<div class="width-100">
+
 | Step | Price shown | Authority |
 |---|---|---|
 | Listing, product page before configuring | Catalog price of the base product | Spryker catalog |
@@ -107,6 +116,8 @@ To lower the number of calls to the CPQ and still show prices to buyers, we reco
 | Quote unlocked | Source price cleared; instance price applies again | CPQ |
 | Order placement | Instance price confirmed before the order through on-demand validation (C1); a change blocks the order and shows the new price | CPQ |
 | Reorder | Catalog price until revalidated through on-demand validation (C1) or reconfigured | CPQ after revalidation |
+
+</div>
 
 
 ## Quoting
@@ -141,9 +152,10 @@ To change a configuration after the order, cancel the item and order it again wi
 When the project places orders during a CPQ outage, an unconfirmed order enters a waiting state in the state machine
 before the bill of materials and the ERP export. A project command revalidates all configured items of the order in
 one bulk call (C1), and a timeout event runs it again while the CPQ is unavailable. A condition moves the order on
-when the CPQ confirms configuration and price. When the CPQ reports a changed price or an invalid configuration, the
-order follows the project's decision: (a) it waits in a state for the buyer, who accepts the new price or cancels;
-(b) it moves to cancelled; (c) it moves on at the original price. A project command notifies the buyer of the outcome
+when the CPQ confirms configuration, price and stock. When the CPQ reports a changed price, missing stock or an
+invalid configuration, the
+order follows the project's decision: hold, where it waits in a state for the buyer, who accepts the change or
+cancels; cancel, where it moves to cancelled; or keep the price, where it moves on at the original price and quantity. A project command notifies the buyer of the outcome
 by mail.
 
 ## Calls and limits
@@ -152,6 +164,8 @@ Revalidation sends all configured lines of a cart in one bulk call at every cart
 placement and reorder. Set timeouts per operation: short for interactive calls, longer for
 validation, longest for quotes and documents. Retry read calls only. Keep the configuration small: the cart, lists
 and order store it, and every cart load reads it. Calls per step:
+
+<div class="width-100">
 
 | Step | Embedded | Headless |
 |---|---|---|
@@ -162,12 +176,16 @@ and order store it, and every cart load reads it. Calls per step:
 | Request for quote, order placement, with on-demand validation (C1) | 1 bulk call per cart | Same |
 | Reorder or list to cart, with on-demand validation (C1) | 1 bulk call per cart | Same |
 
+</div>
+
 
 ## Failure per step
 
 Report every failure with its error class, operation, configurator key, configuration reference and cart
 reference. A [health check](/docs/dg/dev/integrate-and-configure/integrate-health-checks.html) calls the cheapest read-only CPQ endpoint with the configured credentials. Failures, step
 by step:
+
+<div class="width-100">
 
 | Step | Failure | Buyer sees | Recovery |
 |---|---|---|---|
@@ -177,10 +195,13 @@ by step:
 | Cart write, with on-demand validation (C1) | CPQ unavailable | Project decision: line rejected, or accepted unconfirmed | Confirmed before the order |
 | Cart write, with on-demand validation (C1) | Configuration invalid | Line rejected, or kept and flagged for reconfiguration | Reconfigure |
 | Order placement, with on-demand validation (C1) | Price changed | Order blocked, new price shown | Confirm and place again |
+| Order placement, with on-demand validation (C1) and configuration stock (C10) | Stock below the cart quantity | Order blocked, available quantity shown | Lower the quantity or reconfigure |
 | Order placement, with on-demand validation (C1) | CPQ unavailable | Project decision: order refused with an error, or placed unconfirmed | Retry; or background revalidation, buyer notified of the outcome |
-| Background revalidation | Price changed or configuration invalid | Project decision; we propose: (a) order held until the buyer accepts the new price or cancels, (b) order cancelled and the buyer asked to order again, (c) order goes ahead at the original price | Buyer notified |
+| Background revalidation | Price changed, stock missing or configuration invalid | Project decision; we propose hold (order held until the buyer accepts the change or cancels), cancel (order cancelled and the buyer asked to order again) or keep the price (order goes ahead at the original price and quantity) | Buyer notified |
 | CPQ quote status | Status missed | Expired quote looks valid | Status checked at checkout |
 | Order handoff | Bill of materials unavailable | Nothing; order placed | Asynchronous retry |
+
+</div>
 
 
 ## Security
@@ -192,8 +213,8 @@ by step:
 - **CPQ quote status.** The CPQ calls a Spryker Backend API resource. Authenticate the CPQ as an API client, see
   [Integrate API Platform security](/docs/integrations/spryker-api/authenticating-and-authorization/integrate-api-platform-security.html).
 - **Short validity.** A signed response older than 60 seconds is rejected.
-- **API clients.** [Glue](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-glue-api/install-the-product-configuration-glue-api.html) cart, wishlist and shopping-list items accept a configuration instance including completeness
-  and prices from the client as posted, and check that the configurator key matches the product. A composable
+- **API clients.** [Glue](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-glue-api/install-the-product-configuration-glue-api.html) cart, wishlist and shopping-list items accept a configuration instance including completeness,
+  prices and available quantity from the client as posted, and check that the configurator key matches the product. A composable
   frontend therefore needs on-demand validation (C1) at cart write; without it, the project sets prices and completeness
   server-side and cannot accept price changes via API.
 - **Credentials.** Headless CPQ credentials live in the environment and are used from Zed only.
@@ -216,6 +237,8 @@ Core: provided and wired by the
 [Configurable Product feature](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html).
 Project: built by the project on the named interface.
 
+<div class="width-100">
+
 | Piece | Purpose | Interface → stack | Core / project |
 |---|---|---|---|
 | Configurator | Configurator host and context per key | `ProductConfiguratorRequestExpanderPluginInterface` → Client `ProductConfigurationDependencyProvider::getProductConfigurationRequestExpanderPlugins()` | Project (the example plugin sets one host for all keys) |
@@ -223,9 +246,9 @@ Project: built by the project on the named interface.
 | Configurator | Round trip for product page, cart, wishlist, shopping list | `ProductConfiguratorRequestStrategyPluginInterface`, `ProductConfiguratorResponseStrategyPluginInterface` → Yves `ProductConfiguratorGatewayPageDependencyProvider` | Core |
 | Configurator | Instance from session or default on add to cart | `ProductConfigurationCartChangeRequestExpanderPlugin` → Client `CartDependencyProvider::getAddItemsRequestExpanderPlugins()` | Core |
 | Configurator | Line separation | `ProductConfigurationGroupKeyItemExpanderPlugin` → Zed `CartDependencyProvider::getExpanderPlugins()` | Core |
-| Configurator, pricing | Validate and price on cart write, with on-demand validation (C1) | `CartPreCheckPluginInterface` → Zed `CartDependencyProvider::getCartPreCheckPlugins()`; `ItemExpanderPluginInterface` → `getExpanderPlugins()`, after the group key expander | Project |
+| Configurator, pricing | Validate, price and check stock on cart write, with on-demand validation (C1) | `CartPreCheckPluginInterface` → Zed `CartDependencyProvider::getCartPreCheckPlugins()`; `ItemExpanderPluginInterface` → `getExpanderPlugins()`, after the group key expander | Project |
 | Configurator | Completeness at checkout | `ProductConfigurationCheckoutPreConditionPlugin` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()` | Core |
-| Configurator, pricing | Validate and price before order, with on-demand validation (C1) | `CheckoutPreConditionPluginInterface` → `getCheckoutPreConditions()`; `CheckoutDataValidatorPluginInterface` → Zed `CheckoutRestApiDependencyProvider::getCheckoutDataValidatorPlugins()` | Project |
+| Configurator, pricing | Validate, price and check stock before order, with on-demand validation (C1) | `CheckoutPreConditionPluginInterface` → `getCheckoutPreConditions()`; `CheckoutDataValidatorPluginInterface` → Zed `CheckoutRestApiDependencyProvider::getCheckoutDataValidatorPlugins()` | Project |
 | Pricing | Price from the instance | `ProductConfigurationPriceProductExpanderPlugin` → Zed `PriceCartConnectorDependencyProvider::getPriceProductExpanderPlugins()`; `ProductConfigurationPriceProductFilterPlugin`, `ProductConfigurationVolumePriceProductFilterPlugin` → Service `PriceProductDependencyProvider::getPriceProductDecisionPlugins()` | Core |
 | Pricing | Negotiated price over CPQ price | Item source price applied by `CartItemPricePlugin`; cleared on unlock by `SanitizeSourcePricesQuoteLockPreResetPlugin` → Zed `CartDependencyProvider::getQuoteLockPreResetPlugins()` | Core |
 | Pricing | Exclude configured items from discounts | `DiscountableItemFilterPluginInterface` → Zed `DiscountDependencyProvider::getDiscountableItemFilterPlugins()` | Project |
@@ -242,7 +265,7 @@ Project: built by the project on the named interface.
 | Order handoff | Fetch the bill of materials (C3), retried by a timeout event; export the order to the ERP | `CommandByOrderInterface` → Zed `OmsDependencyProvider::extendCommandPlugins()` | Project |
 | Order handoff | Hold the order until every configured item has its bill of materials (C3) | `ConditionInterface` → Zed `OmsDependencyProvider::extendConditionPlugins()` | Project |
 | Configurator, pricing | Revalidate an order placed unconfirmed during a CPQ outage, retried by a timeout event (C1); notify the buyer of the outcome | `CommandByOrderInterface` → Zed `OmsDependencyProvider::extendCommandPlugins()` | Project |
-| Configurator, pricing | Move an order placed unconfirmed on once the CPQ confirms it, or into the project's choice of (a) hold, (b) cancel, (c) original price | `ConditionInterface` → Zed `OmsDependencyProvider::extendConditionPlugins()` | Project |
+| Configurator, pricing | Move an order placed unconfirmed on once the CPQ confirms it, or into the project's choice of hold, cancel or keep the price | `ConditionInterface` → Zed `OmsDependencyProvider::extendConditionPlugins()` | Project |
 | Configurator | Configuration in back office and storefront order views | `ProductConfigurationSalesOrderDetailDataExpanderPlugin`; order item display widget | Core, display per key project |
 | Configurator | Reorder restores configuration | `ProductConfigurationCartReorderItemHydratorPlugin` → Zed `CartReorderDependencyProvider::getCartReorderItemHydratorPlugins()` | Core |
 | Configurator | Revalidate on reorder, with on-demand validation (C1) | `CartReorderValidatorPluginInterface` → `getCartReorderValidatorPlugins()`, or the cart-write check | Project |
@@ -251,3 +274,5 @@ Project: built by the project on the named interface.
 | Configurator | Glue cart items with configuration | `CartItemProductConfigurationRestRequestValidatorPlugin`, `ProductConfigurationCartItemExpanderPlugin`, `ProductConfigurationCartItemMapperPlugin`, `ProductConfigurationRestCartItemsAttributesMapperPlugin` | Core |
 | Configurator | Headless session entry points | Yves `RouteProviderPluginInterface` → `RouterDependencyProvider::getRouteProvider()`; storefront resources on [API Platform](/docs/integrations/spryker-api/api-platform/api-platform.html) | Project |
 | All | Health check | `HealthCheckPluginInterface` → Zed `HealthCheckDependencyProvider::getHealthCheckPlugins()` | Project |
+
+</div>

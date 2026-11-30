@@ -143,6 +143,24 @@ Some pages render their content from a data file instead of from their own Markd
 
 Add a row whenever a new data-backed page appears — a body of `{% raw %}` markup plus a `<script src="/js/...">` include is the signal.
 
+### Markdown table width
+
+Every Markdown table on a changed page must sit in its own `<div class="width-100">` block, with a blank line after the opening tag and before the closing tag. Without it, `js/customscripts.js` shrinks tables with fewer than three columns to 50% width, and cells in any table break words mid-word. See the Tables section in `CLAUDE.md`.
+
+**Detection:** In each changed `.md` file, find every run of lines starting with `|` outside code blocks. If the nearest non-blank line above is not `<div class="width-100">`, wrap the table. Fix only changed pages; do not sweep untouched pages.
+
+### Manual list markers
+
+Do not put hand-written markers such as `(a)`, `(b)`, `a)`, `1)` or `i.` in list items or in prose enumerations. A bullet followed by a letter is two markers at once, and the site renders `(c)` as ©.
+
+- Steps or ranked items: use a Markdown ordered list (`1.`).
+- Alternatives or options with no order: use a bullet list, and give each item a bold name (`- **Hold:** …`) if other text needs to refer to it.
+- References elsewhere, in prose or in table cells: use the same option names (`hold, cancel or keep the price`), never letters.
+
+Change every reference to the options at the same time, including references in related pages.
+
+**Detection:** in changed `.md` files, outside code blocks, search for `^\s*[-*]\s+\(?[a-z0-9]\)` (list items) and `\([a-z]\)` (prose and tables).
+
 ### HTML table headers
 
 In HTML tables, cells inside `<thead>` must be `<th>`, never `<td>`. A `<td>` in `<thead>` does not render as a header.

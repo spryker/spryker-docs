@@ -1,7 +1,7 @@
 ---
 title: Security release notes 202611.0
 description: Security updates released for version 202611.0
-last_updated: Nov 27, 2026
+last_updated: Nov 30, 2026
 template: concept-topic-template
 publish_date: "2026-10-13"
 redirect_from:
@@ -206,13 +206,15 @@ The fix adds a Twig sandbox for CMS content. A Twig sandbox is a separate Twig e
 
 When the sandbox is enabled, CMS content has the following restrictions:
 
-- The tags, filters, functions, and tests that render other templates, read configuration, environment variables, constants, or enums, or dump variables are not available, for example `include`, `source`, `constant`, `configurationValue`, `getenv`, and `dump`. The `getTwigSandboxRestrictedTags()`, `getTwigSandboxRestrictedFilters()`, `getTwigSandboxRestrictedFunctions()`, and `getTwigSandboxRestrictedTests()` methods of `CmsContentWidgetConfig` and `CmsBlockConfig` return the full lists.
+- The tags, filters, functions, and tests that render a template from a string, read environment variables, constants, or enums, or dump variables are not available, for example the `include` and `extends` tags and the `template_from_string`, `constant`, `getenv`, and `dump` functions. The `getTwigSandboxRestrictedTags()`, `getTwigSandboxRestrictedFilters()`, `getTwigSandboxRestrictedFunctions()`, and `getTwigSandboxRestrictedTests()` methods of `CmsContentWidgetConfig` and `CmsBlockConfig` return the full lists.
+- The `include()` and `source()` functions load only `.twig` and `.html` templates whose names don't start with `/` or contain `..`, for example `{% raw %}{{ include('@MyModule/cms/snippet.twig') }}{% endraw %}`. An included template is rendered in the sandbox as well. The `getTwigSandboxAllowedTemplateExtensions()` method of `CmsContentWidgetConfig` and `CmsBlockConfig` returns the allowed extensions.
+- The `configurationValue()` and `configurationValues()` functions don't return the settings that the configuration schema marks as `secret`.
 - Only the methods of transfer objects can be called, except the methods that change data, such as `setName()` and `fromArray()`.
 - The `app` global variable is not available.
 - The `map`, `filter`, `reduce`, and `sort` filters accept only arrow functions, not PHP function names.
-- On the Storefront, `render()` and `controller()` render only application paths and controller actions, for example `{% raw %}{{ render('/en/cart') }}{% endraw %}`. In e-mails, `render()` and `controller()` are not available.
+- On the Storefront, `render()` and `controller()` render only application paths and controller actions, for example `{% raw %}{{ render('/en/cart') }}{% endraw %}`. In e-mails, `render()` and `controller()` are not available by default. If you remove them from `CmsBlockConfig::getTwigSandboxRestrictedFunctions()`, they have the same limits as on the Storefront.
 
-Content widgets, such as `product`, `cms_block`, and `content_banner`, work as before. If content uses a restricted feature, the Storefront logs the error and displays the content as it is stored. With debug mode enabled, the Storefront shows the error instead. An e-mail that embeds such a CMS block fails to render.
+Content widgets, such as `product`, `cms_block`, and `content_banner`, work as before. If an output expression uses a restricted filter, function, test, or method, for example `{% raw %}{{ constant('PHP_VERSION') }}{% endraw %}`, it renders `ACCESS RESTRICTED` instead, and the restriction is logged as a warning. If content uses a restricted tag, or a restricted call outside an output expression, the whole content renders `ACCESS RESTRICTED`. This applies to both the Storefront and e-mails. With debug mode enabled, a restriction throws `Twig\Sandbox\SecurityError` instead.
 
 1. Update the affected packages and their dependencies:
 
@@ -277,7 +279,7 @@ public function getTwigSandboxRestrictedFunctions(): array
 {% info_block warningBox "Verification" %}
 
 1. In the Back Office, go to **Content** > **Pages** and edit a CMS page. Add `{% raw %}{{ constant('PHP_VERSION') }}{% endraw %}` to its content and publish the page.
-2. With debug mode disabled, open the page on the Storefront. Make sure the page shows the code as you entered it instead of the PHP version.
+2. With debug mode disabled, open the page on the Storefront. Make sure the page shows `ACCESS RESTRICTED` instead of the PHP version.
 3. Make sure your CMS pages and CMS blocks that use content widgets are displayed as before.
 
 {% endinfo_block %}

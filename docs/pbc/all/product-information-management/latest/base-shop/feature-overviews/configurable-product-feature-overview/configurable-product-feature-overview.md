@@ -1,7 +1,7 @@
 ---
 title: Configurable Product feature overview
 description: Learn about selling complex products with modular designs or services using the Spryker Configurable product feature.
-last_updated: Nov 26, 2026
+last_updated: Nov 30, 2026
 template: concept-topic-template
 redirect_from:
   - /docs/scos/user/features/202108.0/configurable-product-feature-overview.html
@@ -59,6 +59,17 @@ The product configurator that an uploaded file belongs to is determined from the
 The product configuration import validates the imported configurations in the same way. An invalid row is not imported, and the import reports the SKU of the product with each error. The configurations of a product configurator that provides no validation are imported without it.
 
 The product configurators that Back Office users can set up products for depend on your project. For the plugins a product configurator provides for this, see [Install the Product Configuration feature](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html).
+
+#### Configured products after a configuration change
+
+A saved configuration applies to the products that customers configure after it's saved. Products that customers have already configured keep their configuration, including its options and prices:
+
+- In carts, wishlists, and shopping lists.
+- On the *Product details* page, until the customer's session ends, for example, when they log out.
+
+With the example product configurator, a customer who opens the configurator for such a product again sees the earlier configuration. To configure the product with the new configuration, the customer removes it from the cart, wishlist, or shopping list and configures it again on the *Product details* page. If they configured the product on the *Product details* page before, they can do this only in a new session.
+
+To find the products configured with an earlier configuration, a developer can compare the `basisHash` property of the configuration that the example product configurator saves with the SHA-256 hash of the current configuration of the product.
 
 ### Managing configurable products
 

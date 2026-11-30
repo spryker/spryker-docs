@@ -1,7 +1,7 @@
 ---
 title: Editing product variants
 description: The guide describes how to update and edit product variants direct in the Spryker Cloud Commerce OS Back Office.
-last_updated: Nov 27, 2026
+last_updated: Nov 30, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/editing-a-product-variant
 originalArticleId: b9119173-d733-4ffa-b93d-1f19d88a364c
@@ -143,6 +143,8 @@ The product configurator that the file belongs to validates the configuration be
 - If the file does not match the format of any product configurator, or its extension differs from the extension of the files of its product configurator, an error message describes the problem.
 
 The **Current configuration** section shows the key of the product configurator, the time of the last change, and a summary of the configuration. For an uploaded file that is not saved, the time of the last change isn't shown. The content of the summary depends on the product configurator.
+
+A saved configuration applies to the products that customers configure after it's saved. Products that customers have already configured in carts, wishlists, and shopping lists keep their configuration, including its options and prices. For details, see [Configured products after a configuration change](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#configured-products-after-a-configuration-change).
 
 **What's next?**
 <br>Following the same steps, you will update all variants that you have added to your abstract product.

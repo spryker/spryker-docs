@@ -1532,7 +1532,7 @@ The **Configurator Setup** tab and the product configuration import work with co
 | ProductConfigurationConfiguratorKeyResolverPluginInterface | Recognizes the configurations of a product configurator, so the configurator key of an uploaded or imported configuration is determined from its content. If no plugin recognizes an uploaded file, the upload fails with the error *The file does not match the format of any configurator*. | Spryker\Zed\ProductConfigurationExtension\Dependency\Plugin |
 | ProductConfigurationValidatorStrategyPluginInterface | Validates a configuration in the format of its product configurator and returns each error with its location in the configuration. An uploaded file is saved only if a validator plugin applies to its configurator key. The import validates the rows that a validator plugin applies to and imports the other rows without validation. | Spryker\Zed\ProductConfigurationExtension\Dependency\Plugin |
 | ProductConfigurationDefaultDisplayDataStrategyPluginInterface | Generates the default display data from a valid configuration. If no plugin applies, the default display data is kept unchanged. | Spryker\Zed\ProductConfigurationExtension\Dependency\Plugin |
-| ProductConfigurationTemplatePluginInterface | Returns the path of a starter configuration file, which Back Office users download as the template of the product configurator. The file is read only when it is downloaded. | Spryker\Zed\ProductConfigurationExtension\Dependency\Plugin |
+| ProductConfigurationTemplatePluginInterface | Returns the absolute path of a starter configuration file, which Back Office users download as the template of the product configurator. The Back Office reads the file only when a Back Office user downloads it, so deploy the file with your code and make it readable for the Back Office. If the file doesn't exist or isn't readable, the download returns to the product with the message *No configuration file is available for download.* | Spryker\Zed\ProductConfigurationExtension\Dependency\Plugin |
 | ProductConfigurationSummaryRenderStrategyPluginInterface | Renders the summary of a configuration in the **Current configuration** section of the tab and summarizes the configuration in the message after saving. If no plugin applies, the section shows only the configurator key and the time of the last change. | Spryker\Zed\ProductConfigurationGui\Dependency\Plugin |
 
 **src/Pyz/Zed/ProductConfiguration/ProductConfigurationDependencyProvider.php**
@@ -2745,6 +2745,12 @@ Apply the database change:
 
 ```bash
 console propel:install
+```
+
+Before this change, saving a basis configuration in the Back Office succeeds, but publishing it fails because the data doesn't fit into the column, so the Storefront keeps showing the configuration published before. If Back Office users saved basis configurations before this change, publish the product configurations again:
+
+```bash
+console publish:trigger-events -r product_configuration
 ```
 
 {% info_block warningBox "Verification" %}

@@ -2,9 +2,8 @@
 title: Environments overview
 description: Learn about the development, staging, and production environments of the Spryker Cloud Commerce OS
 template: concept-topic-template
-redirect_from:
-  - /docs/cloud/dev/spryker-cloud-commerce-os/environments-overview.html
 last_updated: Nov 30, 2026
+redirect_from:
   - /docs/cloud/dev/spryker-cloud-commerce-os/environments-overview.html
 related:
   - title: Connect to AWS Console and CLI with an IAM user

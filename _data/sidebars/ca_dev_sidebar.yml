@@ -24,10 +24,10 @@ entries:
                 url: /docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html
           - title: Connect to AWS Console and CLI with an IAM user
             url: /docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html
-          - title: AWS permissions
-            url: /docs/ca/dev/access/aws-permissions.html
           - title: Connect to services via SSH
             url: /docs/ca/dev/access/connect-to-services-via-ssh.html
+          - title: AWS permissions
+            url: /docs/ca/dev/access/aws-permissions.html
 
       - title: CloudHub
         url: /docs/ca/dev/cloud-hub/cloud-hub.html

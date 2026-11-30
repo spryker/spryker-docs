@@ -28,18 +28,18 @@ With [SSO access](/docs/ca/dev/access/sso-access.html), your team signs in once 
 | | Spryker IdP | Your own IdP |
 | --- | --- | --- |
 | Setup | No setup is needed. You can create users as soon as SSO is enabled for your project. | One-time [integration with Spryker support](/docs/ca/dev/access/sso-idp-integration-process.html) using OpenID Connect (OIDC) or SAML 2.0. You configure an application in your IdP, test it, and agree on a go-live date with us. |
-| Create and remove users | In [User management (SSO)](/docs/ca/dev/cloud-hub/sso-user-management.html) in CloudHub. | In your IdP. You can't create or manage these users in CloudHub. |
+| Create and remove users | In [User management (SSO)](/docs/ca/dev/cloud-hub/sso-user-management.html) in CloudHub. | In your IdP. You cannot create or manage these users in CloudHub. |
 | Assign service permissions | Per user, service, and environment in CloudHub. | Through group membership in your IdP. Spryker maps your groups to service roles. |
 | Credentials | Users set a separate Spryker SSO password through a link sent by email. | Users sign in with their corporate credentials. Spryker does not store or process their passwords. |
 | Authentication options | Two-factor authentication with TOTP/HOTP or recovery codes, passkeys, and passwordless sign-in. For details, see [SSO security options](/docs/ca/dev/access/sso-security-options.html). | The policies of your IdP, such as MFA, conditional access, and device or network rules. Passkeys and passwordless sign-in through Keycloak are not available. |
-| Offboarding | Delete the user in CloudHub. | Disable the user in your IdP, or remove the user from a group to remove the matching access. |
+| Offboarding | Delete the user in CloudHub. | Disable the user in your IdP, or remove the user from a group. Group changes apply at the user's next sign-in if the group mapper uses the force synchronization mode. |
 | Maintenance | None. | Renew the client secret or signing certificate before it expires. Otherwise, sign-in stops. |
 
 </div>
 
 ## When to choose the Spryker IdP
 
-- You don't have a corporate IdP, or your IdP supports neither OIDC nor SAML 2.0.
+- You do not have a corporate IdP, or your IdP supports neither OIDC nor SAML 2.0.
 - You want to start using SSO without an integration project.
 - Only a few people need access, so managing each user in CloudHub is practical.
 - You want to use passkeys or passwordless sign-in.
@@ -53,4 +53,4 @@ With [SSO access](/docs/ca/dev/access/sso-access.html), your team signs in once 
 
 ## Use both options
 
-Your own IdP can replace Spryker-managed users or work alongside them. When users enter an email address on a domain that is linked to your IdP, Keycloak redirects them to your IdP. Spryker-managed users keep signing in with their Spryker SSO credentials.
+Your own IdP can replace Spryker-managed users or work alongside them. When users enter an email address on a domain that is linked to your IdP, Keycloak redirects them to your IdP. Spryker-managed users whose email addresses are on other domains keep signing in with their Spryker SSO credentials.

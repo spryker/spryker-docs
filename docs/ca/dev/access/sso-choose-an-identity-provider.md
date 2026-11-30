@@ -53,4 +53,4 @@ With [SSO access](/docs/ca/dev/access/sso-access.html), your team signs in once 
 
 ## Use both options
 
-Your own IdP can replace Spryker-managed users or work alongside them. When users enter an email address on a domain that is linked to your IdP, Keycloak redirects them to your IdP. Spryker-managed users whose email addresses are on other domains keep signing in with their Spryker SSO credentials.
+Your own IdP can replace Spryker-managed users or work alongside them. When users enter an email address on a domain that is linked to your IdP, Keycloak redirects them to your IdP. Spryker-managed users with an email address on a linked domain are also redirected to your IdP. Spryker-managed users whose email addresses are on other domains keep signing in with their Spryker SSO credentials.

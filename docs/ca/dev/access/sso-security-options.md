@@ -1,8 +1,8 @@
 ---
-title: SSO Security Options
+title: SSO security options
 description: Single sign on offers an extended list of options for securing the access
 template: howto-guide-template
-last_updated: Jul 10, 2026
+last_updated: Nov 30, 2026
 ---
 
 {% info_block infoBox %}

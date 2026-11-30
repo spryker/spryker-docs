@@ -1,8 +1,19 @@
 ---
-title: SSO Access
+title: SSO access
 description: Single sign on access to all Spryker Cloud services with a single SSO user
 template: howto-guide-template
-last_updated: Jul 10, 2026
+last_updated: Nov 30, 2026
+related:
+  - title: User management (SSO)
+    link: docs/ca/dev/cloud-hub/sso-user-management.html
+  - title: Choose an identity provider for SSO
+    link: docs/ca/dev/access/sso-choose-an-identity-provider.html
+  - title: SSO security options
+    link: docs/ca/dev/access/sso-security-options.html
+  - title: Connect to AWS CLI with an SSO user
+    link: docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html
+  - title: AWS permissions
+    link: docs/ca/dev/access/aws-permissions.html
 ---
 
 {% info_block infoBox %}
@@ -15,7 +26,7 @@ This feature is part of a gradual rollout and will be available to everyone even
 
 **Single Sign-On (SSO)** is an authentication mechanism that allows users to sign in once and access multiple applications without re-authenticating for each service (RMQ, Jenkins).
 
-SSO can be integrated with an external organizational identity provider (IdP), such as a corporate directory service, enabling centralized user management and access control.
+SSO can be integrated with an external organizational identity provider (IdP), such as a corporate directory service, enabling centralized user management and access control. To decide whether Spryker or your own IdP manages your users, see [Choose an identity provider for SSO](/docs/ca/dev/access/sso-choose-an-identity-provider.html).
 
 This approach improves security by reducing password reuse and enhances the user experience by minimizing repeated logins.
 
@@ -44,7 +55,7 @@ You will need an SSO user, [User Management SSO](/docs/ca/dev/cloud-hub/sso-user
 
 #### AWS CLI
 
-To access AWS services via the AWS CLI with your SSO credentials, see [Connecting to AWS CLI with an SSO user](/docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html).
+To access AWS services via the AWS CLI with your SSO credentials, see [Connect to AWS CLI with an SSO user](/docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html).
 
 ### VPN access
 
@@ -87,32 +98,3 @@ Keycloak is where you can view and edit your SSO user profile (editing options a
 3. You will be redirected to Keycloak where you can change your username and password.
 
 If you previously logged in to VPN or any other application in the same browser, for example RabbitMQ, log in happens automatically, because you are using the same SSO user.
-
-## External IdP connection
-
-As an alternative or additional authentication method, we support connection to external Identity Providers (IdPs) that use SAML or OpenID Connect (OIDC).
-
-Benefits of using an external IdP:
-
-- You can apply and enforce your own authentication policies.
-- You can manage user assignments and permissions to all supported services directly through your IdP without creating any Self‑Service requests.
-- Centralized lifecycle management of users (onboarding/offboarding handled entirely in your IdP).
-- Stronger security posture through enterprise-grade features such as MFA, conditional access, and device or network policies.
-- Seamless user experience with a single set of corporate credentials.
-- Reduced administrative overhead by eliminating duplicate user management.
-- Better compliance and auditing through centralized identity logs and policies.
-- Faster and automated access provisioning as your organization scales.
-- Improved security posture by not storing or processing passwords within our platform.
-
-{% info_block infoBox "Acquiring external IdP users limitation" %}
-
-Such users **cannot** be created or managed via CloudHub User Management (SSO) page. For configuration details, contact our support team.
-
-{% endinfo_block %}
-
-## Next steps
-
-- [User Management SSO](/docs/ca/dev/cloud-hub/sso-user-management.html)
-- [SSO Security Options](/docs/ca/dev/access/sso-security-options.html)
-- [Connecting to AWS CLI with an SSO user](/docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html)
-- [AWS permissions](/docs/ca/dev/access/aws-permissions.html)

@@ -25,7 +25,7 @@ You create and manage IAM users and Spryker-managed SSO users in CloudHub. Users
 ## IAM access
 
 - [Connect to AWS Console and CLI with an IAM user](/docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html): sign in with MFA and configure AWS CLI access.
-- [Connect to services via SSH](/docs/ca/dev/access/connect-to-services-via-ssh.html): connect to internal services through the bastion host. SSH access requires an IAM user.
+- [Connect to services via SSH](/docs/ca/dev/access/connect-to-services-via-ssh.html): connect to internal services through the bastion host. SSH access is only available with traditional, IAM based access.
 
 ## Access for all users
 

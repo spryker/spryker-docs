@@ -78,9 +78,3 @@ Spryker doesn't support freight shipment in terms of big packaging support; but 
 ## Sending invoices to Vertex through OMS
 
 The Spryker OMS transition command is used as an execution point to send a full order with all existing and custom fields provided by the project. The results will be visible in the Invoice Tax Details report.
-
-
-
-## Next steps
-
-[Integrate Vertex](/docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/install-vertex/integrate-vertex.html)

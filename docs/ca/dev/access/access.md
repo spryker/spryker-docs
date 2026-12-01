@@ -21,11 +21,13 @@ You create and manage IAM users and Spryker-managed SSO users in CloudHub. Users
 - [Integrate your identity provider with Spryker SSO](/docs/ca/dev/access/sso-idp-integration-process.html): connect your corporate IdP using OIDC or SAML 2.0.
 - [SSO security options](/docs/ca/dev/access/sso-security-options.html): set up passkeys and passwordless sign-in.
 - [Connect to AWS CLI with an SSO user](/docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html): get temporary AWS CLI credentials with SAML2AWS.
+- [Manage SSO users](/docs/ca/dev/cloud-hub/sso-user-management.html): instruction on how to manage SSO users.
 
 ## IAM access
 
 - [Connect to AWS Console and CLI with an IAM user](/docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html): sign in with MFA and configure AWS CLI access.
 - [Connect to services via SSH](/docs/ca/dev/access/connect-to-services-via-ssh.html): connect to internal services through the bastion host. SSH access is only available with traditional, IAM-based access.
+- - [Manage IAM users](/docs/ca/dev/cloud-hub/user-management.html): instruction on how to manage IAM users.
 
 ## Access for all users
 

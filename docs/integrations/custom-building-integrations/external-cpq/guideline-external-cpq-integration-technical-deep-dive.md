@@ -200,32 +200,65 @@ Without this block, the shop refuses orders while the CPQ is down. With it, the 
 them later. It is an optional build of its own (states, commands, conditions and mails in the state machine), so decide
 early whether the project needs it. It requires On-demand validation.
 
-An order placed unconfirmed enters a waiting state before the bill of materials and the ERP export:
+Every order passes the CPQ validation subprocess of the state machine before the bill of materials and the ERP export:
 
-1. A project command revalidates all configured items of the order in one bulk call through On-demand validation.
-2. While the CPQ is unavailable, a timeout event runs the command again.
-3. A condition moves the order on when the CPQ confirms configuration, price and stock.
-4. When the CPQ reports a changed price, missing stock or an invalid configuration, the order follows the project's
-   choice of hold, cancel or keep the price, as
-   [Orders placed during an outage](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#orders-placed-during-an-outage)
-   in the guideline describes.
-5. A project command notifies the buyer of the outcome by mail. The order status in the order history shows the same
+1. On enter of `new`, the order moves to `cpq start`.
+2. On enter of `cpq start`, `Is order valid?` sends a valid order to `handoff` and any other order to
+   `cpq needs validation`.
+3. On enter of `cpq needs validation`, `CPQ Validate` runs, and the order moves to `cpq validated`.
+4. On enter of `cpq validated`, `Is order valid?` sends a valid order to `handoff` and any other order to `on hold`.
+5. From `on hold`, a timeout leads to `Is stuck longer than allowed?`: a stuck order moves to `cancelled`, and any
+   other order returns to `cpq needs validation`.
+6. A project command notifies the buyer of the outcome by mail. The order status in the order history shows the same
    outcome.
 
-```mermaid
+The diagram shows hold as the default.
+[Orders placed during an outage](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#orders-placed-during-an-outage)
+in the guideline describes the alternatives, cancel and keep the price.
+
+{% comment %}
+Diagram source (Mermaid). The SVG is hosted on S3.
+After editing, update the handwritten SVG to match this source,
+then re-upload it under the same file name.
+
 stateDiagram-v2
-    [*] --> waiting_for_cpq : order placed unconfirmed
-    waiting_for_cpq --> waiting_for_cpq : timeout, CPQ unavailable / revalidate again
-    waiting_for_cpq --> confirmed : CPQ confirms configuration, price, stock
-    waiting_for_cpq --> on_hold : change found, project chose hold
-    waiting_for_cpq --> cancelled : change found, project chose cancel
-    waiting_for_cpq --> confirmed : price changed, project chose keep the price
-    on_hold --> confirmed : buyer accepts the change
-    on_hold --> cancelled : buyer cancels
-    confirmed --> handoff : bill of materials, ERP export
-    cancelled --> [*]
-    handoff --> [*]
-```
+    [*] --> new
+    new --> cpq_validation : (onEnter)
+    state "CPQ validation subprocess" as cpq_validation {
+        state "cpq start" as cpq_start
+        state "cpq needs validation" as cpq_needs_validation
+        state "cpq validated" as cpq_validated
+        state "on hold" as on_hold
+        state is_valid_at_start <<choice>>
+        state is_valid_after_validation <<choice>>
+        state is_stuck <<choice>>
+        [*] --> cpq_start
+        cpq_start --> is_valid_at_start : (onEnter) Is order valid?
+        is_valid_at_start --> cpq_needs_validation : No
+        cpq_needs_validation --> cpq_validated : CPQ Validate (onEnter)
+        cpq_validated --> is_valid_after_validation : (onEnter) Is order valid?
+        is_valid_after_validation --> on_hold : No
+        on_hold --> is_stuck : Timeout, for example 5 min - Is stuck longer than allowed?
+        is_stuck --> cpq_needs_validation : No
+    }
+    is_valid_at_start --> handoff : Yes
+    is_valid_after_validation --> handoff : Yes
+    is_stuck --> cancelled : Yes
+{% endcomment %}
+![CPQ validation subprocess of the order state machine: on enter of new, the order moves to cpq start; a valid order moves to handoff, any other order to cpq needs validation; on enter, the command CPQ Validate moves it to cpq validated; a valid order moves to handoff, any other order to on hold; from on hold, a timeout checks whether the order is stuck longer than allowed: a stuck order is cancelled, any other order returns to cpq needs validation](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-outage-order-states.svg)
+
+The project builds and configures these commands, conditions and timeouts:
+
+- **`Is order valid?` (condition, `ConditionInterface`):** true when the last validation of the order succeeded, so the
+  order can be processed without revalidation.
+- **`CPQ Validate` (command, `CommandByOrderInterface`):** revalidates all configured items of the order through
+  On-demand validation and stores the result. When the CPQ is offline, it does not fail, so the order always moves on
+  to `cpq validated`. Spryker recommends writing a log entry or storing an error for the Back Office user.
+- **`Is stuck longer than allowed?` (condition, `ConditionInterface`):** true when the order has spent longer than the project's limit in the
+  CPQ validation subprocess. The default limit is 30 minutes.
+- **Timeout from `on hold`:** sets how often the order is checked again. The project sets it on the transition in
+  the state machine XML, for example `timeout="5 minute"`; Spryker recommends 5 minutes. When the interval must grow
+  with each check, for example 1, 2, 4, 8 and 16 minutes, calculate it in a timeout processor plugin instead.
 
 ## Calls and limits
 
@@ -330,7 +363,7 @@ problem before buyers report it.
 - The CPQ health check fails.
 - The rate of technical errors per operation rises.
 - Call duration per operation approaches its timeout.
-- Orders stay in the waiting state of [Orders placed during a CPQ outage](#orders-placed-during-a-cpq-outage) longer
+- Orders stay in `cpq needs validation` or `on hold` of [Orders placed during a CPQ outage](#orders-placed-during-a-cpq-outage) longer
   than the project allows.
 - The bill of materials fetch moves an order to the error state.
 
@@ -369,8 +402,9 @@ Project: built by the project on the named interface.
 | Configurator | Configuration on the order | `ProductConfigurationOrderItemsPostSavePlugin`, `ProductConfigurationOrderItemExpanderPlugin` → Zed `SalesDependencyProvider` | Core |
 | Order handoff | Fetch the bill of materials, with Bill of materials, retried by a timeout event; export the order to the ERP | `CommandByOrderInterface` → Zed `OmsDependencyProvider::extendCommandPlugins()` | Project |
 | Order handoff | Hold the order until every configured item has its bill of materials | `ConditionInterface` → Zed `OmsDependencyProvider::extendConditionPlugins()` | Project |
-| Configurator, pricing | Revalidate an order placed unconfirmed during a CPQ outage, with On-demand validation, retried by a timeout event; notify the buyer of the outcome | `CommandByOrderInterface` → Zed `OmsDependencyProvider::extendCommandPlugins()` | Project |
-| Configurator, pricing | Move an order placed unconfirmed on once the CPQ confirms it, or into the project's choice of hold, cancel or keep the price | `ConditionInterface` → Zed `OmsDependencyProvider::extendConditionPlugins()` | Project |
+| Configurator, pricing | `CPQ Validate`: revalidate the order in the CPQ validation subprocess, with On-demand validation; pass without a result when the CPQ is offline. Notify the buyer of the outcome | `CommandByOrderInterface` → Zed `OmsDependencyProvider::extendCommandPlugins()` | Project |
+| Configurator, pricing | `Is order valid?`, `Is stuck longer than allowed?`: route the order through the CPQ validation subprocess to handoff, on hold or cancelled | `ConditionInterface` → Zed `OmsDependencyProvider::extendConditionPlugins()` | Project |
+| Configurator, pricing | Growing interval between checks of an order in `on hold`, optional | `TimeoutProcessorPluginInterface` → Zed `OmsDependencyProvider::getTimeoutProcessorPlugins()` | Project |
 | Configurator | Configuration in Back Office and storefront order views | `ProductConfigurationSalesOrderDetailDataExpanderPlugin`; order item display widget | Core, display per key project |
 | Configurator | Reorder restores configuration | `ProductConfigurationCartReorderItemHydratorPlugin` → Zed `CartReorderDependencyProvider::getCartReorderItemHydratorPlugins()` | Core |
 | Configurator | Revalidate on reorder, with On-demand validation | `CartReorderValidatorPluginInterface` → `getCartReorderValidatorPlugins()`, or the cart-write check | Project |

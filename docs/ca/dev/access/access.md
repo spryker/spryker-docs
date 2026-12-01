@@ -10,7 +10,7 @@ redirect_from:
 Your team can sign in to Spryker Cloud environments in two ways:
 
 - **SSO user:** One user signs in to the AWS Management Console, AWS CLI, VPN, Jenkins, and RabbitMQ. Spryker or your own identity provider (IdP) manages the user.
-- **IAM user:** An AWS Identity and Access Management (IAM) user signs in to the AWS Management Console and AWS CLI.
+- **IAM user:** An AWS Identity and Access Management (IAM) user signs in to the AWS Management Console and AWS CLI. This covers VPN and legacy SSH access.
 
 You create and manage IAM users and Spryker-managed SSO users in CloudHub. Users who sign in through your own IdP are managed in your IdP. For details, see [User management (SSO)](/docs/ca/dev/cloud-hub/sso-user-management.html) and [User management (IAM)](/docs/ca/dev/cloud-hub/user-management.html).
 

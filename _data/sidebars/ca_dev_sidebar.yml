@@ -11,22 +11,26 @@ entries:
       - title: Access
         url: /docs/ca/dev/access/access.html
         nested:
-          - title: Connecting to AWS Console and CLI with an IAM user
-            url: /docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html
-          - title: Locate service credentials
-            url: /docs/ca/dev/access/locate-service-credentials.html
-          - title: Connect to services via SSH
-            url: /docs/ca/dev/access/connect-to-services-via-ssh.html
-          - title: SSO Access
+          - title: SSO access
             url: /docs/ca/dev/access/sso-access.html
-          - title: SSO Security Options
-            url: /docs/ca/dev/access/sso-security-options.html
-          - title: Connecting to AWS CLI with an SSO user
-            url: /docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html
+            nested:
+              - title: Choose an identity provider for SSO
+                url: /docs/ca/dev/access/sso-choose-an-identity-provider.html
+              - title: Integrate your identity provider with Spryker SSO
+                url: /docs/ca/dev/access/sso-idp-integration-process.html
+              - title: SSO security options
+                url: /docs/ca/dev/access/sso-security-options.html
+              - title: Connect to AWS CLI with an SSO user
+                url: /docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html
+          - title: IAM access
+            url: /docs/ca/dev/access/iam-access.html
+            nested:
+            - title: Connect to AWS Console and CLI with an IAM user
+              url: /docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html
+            - title: Connect to services via SSH
+              url: /docs/ca/dev/access/connect-to-services-via-ssh.html
           - title: AWS permissions
             url: /docs/ca/dev/access/aws-permissions.html
-          - title: Integrate your identity provider with Spryker SSO
-            url: /docs/ca/dev/access/sso-idp-integration-process.html
 
       - title: CloudHub
         url: /docs/ca/dev/cloud-hub/cloud-hub.html

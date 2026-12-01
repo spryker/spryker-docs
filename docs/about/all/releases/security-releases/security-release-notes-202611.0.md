@@ -1,7 +1,7 @@
 ---
 title: Security release notes 202611.0
 description: Security updates released for version 202611.0
-last_updated: Nov 30, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 publish_date: "2026-10-13"
 redirect_from:
@@ -386,6 +386,52 @@ customer.password.change_limit_exceeded,"Sie haben das Limit für Versuche zur �
 ```bash
 console data:import:glossary
 ```
+
+## Rate limiting protection for MFA code requests
+
+{% info_block infoBox "Security improvement" %}
+
+This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the [multi-factor authentication (MFA)](/docs/pbc/all/multi-factor-authentication/latest/multi-factor-authentication.html) flow.
+
+{% endinfo_block %}
+
+When an account has MFA enabled, the application sends a one-time verification code to the account owner, for example, by email, after the user submits a valid email and password on the login form. The same request sends the first code when a user activates MFA for their account. This applies to the Storefront, Back Office, and Merchant Portal, and to the Glue APIs.
+
+The number of code requests was not limited. A person who knew the password of an account, or who had an authenticated session for MFA activation, could request codes repeatedly, and each request sent a new email to the account owner. To prevent flooding the inbox of the account owner, the number of code requests is now limited. By default, an account can request up to 3 MFA codes within 15 minutes. The limit counts the code requests for login and for MFA activation together. When the limit is reached, no code is sent, and the user sees an error message. The Glue APIs respond with the `429` HTTP status and the `5911` error code.
+
+### Affected modules
+
+- `spryker/multi-factor-auth`: < 2.13.0
+- `spryker/multi-factor-auth-merchant-portal`: < 2.8.0
+
+### Install the security improvement
+
+1. Update the affected packages:
+
+```bash
+composer update spryker/multi-factor-auth:"^2.13.0" spryker/multi-factor-auth-merchant-portal:"^2.8.0"
+```
+
+2. Generate the transfers:
+
+```bash
+console transfer:generate
+```
+
+3. To show the error message on the Storefront when the limit is reached, add the following translations to `data/import/common/common/glossary.csv`:
+
+```csv
+multi_factor_auth.send_code.error.limit_reached,"Too many verification codes were requested. Please try again later.",en_US
+multi_factor_auth.send_code.error.limit_reached,"Es wurden zu viele Bestätigungscodes angefordert. Bitte versuchen Sie es später erneut.",de_DE
+```
+
+4. Import the glossary:
+
+```bash
+console data:import:glossary
+```
+
+5. Optional: To change the default limit, see [Install the Multi-Factor Authentication feature](/docs/pbc/all/multi-factor-authentication/latest/install-multi-factor-authentication-feature.html#configure-the-mfa-code-request-limit).
 
 ## Vulnerability in the @angular/router package of the Merchant Portal
 

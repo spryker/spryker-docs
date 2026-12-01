@@ -2,7 +2,7 @@
 title: Multi-Factor Authentication
 description: Learn about Multi Factor Authentication (MFA) that you can use within your Spryker project.
 template: concept-topic-template
-last_updated: Sep 4, 2026
+last_updated: Dec 1, 2026
 keywords: mfa
 redirect_from:
   - /docs/pbc/all/multi-factor-authentication/202505.0/multi-factor-authentication.html
@@ -111,6 +111,12 @@ If a customer/user reaches the configured number of failed attempts to enter the
 - All previously generated codes become invalid
 
 For instructions on configuring brute force protection, see [Install the Multi-Factor Authentication feature](/docs/pbc/all/multi-factor-authentication/latest/install-multi-factor-authentication-feature.html#configure-brute-force-protection-limit-for-customers).
+
+## MFA code request limit
+
+Each MFA code request sends a new code, for example, by email. Without a limit, a person who knows the password of an account, or who has an authenticated session for MFA activation, could request codes repeatedly and flood the inbox of the account owner. To prevent this, the number of code requests is limited. By default, an account can request up to 3 MFA codes within 15 minutes. The limit counts the code requests for login and for MFA activation together. When the limit is reached, no code is sent, and the customer or user sees an error message about too many requested codes. The Glue APIs respond with the `429` HTTP status and the `5911` error code.
+
+The code request limit is defined by the `CUSTOMER_CODE_SEND_LIMIT` and `CUSTOMER_CODE_SEND_LIMIT_TTL_SECONDS` constants for customers, and by the `USER_CODE_SEND_LIMIT` and `USER_CODE_SEND_LIMIT_TTL_SECONDS` constants for Back Office users, Merchant Portal users, and agents. The first constant of each pair sets the number of codes, and the second one sets the time window in seconds. For instructions on changing the limit, see [Install the Multi-Factor Authentication feature](/docs/pbc/all/multi-factor-authentication/latest/install-multi-factor-authentication-feature.html#configure-the-mfa-code-request-limit).
 
 ## Multi-Factor Authentication methods
 

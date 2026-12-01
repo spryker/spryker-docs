@@ -23,7 +23,7 @@ entries:
               - title: Connect to AWS CLI with an SSO user
                 url: /docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html
           - title: IAM access
-            url: /docs/ca/dev/access/sso-access.html
+            url: /docs/ca/dev/access/iam-access.html
             nested:
             - title: Connect to AWS Console and CLI with an IAM user
               url: /docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html

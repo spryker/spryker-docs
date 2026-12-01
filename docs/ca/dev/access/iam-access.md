@@ -22,9 +22,10 @@ Warning: IAM access is being phased out in favor of SSO access. Once your projec
 
 ## Prerequisites
 
-You need an IAM user created for your environment. See [User Management] for details on requesting or managing IAM credentials.
+You need an IAM user created for your environment. See [User management (IAM)](/docs/ca/dev/cloud-hub/user-management.html) for details on requesting or managing IAM credentials.
 
 ## Accessing services
-- **AWS Management Console**: Sign in via your account-specific sign-in URL (https://{AWS_ACCOUNT_ID}.signin.aws.amazon.com/console/) using your IAM username, password, and MFA code. See [Connect to AWS Console and CLI with an IAM user](docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html) for details
-- **AWS CLI**: Generate static access keys in the AWS Console and request temporary MFA-authenticated session credentials via AWS STS. See [Connect to AWS Console and CLI with an IAM user](docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html) for setup steps
-- **Jenkins and RabbitMQ**: Connect via Bastion VPN or [SSH tunnel](docs/ca/dev/access/connect-to-services-via-ssh.html) to the target environment to access these services
+
+- **AWS Management Console**: Sign in via your account-specific sign-in URL (`https://{AWS_ACCOUNT_ID}.signin.aws.amazon.com/console/`) using your IAM username, password, and MFA code. See [Connect to AWS Console and CLI with an IAM user](/docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html) for details
+- **AWS CLI**: Generate static access keys in the AWS Console and request temporary MFA-authenticated session credentials via AWS STS. See [Connect to AWS Console and CLI with an IAM user](/docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html) for setup steps
+- **Jenkins and RabbitMQ**: Connect via Bastion VPN or [SSH tunnel](/docs/ca/dev/access/connect-to-services-via-ssh.html) to the target environment to access these services

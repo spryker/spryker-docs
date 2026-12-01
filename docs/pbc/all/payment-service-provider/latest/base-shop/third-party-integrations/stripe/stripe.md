@@ -1,11 +1,12 @@
 ---
 title: Stripe
 description: Learn all about Sprykers Technology partner, Stripe. Enabling and Enhancing your payment process.
-last_updated: Apr 14, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 redirect_from:
 - docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/connect-and-configure-stripe.html
 - docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/disconnect-stripe.html
+- /docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/migrate-from-acp-to-stripe.html
 ---
 
 [Stripe](https://stripe.com/en-de) is a financial infrastructure platform that enables businesses to accept payments, grow their revenue, and accelerate new business opportunities.

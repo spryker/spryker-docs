@@ -67,7 +67,7 @@ Log in to the Back Office and verify the following:
 
 *Estimated migration time: 1 hour*
 
-Up to version 4.0.*, the `ProductExperienceManagement` module contained both the product CSV import and the engine that runs any CSV import: the `spy_import_job*` tables, the Back Office *Import & Export* pages, the `import:job:run` console command, and the plugin interfaces for import steps. From version 5.0.0, the engine lives in the new `spryker/data-exchange` module and the plugin interfaces in `spryker/data-exchange-extension`; together they form the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature. `ProductExperienceManagement` keeps only the product plugin: `ProductCsvImportSchemaPlugin`, the product import and export steps, and `ProductCsvExportPlaceholderProvider`.
+Up to version 4.0.*, the `ProductExperienceManagement` module contained both the product CSV import and the engine that runs any CSV import: the `spy_import_job*` tables, the Back Office *Import & Export* pages, the `import:job:run` console command, and the plugin interfaces for import steps. From version 5.0.0, the engine lives in the new `spryker/data-exchange` module and the plugin interfaces in `spryker/data-exchange-extension`; together they form the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature. `ProductExperienceManagement` keeps only the product plugin: `ProductCsvSchemaPlugin`, the product import and export steps, and `ProductCsvExportPlaceholderProvider`.
 
 The database tables, the transfer objects, the console command name, and the Back Office menu are unchanged. The following table lists what moved and what the project has to adjust.
 
@@ -110,7 +110,7 @@ Before 5.0.0, the product plugin was registered in the module's own dependency p
 namespace Pyz\Zed\DataExchange;
 
 use Spryker\Zed\DataExchange\DataExchangeDependencyProvider as SprykerDataExchangeDependencyProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\ProductCsvImportSchemaPlugin;
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\ProductCsvSchemaPlugin;
 
 class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvider
 {
@@ -120,7 +120,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getImportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
         ];
     }
 
@@ -130,7 +130,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getExportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
         ];
     }
 }

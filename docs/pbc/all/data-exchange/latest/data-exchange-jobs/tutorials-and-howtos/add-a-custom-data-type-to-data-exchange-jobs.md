@@ -5,7 +5,7 @@ last_updated: Nov 10, 2026
 template: howto-guide-template
 ---
 
-The *Data Exchange Jobs* feature is driven by the `DataExchange` module, a type-agnostic engine that does not know what data it moves. It stores import jobs and runs, reads uploaded CSV files in batches, records per-row errors, and writes export files. The data itself is handled by *schema plugins*: one plugin per job type that tells the engine which columns the file has and which steps process each batch of rows. The product CSV workflow is one such plugin, `ProductCsvImportSchemaPlugin` of the `ProductExperienceManagement` module.
+The *Data Exchange Jobs* feature is driven by the `DataExchange` module, a type-agnostic engine that does not know what data it moves. It stores import jobs and runs, reads uploaded CSV files in batches, records per-row errors, and writes export files. The data itself is handled by *schema plugins*: one plugin per job type that tells the engine which columns the file has and which steps process each batch of rows. The product CSV workflow is one such plugin, `ProductCsvSchemaPlugin` of the `ProductExperienceManagement` module.
 
 This document shows how to add a second job type, using a customer import as the example. A new type costs one schema plugin class, one import step class per concern, and one line in the project's dependency provider. Neither the engine nor the product module changes.
 
@@ -283,7 +283,7 @@ namespace Pyz\Zed\DataExchange;
 
 use Pyz\Zed\CustomerDataExchange\Communication\Plugin\DataExchange\CustomerCsvImportSchemaPlugin;
 use Spryker\Zed\DataExchange\DataExchangeDependencyProvider as SprykerDataExchangeDependencyProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\ProductCsvImportSchemaPlugin;
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\ProductCsvSchemaPlugin;
 
 class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvider
 {
@@ -293,7 +293,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getImportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
             new CustomerCsvImportSchemaPlugin(),
         ];
     }
@@ -304,7 +304,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getExportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
             new CustomerCsvImportSchemaPlugin(),
         ];
     }

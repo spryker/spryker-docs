@@ -68,7 +68,7 @@ The engine learns about the *glossary-csv-import* job type from the schema plugi
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| GlossaryCsvImportSchemaPlugin | Provides the *glossary-csv-import* job type: its column schema with one translation column per locale, the import steps, the export step, and the placeholder values. One row per glossary key. | None | Spryker\Zed\Glossary\Communication\Plugin\DataExchange |
+| GlossaryCsvSchemaPlugin | Provides the *glossary-csv-import* job type: its column schema with one translation column per locale, the import steps, the export step, and the placeholder values. One row per glossary key. | None | Spryker\Zed\Glossary\Communication\Plugin\DataExchange |
 
 </div>
 
@@ -80,7 +80,7 @@ The engine learns about the *glossary-csv-import* job type from the schema plugi
 namespace Pyz\Zed\DataExchange;
 
 use Spryker\Zed\DataExchange\DataExchangeDependencyProvider as SprykerDataExchangeDependencyProvider;
-use Spryker\Zed\Glossary\Communication\Plugin\DataExchange\GlossaryCsvImportSchemaPlugin;
+use Spryker\Zed\Glossary\Communication\Plugin\DataExchange\GlossaryCsvSchemaPlugin;
 
 class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvider
 {
@@ -90,7 +90,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getImportSchemaPlugins(): array
     {
         return [
-            new GlossaryCsvImportSchemaPlugin(),
+            new GlossaryCsvSchemaPlugin(),
         ];
     }
 
@@ -100,7 +100,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getExportSchemaPlugins(): array
     {
         return [
-            new GlossaryCsvImportSchemaPlugin(),
+            new GlossaryCsvSchemaPlugin(),
         ];
     }
 }
@@ -112,12 +112,12 @@ If the Data Exchange Jobs feature is installed with its installer plugin, `conso
 
 Log in to the Back Office, go to **Import & Export&nbsp;> Import**, and click **Create Import Job**. Make sure that **glossary-csv-import** is offered in the **Type** field.
 
-Create a job with the *glossary-csv-import* type, download its template, and make sure that the header row contains the *Key* column and one *Translation (…)* column per locale of the shop.
+Create a job with the *glossary-csv-import* type, download its template, and make sure that the header row contains the *Code* column and one *Translation (…)* column per locale of the shop.
 
 Import a CSV file with one row that has a new key and a translation in one locale, and verify the following:
 
 - The key is created and the translation appears under **Administration&nbsp;> Glossary** and, after Publish and Synchronize, on the Storefront.
-- A second import of the same file with a changed translation updates the translation and leaves the other locale unchanged.
+- A second import of the same file with a changed translation updates the translation, and an empty cell of the other locale removes its translation from the Storefront after Publish and Synchronize.
 - A row whose key is written in another case than the stored key is reported as an error that names the stored spelling.
 
 {% endinfo_block %}

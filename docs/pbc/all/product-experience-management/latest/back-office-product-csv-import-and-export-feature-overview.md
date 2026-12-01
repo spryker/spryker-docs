@@ -1,11 +1,11 @@
 ---
 title: Back Office product CSV import and export feature overview
 description: Import and export product data in bulk through the Back Office using CSV files with schema-driven column mapping.
-last_updated: Nov 17, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 ---
 
-The *Back Office Product CSV Import and Export* feature lets Back Office users import and export product data in bulk through CSV files. It is the product data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature: the engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages, while this feature contributes two job types through the `ProductExperienceManagement` module: *products-csv-import* with one row per abstract or concrete product, provided by `ProductCsvImportSchemaPlugin`, and *simple-product-csv-import* with one row per simple product, provided by `SimpleProductCsvImportSchemaPlugin`. Both types share the column schema, the import steps, and the export steps; see [Simple product CSV](#simple-product-csv) for the differences.
+The *Back Office Product CSV Import and Export* feature lets Back Office users import and export product data in bulk through CSV files. It is the product data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature: the engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages, while this feature contributes two job types through the `ProductExperienceManagement` module: *products-csv-import* with one row per abstract or concrete product, provided by `ProductCsvSchemaPlugin`, and *simple-product-csv-import* with one row per simple product, provided by `SimpleProductCsvSchemaPlugin`. Both types share the column schema, the import steps, and the export steps; see [Simple product CSV](#simple-product-csv) for the differences.
 
 For the import and export workflow, the template download, and the error handling, see [Data Exchange Jobs feature overview](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html). To manage products programmatically instead of through files, see [Products Backend API](/docs/pbc/all/product-experience-management/latest/products-backend-api.html).
 
@@ -67,6 +67,18 @@ Because the row type determines which data is imported, some columns are only pr
 | *Product Status*, *Stock ({warehouse})*, *Shipment Types* | Concrete product rows |
 | *Name ({locale})*, *Description ({locale})*, *Attributes ({locale})*, *Price (…)*, *Image {size} (…)* | Both row types |
 
+## Empty cells
+
+A column missing from the file keeps the current values. An empty cell of a column in the file updates the value:
+
+| COLUMNS | EMPTY CELL |
+| --- | --- |
+| *Stock ({warehouse})* | Sets the quantity of the warehouse to `0` and turns *Never Out Of Stock* off. No stock entry is created for a warehouse the product has none in. |
+| *Price (…)* | Clears that amount of the price, as the Back Office does. The price entry of the store and currency stays. No price is created when the gross and the net cell are both empty. The columns of a price type apply only to the price of that type: the empty *Price (Original-…)* cells of a product without an original price leave its default price unchanged. |
+| *Shipment Types* | Removes every shipment type of the concrete product. A filled cell replaces the shipment types of the product, as the Back Office does. When a concrete product appears in several rows of a file, the last row wins. |
+| *URL ({locale})* | Not allowed: a URL cannot be removed, so the row is rejected. To keep the URL, remove the column from the file. A product without any URL and without the URL column gets a URL generated from its name. |
+| *Image {size} ({locale}-{sort_order})* | When both sizes of a sort order are empty, the image of that sort order is deleted from the `default` image set of the locale. A filled cell adds or replaces the image of its sort order, the images of sort orders missing from the file stay. A new product without images is not an error. |
+
 ## Product statuses
 
 The two product levels have their own status column. Values are case insensitive.
@@ -126,7 +138,7 @@ The following file creates one simple product and updates the price and the stoc
 | simple-001 | simple-001-1 | approved | active | DE;AT | Standard Taxes | 2490 |
 | simple-002 | simple-002-1 | approved | active | DE | Standard Taxes | 1990 |
 
-Both *Abstract SKU* and *Concrete SKU* are required columns: a file without one of them is rejected before any row is read. A row with an empty *Abstract SKU* or an empty *Concrete SKU* is skipped and reported as an error. Every other value is validated by the same rules as in *products-csv-import*. Because a row describes the abstract and the concrete product at once, an attribute or a price error is listed twice for the row.
+*Abstract SKU*, *Concrete SKU*, *Approval Status*, and *Product Status* are required columns: a file without one of them is rejected before any row is read. A row with an empty *Abstract SKU* or an empty *Concrete SKU* is skipped and reported as an error. Every other value is validated by the same rules as in *products-csv-import*. Because a row describes the abstract and the concrete product at once, an attribute or a price error is listed twice for the row.
 
 The export of the *simple-product-csv-import* type contains only the abstract products with exactly one concrete product, one row per product, with *Approval Status* taken from the abstract product and *Product Status* from the concrete product. Abstract products with several concrete products are left out; export them with the *products-csv-import* type.
 

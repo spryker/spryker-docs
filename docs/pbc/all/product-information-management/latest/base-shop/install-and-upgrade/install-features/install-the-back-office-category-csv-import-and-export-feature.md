@@ -1,7 +1,7 @@
 ---
 title: Install the Back Office Category CSV Import and Export feature
 description: Learn how to install the Back Office Category CSV Import and Export feature into your Spryker project.
-last_updated: Nov 25, 2026
+last_updated: Nov 27, 2026
 template: feature-integration-guide-template
 ---
 
@@ -67,7 +67,7 @@ The engine learns about the *category-csv-import* job type from the schema plugi
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| CategoryCsvImportSchemaPlugin | Provides the *category-csv-import* job type: its column schema with one column per locale for the names and meta data and one column group per locale and image number for the images, the import steps, the export steps, and the placeholder values. One row per category. | None | SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin |
+| CategoryCsvSchemaPlugin | Provides the *category-csv-import* job type: its column schema with one column per locale for the names and meta data and one column group per locale and image number for the images, the import steps, the export steps, and the placeholder values. One row per category. | None | SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange |
 
 </div>
 
@@ -79,7 +79,7 @@ The engine learns about the *category-csv-import* job type from the schema plugi
 namespace Pyz\Zed\DataExchange;
 
 use Spryker\Zed\DataExchange\DataExchangeDependencyProvider as SprykerDataExchangeDependencyProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\CategoryCsvImportSchemaPlugin;
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\CategoryCsvSchemaPlugin;
 
 class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvider
 {
@@ -89,7 +89,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getImportSchemaPlugins(): array
     {
         return [
-            new CategoryCsvImportSchemaPlugin(),
+            new CategoryCsvSchemaPlugin(),
         ];
     }
 
@@ -99,7 +99,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getExportSchemaPlugins(): array
     {
         return [
-            new CategoryCsvImportSchemaPlugin(),
+            new CategoryCsvSchemaPlugin(),
         ];
     }
 }
@@ -111,12 +111,12 @@ If the Data Exchange Jobs feature is installed with its installer plugin, `conso
 
 Log in to the Back Office, go to **Import & Export&nbsp;> Import**, and click **Create Import Job**. Make sure that **category-csv-import** is offered in the **Type** field.
 
-Create a job with the *category-csv-import* type, download its template, and make sure that the header row contains *Category Key*, *Parent Category Key*, *Additional Parent Category Keys*, *Stores*, *Template*, the flag columns, *Sort Order*, one *Name (…)* column per locale, and the *Image Small (…)* and *Image Large (…)* columns per locale and per image number, including the `Default` locale.
+Create a job with the *category-csv-import* type, download its template, and make sure that the header row contains *Category Code*, *Parent Category Code*, *Additional Parent Category Codes*, *Stores*, *Template*, the flag columns, *Sort Order*, one *Name (…)* column per locale, and the *Image Small (…)* and *Image Large (…)* columns per locale and per image number, including the `Default` locale.
 
 Import a CSV file with a parent row and a child row that names the parent, with the root category of the shop as the parent of the first row, and verify the following:
 
 - Both categories appear under **Catalog&nbsp;> Category** with the stores, names, and images of the file.
-- A second import of the file with a changed name and the other cells empty updates the name and keeps every other value.
-- A row with an empty *Parent Category Key* is reported as an error that names the existing root category.
+- A second import with only the *Category Code* and *Name (…)* columns and a changed name updates the name and keeps every other value.
+- A new category with an empty *Parent Category Code* is reported as an error that names the existing root category.
 
 {% endinfo_block %}

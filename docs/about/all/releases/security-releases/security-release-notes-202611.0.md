@@ -1,7 +1,7 @@
 ---
 title: Security release notes 202611.0
 description: Security updates released for version 202611.0
-last_updated: Nov 25, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 publish_date: "2026-10-13"
 redirect_from:
@@ -190,6 +190,100 @@ composer update spryker/multi-factor-auth:"^2.10.0" spryker/multi-factor-auth-me
 
 {% endinfo_block %}
 
+## Server-side template injection in CMS content
+
+The content of CMS pages and CMS blocks can contain Twig code. The Storefront renders this code when it displays a CMS page or block, and an e-mail renders it when it embeds a CMS block with the `renderCmsBlockAsTwig` Twig function. This content is written in the Back Office, but it was rendered with the same Twig environment as the application templates. As a result, a Back Office user who could edit CMS content could call every Twig function and filter of the application, which holds the application service container. This could potentially expose application configuration and secrets and lead to code execution on the server.
+
+### Affected modules
+
+- `spryker/cms-block`: < 3.12.0
+- `spryker/cms-content-widget`: < 1.15.0
+- `spryker/twig`: < 3.36.0
+
+### Fix the vulnerability
+
+The fix adds a Twig sandbox for CMS content. A Twig sandbox is a separate Twig environment that rejects every tag, filter, function, and method call that its security policy does not allow. The sandbox is disabled by default, so CMS content is rendered as before until you enable it.
+
+When the sandbox is enabled, CMS content has the following restrictions:
+
+- The tags, filters, functions, and tests that render a template from a string, read environment variables, constants, or enums, or dump variables are not available, for example the `include` and `extends` tags and the `template_from_string`, `constant`, `getenv`, and `dump` functions. The `getTwigSandboxRestrictedTags()`, `getTwigSandboxRestrictedFilters()`, `getTwigSandboxRestrictedFunctions()`, and `getTwigSandboxRestrictedTests()` methods of `CmsContentWidgetConfig` and `CmsBlockConfig` return the full lists.
+- The `include()` and `source()` functions load only `.twig` and `.html` templates whose names don't start with `/` or contain `..`, for example `{% raw %}{{ include('@MyModule/cms/snippet.twig') }}{% endraw %}`. An included template is rendered in the sandbox as well. The `getTwigSandboxAllowedTemplateExtensions()` method of `CmsContentWidgetConfig` and `CmsBlockConfig` returns the allowed extensions.
+- The `configurationValue()` and `configurationValues()` functions don't return the settings that the configuration schema marks as `secret`.
+- Only the methods of transfer objects can be called, except the methods that change data, such as `setName()` and `fromArray()`.
+- The `app` global variable is not available.
+- The `map`, `filter`, `reduce`, and `sort` filters accept only arrow functions, not PHP function names.
+- On the Storefront, `render()` and `controller()` render only application paths and controller actions, for example `{% raw %}{{ render('/en/cart') }}{% endraw %}`. In e-mails, `render()` and `controller()` are not available by default. If you remove them from `CmsBlockConfig::getTwigSandboxRestrictedFunctions()`, they have the same limits as on the Storefront.
+
+Content widgets, such as `product`, `cms_block`, and `content_banner`, work as before. If an output expression uses a restricted filter, function, test, or method, for example `{% raw %}{{ constant('PHP_VERSION') }}{% endraw %}`, it renders `ACCESS RESTRICTED` instead, and the restriction is logged as a warning. If content uses a restricted tag, or a restricted call outside an output expression, the whole content renders `ACCESS RESTRICTED`. This applies to both the Storefront and e-mails. With debug mode enabled, a restriction throws `Twig\Sandbox\SecurityError` instead.
+
+1. Update the affected packages and their dependencies:
+
+```bash
+composer update spryker/twig spryker/cms-block spryker/cms-content-widget twig/twig --with-dependencies
+composer show spryker/twig spryker/cms-block spryker/cms-content-widget twig/twig # Verify the versions
+```
+
+Make sure the installed Spryker packages have at least the fixed versions listed in the previous section and that `twig/twig` is 3.29.0 or later. The sandbox requires `twig/twig` 3.29.0 or later. With an earlier version, rendering CMS content in the sandbox throws `TwigSandboxNotSupportedException`.
+
+2. Before you enable the sandbox, check the Twig code of your CMS pages and CMS blocks, including the CMS blocks embedded in e-mails. Replace the code that uses a restricted feature.
+
+3. To render the content of CMS pages and CMS blocks on the Storefront in the sandbox, enable it:
+
+**src/Pyz/Yves/CmsContentWidget/CmsContentWidgetConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Yves\CmsContentWidget;
+
+use Spryker\Yves\CmsContentWidget\CmsContentWidgetConfig as SprykerCmsContentWidgetConfig;
+
+class CmsContentWidgetConfig extends SprykerCmsContentWidgetConfig
+{
+    public function isTwigContentSandboxEnabled(): bool
+    {
+        return true;
+    }
+}
+```
+
+4. To render the CMS blocks embedded in e-mails in the sandbox, enable it:
+
+**src/Pyz/Zed/CmsBlock/CmsBlockConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\CmsBlock;
+
+use Spryker\Zed\CmsBlock\CmsBlockConfig as SprykerCmsBlockConfig;
+
+class CmsBlockConfig extends SprykerCmsBlockConfig
+{
+    public function isPlaceholderTwigSandboxEnabled(): bool
+    {
+        return true;
+    }
+}
+```
+
+5. The sandbox allows every Twig function and filter that is not restricted, including the ones your project adds. If your project adds a Twig function or filter that reads configuration, secrets, or files, or that renders other templates, add it to the restricted list in the same config class. Keep the default restricted names, for example:
+
+```php
+public function getTwigSandboxRestrictedFunctions(): array
+{
+    return array_merge(parent::getTwigSandboxRestrictedFunctions(), ['yourProjectFunction']);
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, go to **Content** > **Pages** and edit a CMS page. Add `{% raw %}{{ constant('PHP_VERSION') }}{% endraw %}` to its content and publish the page.
+2. With debug mode disabled, open the page on the Storefront. Make sure the page shows `ACCESS RESTRICTED` instead of the PHP version.
+3. Make sure your CMS pages and CMS blocks that use content widgets are displayed as before.
+
+{% endinfo_block %}
+
 ## Rate limiting protection for email change on the StoreFront
 
 The StoreFront email-change function had no rate limit, which allowed an authenticated user to send unlimited confirmation emails to any address. Confirmation emails are now rate-limited per customer and per recipient address.
@@ -292,6 +386,52 @@ customer.password.change_limit_exceeded,"Sie haben das Limit für Versuche zur �
 ```bash
 console data:import:glossary
 ```
+
+## Rate limiting protection for MFA code requests
+
+{% info_block infoBox "Security improvement" %}
+
+This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the [multi-factor authentication (MFA)](/docs/pbc/all/multi-factor-authentication/latest/multi-factor-authentication.html) flow.
+
+{% endinfo_block %}
+
+When an account has MFA enabled, the application sends a one-time verification code to the account owner, for example, by email, after the user submits a valid email and password on the login form. The same request sends the first code when a user activates MFA for their account. This applies to the Storefront, Back Office, and Merchant Portal, and to the Glue APIs.
+
+The number of code requests was not limited. A person who knew the password of an account, or who had an authenticated session for MFA activation, could request codes repeatedly, and each request sent a new email to the account owner. To prevent flooding the inbox of the account owner, the number of code requests is now limited. By default, an account can request up to 3 MFA codes within 15 minutes. The limit counts the code requests for login and for MFA activation together. When the limit is reached, no code is sent, and the user sees an error message. The Glue APIs respond with the `429` HTTP status and the `5911` error code.
+
+### Affected modules
+
+- `spryker/multi-factor-auth`: < 2.13.0
+- `spryker/multi-factor-auth-merchant-portal`: < 2.8.0
+
+### Install the security improvement
+
+1. Update the affected packages:
+
+```bash
+composer update spryker/multi-factor-auth:"^2.13.0" spryker/multi-factor-auth-merchant-portal:"^2.8.0"
+```
+
+2. Generate the transfers:
+
+```bash
+console transfer:generate
+```
+
+3. To show the error message on the Storefront when the limit is reached, add the following translations to `data/import/common/common/glossary.csv`:
+
+```csv
+multi_factor_auth.send_code.error.limit_reached,"Too many verification codes were requested. Please try again later.",en_US
+multi_factor_auth.send_code.error.limit_reached,"Es wurden zu viele Bestätigungscodes angefordert. Bitte versuchen Sie es später erneut.",de_DE
+```
+
+4. Import the glossary:
+
+```bash
+console data:import:glossary
+```
+
+5. Optional: To change the default limit, see [Install the Multi-Factor Authentication feature](/docs/pbc/all/multi-factor-authentication/latest/install-multi-factor-authentication-feature.html#configure-the-mfa-code-request-limit).
 
 ## Vulnerability in the @angular/router package of the Merchant Portal
 

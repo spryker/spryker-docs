@@ -2,7 +2,7 @@
 title: Install the Multi-Factor Authentication feature
 description: This document describes how to install the Multi-Factor Authentication (MFA) feature in your Spryker project.
 template: feature-integration-guide-template
-last_updated: Sep 22, 2026
+last_updated: Dec 1, 2026
 redirect_from:
   - /docs/pbc/all/multi-factor-authentication/202505.0/install-multi-factor-authentication-feature.html
 ---
@@ -214,6 +214,48 @@ class MultiFactorAuthConfig extends SprykerMultiFactorAuthConfig
 }
 ```
 
+### Configure the MFA code request limit
+
+To prevent flooding the inbox of the account owner with verification codes, the number of MFA code requests per account is limited. The limit counts the code requests for login and for MFA activation together. The window starts with the first code request and lasts for the configured number of seconds. When the limit is reached, no code is sent until the window ends.
+
+The limit is available starting from `spryker/multi-factor-auth` 2.13.0. For the Merchant Portal, it also requires `spryker/multi-factor-auth-merchant-portal` 2.8.0 or later.
+
+The limit is defined by two parameters for customers and two parameters for users. Users are Back Office users, Merchant Portal users, and agents.
+
+| CONSTANT | DEFAULT VALUE | DESCRIPTION |
+| --- | --- | --- |
+| `CUSTOMER_CODE_SEND_LIMIT` | `3` | The maximum number of codes a customer can request within the window. To disable the limit, set it to `0`. |
+| `CUSTOMER_CODE_SEND_LIMIT_TTL_SECONDS` | `900` | The length of the window for customers, in seconds. A value below `60` is raised to `60`. |
+| `USER_CODE_SEND_LIMIT` | `3` | The maximum number of codes a user can request within the window. To disable the limit, set it to `0`. |
+| `USER_CODE_SEND_LIMIT_TTL_SECONDS` | `900` | The length of the window for users, in seconds. A value below `60` is raised to `60`. |
+
+To change the limit, override the constants on the project level:
+
+**src/Pyz/Zed/MultiFactorAuth/MultiFactorAuthConfig.php**
+
+```php
+namespace Pyz\Zed\MultiFactorAuth;
+
+use Spryker\Zed\MultiFactorAuth\MultiFactorAuthConfig as SprykerMultiFactorAuthConfig;
+
+class MultiFactorAuthConfig extends SprykerMultiFactorAuthConfig
+{
+    protected const int CUSTOMER_CODE_SEND_LIMIT = 3;
+
+    protected const int CUSTOMER_CODE_SEND_LIMIT_TTL_SECONDS = 900;
+
+    protected const int USER_CODE_SEND_LIMIT = 3;
+
+    protected const int USER_CODE_SEND_LIMIT_TTL_SECONDS = 900;
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. On the Storefront, log in as a customer with MFA enabled, and request codes until you reach the configured limit. Make sure each request sends a code.
+2. Request one more code within the configured window. Make sure an error message about too many requested codes is displayed and no code is sent.
+
+{% endinfo_block %}
 
 ### Configure protected routes and forms for customers
 
@@ -496,6 +538,8 @@ multi_factor_auth.deactivation.error,"The multi-factor authentication could not 
 multi_factor_auth.deactivation.error,"Die Multi-Faktor-Authentifizierung konnte nicht deaktiviert werden.",de_DE
 multi_factor_auth.selection.error.required,"Please choose how you would like to verify your identity.",en_US
 multi_factor_auth.selection.error.required,"Bitte wählen Sie aus, wie Sie Ihre Identität überprüfen möchten.",de_DE
+multi_factor_auth.send_code.error.limit_reached,"Too many verification codes were requested. Please try again later.",en_US
+multi_factor_auth.send_code.error.limit_reached,"Es wurden zu viele Bestätigungscodes angefordert. Bitte versuchen Sie es später erneut.",de_DE
 multi_factor_auth.continue,"Continue",en_US
 multi_factor_auth.continue,"Fortfahren",de_DE
 multi_factor_auth.verify_code,"Verify Code",en_US

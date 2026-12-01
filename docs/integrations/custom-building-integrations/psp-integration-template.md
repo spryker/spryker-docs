@@ -144,7 +144,7 @@ After successful sandbox testing, you update the configuration with production A
 - **Hire Spryker partner agency**: Contract an agency to build and maintain a custom integration
 - **Build from scratch**: Develop a custom module architecture if your PSP requires integration patterns not covered by the template
 
-## Next steps
+## Get started with the template
 
 ### Evaluate fit for your project
 

@@ -1,7 +1,7 @@
 ---
 title: "Integrating an external CPQ with Spryker: technical deep dive"
 description: Technical detail of a CPQ integration with Spryker - behavior per storefront step and pattern, data contracts, pricing, quoting, failure handling, security and extension points.
-last_updated: Nov 30, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 ---
 
@@ -22,10 +22,12 @@ project plugs in. It names CPQ capabilities as the guideline defines them. This 
 - **Embedded:** the configurator's own UI runs on its own host. The storefront asks an adapter on the CPQ side for a
   redirect URL through the
   [configurator gateway](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configuration-process-flow-of-configurable-product.html),
-  and the configurator posts the signed result back. The CPQ side builds and hosts the adapter.
+  and the configurator posts the signed result back. The adapter is not part of Spryker: the CPQ side builds and hosts it.
 - **Headless:** the Spryker storefront or a composable frontend renders the configuration UI, which the project builds.
-  Yves or the Storefront API calls the CPQ Session API for every selection, directly or through Zed, so CPQ
-  credentials stay server-side.
+  Yves or the Storefront API calls the CPQ Configuration API, directly or through the Backend Gateway, so CPQ
+  credentials always stay server-side.
+  [Headless CPQ](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#headless-cpq)
+  in the guideline says which calls go which way.
 
 ## Steps by pattern
 
@@ -37,7 +39,7 @@ Differences only; shared behaviour in the middle column.
 |---|---|---|---|
 | Catalog and search | Base product listed with its catalog price | — | — |
 | Product page | Shows the default configuration's display data, or the buyer's session configuration | Configure button posts to the gateway | Project route or resource opens the project UI |
-| Start configuration | Context: customer, store, locale, currency, price mode (+ project: company, business unit) | Server-to-server request for a redirect URL, then redirect | Session start call per product |
+| Start configuration | Context: customer, store, locale, currency, price mode (+ project: company, business unit) | Server-to-server request for a redirect URL, then redirect | Start call per product |
 | Finish configuration | Instance carries configurator key, configuration, display data, completeness, prices, available quantity | Signed post back; signature, timestamp and mandatory fields checked; instance stored in session | Commit and price call from Yves or the Storefront API; the instance is built from the result |
 | Add to cart | Line separated by instance hash; price and available quantity from the instance; project check validates, prices and checks stock through On-demand validation | Instance taken from the session | Instance added to the cart in Zed |
 | Change a configured line | The new instance replaces the line | Reconfigure through the gateway from the cart | Project UI restores from a stored configuration with Stored configurations, otherwise from the full configuration |
@@ -57,9 +59,11 @@ Differences only; shared behaviour in the middle column.
 - **Configuration:** stored and returned by Spryker as is. With Stored configurations, the CPQ's reference to the stored configuration; otherwise the full document. Spryker stores it on the cart, wishlist, shopping list and order.
 - **Display data:** what storefront, Back Office and returns render. Rendering is project work per configurator key.
 - **Line identity:** the group key gets the hash of the instance appended, so two configurations of one product stay
-  two lines. In the [B2B Demo Marketplace](https://github.com/spryker-shop/b2b-demo-marketplace) we excluded quantity
-  from the hash through `ProductConfigurationConfig::getConfigurationFieldsNotAllowedForEncoding()`; adjust it to your
-  requirements. Merchant and offer references are part of item identity.
+  two lines. When the CPQ prices a configuration independently of some product data, for example the quantity,
+  exclude that data from the hash through `ProductConfigurationConfig::getConfigurationFieldsNotAllowedForEncoding()`.
+  A change of that data then keeps the hash and the instance price, so Spryker does not call the CPQ again. The
+  [B2B Demo Marketplace](https://github.com/spryker-shop/b2b-demo-marketplace) excludes quantity. Merchant and offer
+  references are part of item identity.
 - **Price:** the instance prices per currency and price mode, with optional volume prices. The cart takes the price
   whose instance hash matches the line. A source price on the item overrides it.
 - **Stock:** the cart quantity cannot exceed the instance's available quantity. Without Configuration
@@ -93,11 +97,14 @@ data that carries volume prices.
 product configuration data. The default configuration carries the CPQ model identifier; the adapter or CPQ client maps
 SKU to model from it.
 
-**Headless CPQ calls:** Session API: start, set value, state, commit, price; On-demand validation: validate; Stored
+**Headless CPQ calls:** Configuration API: start, set value, state, commit, price; On-demand validation: validate; Stored
 configurations: restore. Build the client on the
 [ERP integration template](/docs/integrations/custom-building-integrations/erp-integration-template.html), with one
-request and mapper per operation and credentials from the environment. The template is a Spryker Client, so Yves, the
-Storefront API and Zed call the CPQ through the same client. The client tells two error classes apart:
+request and mapper per operation and credentials from the environment. Despite its name, the template is a generic
+Spryker Client for calls to any third-party system: it provides the request builder, logging and failed-response
+handling, and nothing in it is ERP-specific. Yves and the Storefront API call the client directly; Zed plugins and
+business models get it through the module's dependency provider, as the template's own Zed plugins do. So all three
+applications call the CPQ through one client without crossing layers. The client tells two error classes apart:
 
 - **Business errors:** invalid selection, conflict, incomplete, price unavailable. The buyer sees them.
 - **Technical errors:** timeout, unavailable, authentication. They stop the operation.
@@ -111,7 +118,8 @@ configuration so the project check can skip calls while it is valid.
 
 **Decide per project how [Spryker discounts](/docs/pbc/all/discount-management/latest/base-shop/promotions-discounts-feature-overview.html)
 treat configured items:** apply them, exclude configured items from discountable items, or delegate promotion codes to
-the CPQ.
+the CPQ. By default, apply them: this needs no build. Exclude configured items only when the CPQ price already
+contains customer discounts. The business owner of pricing decides.
 
 **When the CPQ returns a price breakdown that cart or order must show,** aggregate it in a calculation plugin and store
 it on the order item.
@@ -141,11 +149,25 @@ project validator adds revalidation through On-demand validation. Agents change 
 buyer's cart, where the buyer reconfigures through the configurator. Acceptance turns the version into a locked cart
 that keeps the source prices. A composable frontend reads configured lines of a request from its cart.
 
-**CPQ quote.** Block Spryker requests for quote for carts with configured lines. Quote operations run through project
-entry points. Acceptance reads the quote, writes the quoted lines with their source prices into the cart, stores quote
-reference, status and validity on the cart, and locks it. A checkout pre-condition rejects an expired, withdrawn or
-unapproved quote. Status arrives by a [Backend API](/docs/integrations/spryker-api/backend-api/backend-api.html) resource the CPQ calls, or by reading it at checkout. Documents are
-streamed through project routes in storefront and Back Office.
+**CPQ quote.** Spryker ships none of the CPQ quote path, so it is the largest optional block the project builds. Each
+step below can become a story; [Extension points](#extension-points) gives the stack for each interface.
+
+1. **Block Spryker request for quote:** carts with configured lines cannot create a Spryker request for quote —
+   `QuoteRequestPreCreateCheckPluginInterface`.
+2. **Quote operations:** the buyer requests and reads CPQ quotes through project entry points — Yves
+   `RouteProviderPluginInterface` or storefront resources on API Platform.
+3. **Acceptance:** reads the quote, writes the quoted lines with their source prices into the cart, stores quote
+   reference, status and validity on the cart, and locks it — `QuoteExpanderPluginInterface`,
+   `QuoteFacadeInterface::lockQuote()`.
+4. **Status:** by default, read from the CPQ at checkout, which needs no inbound API or API client setup. When the
+   storefront must show status changes as they happen, a
+   [Backend API](/docs/integrations/spryker-api/backend-api/backend-api.html) resource receives them from the CPQ —
+   Backend API route provider. The architect decides.
+5. **Checkout guard:** a checkout pre-condition rejects an expired, withdrawn or unapproved quote —
+   `CheckoutPreConditionPluginInterface`.
+6. **Quote reference on the order** — `OrderExpanderPreSavePluginInterface`.
+7. **Documents:** streamed through project routes in storefront and Back Office.
+8. **Notifications:** quote mails — `MailTypeBuilderPluginInterface`.
 
 ## After the order
 
@@ -159,7 +181,8 @@ materials, fetched asynchronously. Both run in the order's
 
 - A project command fetches the bill of materials and stores it on the order item.
 - A condition moves the order on once every configured item has one.
-- A timeout event runs the command again until it succeeds.
+- A timeout event runs the command again; after the number of attempts the project sets, the order moves to an error
+  state for the Back Office team.
 - A second command exports the order to the ERP; the
   [ERP integration template](/docs/integrations/custom-building-integrations/erp-integration-template.html) ships one as
   a starting point.
@@ -171,17 +194,38 @@ restores configured items in the amendment cart like reorder:** configuration ke
 configuration price; the order item saves the configuration as amended. To change a configuration after the order,
 cancel the item and order it again with the new configuration.
 
-**When the project places orders during a CPQ outage, an unconfirmed order enters a waiting state in the state machine
-before the bill of materials and the ERP export.** A project command revalidates all configured items of the order in
-one bulk call through On-demand validation, and a timeout event runs it again while the CPQ is unavailable. A condition
-moves the order on when the CPQ confirms configuration, price and stock. When the CPQ reports a changed price, missing
-stock or an invalid configuration, the order follows the project's decision:
+### Orders placed during a CPQ outage
 
-- **Hold:** the order waits in a state for the buyer, who accepts the change or cancels.
-- **Cancel:** the order moves to cancelled, and the buyer is asked to order again.
-- **Keep the price:** for a changed price only, the order moves on at the original price and quantity.
+Without this block, the shop refuses orders while the CPQ is down. With it, the shop keeps taking orders and confirms
+them later. It is an optional build of its own (states, commands, conditions and mails in the state machine), so decide
+early whether the project needs it. It requires On-demand validation.
 
-A project command notifies the buyer of the outcome by mail.
+An order placed unconfirmed enters a waiting state before the bill of materials and the ERP export:
+
+1. A project command revalidates all configured items of the order in one bulk call through On-demand validation.
+2. While the CPQ is unavailable, a timeout event runs the command again.
+3. A condition moves the order on when the CPQ confirms configuration, price and stock.
+4. When the CPQ reports a changed price, missing stock or an invalid configuration, the order follows the project's
+   choice of hold, cancel or keep the price, as
+   [Orders placed during an outage](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html#orders-placed-during-an-outage)
+   in the guideline describes.
+5. A project command notifies the buyer of the outcome by mail. The order status in the order history shows the same
+   outcome.
+
+```mermaid
+stateDiagram-v2
+    [*] --> waiting_for_cpq : order placed unconfirmed
+    waiting_for_cpq --> waiting_for_cpq : timeout, CPQ unavailable / revalidate again
+    waiting_for_cpq --> confirmed : CPQ confirms configuration, price, stock
+    waiting_for_cpq --> on_hold : change found, project chose hold
+    waiting_for_cpq --> cancelled : change found, project chose cancel
+    waiting_for_cpq --> confirmed : price changed, project chose keep the price
+    on_hold --> confirmed : buyer accepts the change
+    on_hold --> cancelled : buyer cancels
+    confirmed --> handoff : bill of materials, ERP export
+    cancelled --> [*]
+    handoff --> [*]
+```
 
 ## Calls and limits
 
@@ -220,12 +264,12 @@ by step:
 | Start (embedded) | Adapter unreachable | Back on the page with an error | Retry later |
 | Selection (headless) | CPQ timeout | Error on the selection; state re-read before retry | Re-read state |
 | Signed response | Bad checksum, expired timestamp, missing field | Error; nothing stored | Configure again |
-| Cart write, with On-demand validation | CPQ unavailable | Project decision: line rejected, or accepted unconfirmed | Confirmed before the order |
-| Cart write, with On-demand validation | Configuration invalid | Line rejected, or kept and flagged for reconfiguration | Reconfigure |
+| Cart write, with On-demand validation | CPQ unavailable | By default, line accepted unconfirmed, so the buyer keeps working; alternatively, line rejected. The business decides | Confirmed before the order |
+| Cart write, with On-demand validation | Configuration invalid | By default, line kept and flagged for reconfiguration, so the buyer does not lose it; alternatively, line rejected. The business decides | Reconfigure |
 | Order placement, with On-demand validation | Price changed | Order blocked, new price shown | Confirm and place again |
 | Order placement, with On-demand validation and Configuration stock | Stock below the cart quantity | Order blocked, available quantity shown | Lower the quantity or reconfigure |
-| Order placement, with On-demand validation | CPQ unavailable | Project decision: order refused with an error, or placed unconfirmed | Retry; or background revalidation, buyer notified of the outcome |
-| Background revalidation | Price changed, stock missing or configuration invalid | Project decision: hold, cancel or keep the price, see [After the order](#after-the-order) | Buyer notified |
+| Order placement, with On-demand validation | CPQ unavailable | By default, order refused with an error, which needs no build; placed unconfirmed only with [Orders placed during a CPQ outage](#orders-placed-during-a-cpq-outage) built. The business decides, based on the CPQ's availability agreement | Retry; or background revalidation, buyer notified of the outcome |
+| Background revalidation | Price changed, stock missing or configuration invalid | By default, hold; alternatively, cancel or keep the price. The business decides, see [Orders placed during a CPQ outage](#orders-placed-during-a-cpq-outage) | Buyer notified |
 | CPQ quote status | Status missed | Expired quote looks valid | Status checked at checkout |
 | Order handoff | Bill of materials unavailable | Nothing; order placed | Asynchronous retry |
 
@@ -235,15 +279,21 @@ by step:
 
 - **Shared signing key.** The adapter holds the same key and initialisation vector as Spryker. Set both per
   environment; the B2B Demo Marketplace defaults are for development.
-- **Gateway request.** Authenticate the request to the adapter: restrict the adapter to calls from Spryker, or add a
-  token through a request expander.
+- **Gateway request.** Authenticate the request to the adapter. By default, add a token through a request expander,
+  because outbound IP addresses on PaaS can be shared or change. Restricting the adapter to calls from Spryker
+  addresses is the alternative. The architect decides.
 - **CPQ quote status.** The CPQ calls a Spryker Backend API resource. Authenticate the CPQ as an API client, see
   [Integrate API Platform security](/docs/integrations/spryker-api/authenticating-and-authorization/integrate-api-platform-security.html).
 - **Short validity.** A signed response older than 60 seconds is rejected.
-- **API clients.** [Glue](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-glue-api/install-the-product-configuration-glue-api.html) cart, wishlist and shopping-list items accept a configuration instance including completeness,
-  prices and available quantity from the client as posted, and check that the configurator key matches the product. A composable
-  frontend therefore needs On-demand validation at cart write; without it, the project sets prices and completeness
-  server-side and cannot accept price changes via API.
+- **Price tampering through the API.** [Glue](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-glue-api/install-the-product-configuration-glue-api.html)
+  cart, wishlist and shopping-list items accept a configuration instance from any API client as posted, including
+  completeness, prices and available quantity; Spryker only checks that the configurator key matches the product. So
+  prices can be tampered with while the cart is built. When the buyer places the order, validate every configured line
+  through On-demand validation. When the validation takes longer than the buyer can wait, show the buyer a message that
+  the order is being confirmed, validate it in the background, and inform the buyer of the result by mail and by the
+  order status in the order history, see [Orders placed during a CPQ outage](#orders-placed-during-a-cpq-outage).
+  Without On-demand validation, the project sets prices and completeness server-side and cannot accept price changes
+  through the API.
 - **Credentials.** Headless CPQ credentials live in the environment of each Spryker application that calls the CPQ:
   Yves, the Storefront API, Zed or all three. They never reach the browser.
 - **Personal data.** The gateway sends the customer reference. Send company and business unit when the CPQ
@@ -258,9 +308,36 @@ Price origin is visible on the line: a source price means a negotiated price, ot
 CPQ. The order keeps the configuration as placed. Model changes are recorded in the CPQ; the model version inside the
 configuration ties a line to the model it was built on.
 
+## Testing and alerting
+
+Spryker recommends the following test approach and alerts. They let the team test without a live CPQ and see a CPQ
+problem before buyers report it.
+
+**Testing:**
+
+- **CPQ sandbox:** ask the CPQ vendor for a sandbox per non-production environment, with the same models as production.
+- **Mock adapter:** for the embedded pattern, the example configurator of the
+  [Configurable Product feature](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html)
+  stands in for the adapter, so the gateway round trip runs without the CPQ.
+- **Mocked CPQ client:** functional tests of the project plugins replace the CPQ client with a mock that returns
+  confirmed, changed, invalid and failed answers.
+- **Contract tests:** check the requests and mappers of the CPQ client against the CPQ sandbox, one test per operation.
+- **Failure tests:** cover every row of [Failure per step](#failure-per-step), including an expired signed response and
+  an order placed during an outage.
+
+**Alerts:**
+
+- The CPQ health check fails.
+- The rate of technical errors per operation rises.
+- Call duration per operation approaches its timeout.
+- Orders stay in the waiting state of [Orders placed during a CPQ outage](#orders-placed-during-a-cpq-outage) longer
+  than the project allows.
+- The bill of materials fetch moves an order to the error state.
+
 ## Extension points
 
-Verified against the [B2B Demo Marketplace](https://github.com/spryker-shop/b2b-demo-marketplace).
+Verified against the [B2B Demo Marketplace](https://github.com/spryker-shop/b2b-demo-marketplace) of Spryker release
+202604.0.
 Core: provided and wired by the
 [Configurable Product feature](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html).
 Project: built by the project on the named interface.
@@ -300,7 +377,7 @@ Project: built by the project on the named interface.
 | Configurator, pricing | Verify and price on reorder and amendment, with On-demand validation | `CartReorderItemHydratorPluginInterface` → Zed `CartReorderDependencyProvider::getCartReorderItemHydratorPlugins()`, after `ProductConfigurationCartReorderItemHydratorPlugin` | Project |
 | Pricing | Amendment price strategy per configuration | `OriginalSalesOrderItemPriceGroupKeyExpanderPluginInterface` → Service `PriceProductSalesOrderAmendmentDependencyProvider::getOriginalSalesOrderItemPriceGroupKeyExpanderPlugins()` | Project |
 | Configurator | Glue cart items with configuration | `CartItemProductConfigurationRestRequestValidatorPlugin`, `ProductConfigurationCartItemExpanderPlugin`, `ProductConfigurationCartItemMapperPlugin`, `ProductConfigurationRestCartItemsAttributesMapperPlugin` | Core |
-| Configurator | Headless session entry points | Yves `RouteProviderPluginInterface` → `RouterDependencyProvider::getRouteProvider()`; storefront resources on [API Platform](/docs/integrations/spryker-api/api-platform/api-platform.html) | Project |
+| Configurator | Headless configuration entry points | Yves `RouteProviderPluginInterface` → `RouterDependencyProvider::getRouteProvider()`; storefront resources on [API Platform](/docs/integrations/spryker-api/api-platform/api-platform.html) | Project |
 | All | Health check | `HealthCheckPluginInterface` → Zed `HealthCheckDependencyProvider::getHealthCheckPlugins()` | Project |
 
 </div>

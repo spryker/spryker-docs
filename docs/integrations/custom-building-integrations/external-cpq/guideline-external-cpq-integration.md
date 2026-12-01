@@ -1,7 +1,7 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - choose the embedded or headless pattern, decide who owns configuration rules, price, stock and quotes, and learn the rules that always hold.
-last_updated: Nov 30, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 ---
 
@@ -63,8 +63,9 @@ When the item enters the cart, On-demand validation refreshes the copy from the 
 ## What to establish about the CPQ
 
 To integrate as a configurator, the CPQ needs a Configurator UI that hands the finished configuration back, or a
-Session API to drive a configuration step by step. The Configurator UI enables the embedded pattern, the Session API
-the headless pattern. With neither, its products are sold as Spryker catalog products.
+Configuration API to drive a configuration step by step. The Configuration API is any API that does this: the CPQ's
+own API or an adapter in front of it. The Configurator UI enables the embedded pattern, the Configuration API the
+headless pattern. With neither, its products are sold as Spryker catalog products.
 
 The embedded pattern needs an adapter on the configurator side that connects the configurator to the Spryker
 configurator gateway. The adapter runs on the CPQ side. Agree early whether the CPQ vendor or the project builds and
@@ -82,7 +83,7 @@ shows how to build one on its own host.
 | **Stored configurations:** restorable by identifier | Spryker keeps the identifier | Spryker keeps the full configuration and sends it back as the start state |
 | **Bill of materials:** manufacturing output per configuration | The order handoff carries it | The ERP derives it from the configuration |
 | **Configurator UI:** runs on its own host and hands a finished configuration back to a URL | Embedded pattern possible | Headless |
-| **Session API:** start, set value, state with conflicts and completeness, commit | Headless pattern possible | Embedded |
+| **Configuration API:** start, set value, state with conflicts and completeness, commit | Headless pattern possible | Embedded |
 | **Configuration pricing:** price for customer, company, store, currency, price mode and quantity | The CPQ is the price authority | The configurator's indicative price applies when its result carries one, otherwise the catalog price; negotiation sets the final price |
 | **Quote API:** quotes with readable or pushed status | CPQ quote possible | Spryker request for quote owns the quote |
 | **Server authentication** for server-to-server calls | Every server-side call authenticates at the CPQ | The CPQ accepts server-side calls without authentication |
@@ -105,7 +106,7 @@ The first deciding question: **who renders the configuration UI?**
 | | Embedded configurator | Headless CPQ |
 |---|---|---|
 | UI | The configurator's own UI, on its own host | Spryker storefront or a separate frontend |
-| Connection | Spryker configurator gateway: redirect to the configurator, signed result posted back | Yves or the Storefront API calls the CPQ Session API for every selection, directly or through Zed |
+| Connection | Spryker configurator gateway: redirect to the configurator, signed result posted back | Yves or the Storefront API calls the CPQ Configuration API for every selection, directly or through the Backend Gateway |
 | Fits when | The CPQ team maintains the UI (guided steps, visualisation) and the journey can hand the buyer over | The UI follows the storefront's design system, the frontend is composable, or each selection needs Spryker data |
 | What it costs | A handover in the journey; the adapter; an API-only frontend builds the handover itself | The full configuration UI is project-built; one synchronous CPQ call per selection, so agree a response-time target per selection with the CPQ vendor and show an error the buyer can retry when a call fails |
 
@@ -149,7 +150,7 @@ flowchart LR
 
 Yves or the Storefront API calls the CPQ for every selection and can read price and stock from it. A read that needs
 only the configuration runs directly from Yves or the Storefront API, which saves a hop. A call that needs cart or
-customer data from Zed runs through Zed. The browser does not call the
+customer data from Zed runs through the Backend Gateway. The browser does not call the
 CPQ in this pattern, so CPQ credentials stay server-side. On commit, the configuration is added to the cart line in
 Zed; from there the line behaves like an embedded one.
 
@@ -175,18 +176,18 @@ flowchart LR
     end
     E[CPQ API]
     Buyer -->|1 Configure| F
-    F -->|2 Session calls, price, stock| E
+    F -->|2 Configuration calls, price, stock| E
     F -->|3 Add configured line| Z
     Z -.->|4 Validate, price and check stock| E
 {% endcomment %}
-![Headless CPQ pattern: the buyer configures through Yves or the Storefront API, which make the session calls to the CPQ API and read price and stock, then add the configured line to the cart in Zed; Zed can validate, price and check stock with the CPQ API](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless.svg)
+![Headless CPQ pattern: the buyer configures through Yves or the Storefront API, which make the Configuration API calls to the CPQ API, directly or through the Backend Gateway, and read price and stock, then add the configured line to the cart in Zed; Zed can validate, price and check stock with the CPQ API](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless.svg)
 
 ### How to choose the configurator pattern
 
 These rules are fixed:
 
 - No Configurator UI → go headless.
-- No Session API → embedded.
+- No Configuration API → embedded.
 
 **Default: embedded.** It reuses the UI the CPQ team already maintains and the most Spryker functionality.
 
@@ -331,11 +332,13 @@ When the CPQ is down:
 ### Orders placed during an outage
 
 When the background revalidation finds a changed price, missing stock or an invalid configuration, the project team
-decides the outcome; Spryker recommends one of these options:
+decides the outcome; Spryker recommends one of these options, with hold as the default:
 
-- **Hold:** the order waits until the buyer accepts the change or cancels.
+- **Hold (default):** the order waits until the buyer accepts the change or cancels. The buyer decides, and the order
+  stays transparent.
 - **Cancel:** the order is cancelled, and the buyer is asked to order again.
-- **Keep the price:** for a changed price only, the order goes ahead at the original price. Missing stock or an
+- **Keep the price:** for a changed price only, the order goes ahead at the original price. Choose it only when
+  finance accepts the margin risk. Missing stock or an
   invalid configuration always leads to hold or cancel.
 
 ### Load

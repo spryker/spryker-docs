@@ -2,7 +2,7 @@
 title: Packaged Business Capabilities
 description: Welcome to the Packaged Business Capabilities (PBC), everything you need to know for all the features in Spryker.
 template: concept-topic-template
-last_updated: September 1, 2026
+last_updated: Dec 1, 2026
 redirect_from:
   - /docs/scos/user/features/202200.0/features.html
   - /docs/scos/user/features/202212.0/features.html
@@ -73,17 +73,3 @@ This section is in beta because not all the PBCs are covered. Marketplace functi
 | --- | --- | --- |
 | Back Office | The administration interface that allows you to manage all back-office tasks. In the Back Office, you can manage and create customer accounts and define who can access the Back Office. You can also keep track of all your internal processes including the management of your products, orders, customers and many more. | Keeps your back-end processes running efficiently, protects your data and administers all accounts. |
 | Storefront | The out-of-the-box online shop application that includes all regular functionalities and workflows. You can use the Storefront as a boilerplate to kick-start your project. | Lets you easily start your online shop from our boilerplate solution. |
-
-## App Composition Platform apps
-
-<div class="width-100">
-
-| APP | CATEGORY |
-| --- | --- |
-| [Vertex](/docs/pbc/all/tax-management/{{site.version}}/base-shop/third-party-integrations/vertex/vertex.html) | Tax compliance. |
-| [Algolia](/docs/pbc/all/search/{{site.version}}/base-shop/third-party-integrations/algolia/integrate-algolia.html) | Search engine. |
-| [Payone](/docs/pbc/all/payment-service-providers/payone/integrate-payone.html) | Payment service provider. |
-| [Bazaarvoice](/docs/pbc/all/ratings-reviews/{{site.version}}/third-party-integrations/integrate-bazaarvoice.html) | Platform for user-generated content. |
-| [Stripe](/docs/pbc/all/payment-service-provider/{{site.version}}/base-shop/third-party-integrations/stripe/stripe.html) |  Financial infrastructure platform. |
-
-</div>

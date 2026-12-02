@@ -1,7 +1,7 @@
 ---
 title: Keeping dependencies updated for performance
 description: Guidelines for keeping Spryker module dependencies up to date to maintain optimal performance and security.
-last_updated: Oct 22, 2026
+last_updated: Dec 2, 2026
 template: concept-topic-template
 related:
   - title: General performance guidelines
@@ -193,6 +193,17 @@ composer update spryker/rabbit-mq:"^2.25.0" spryker/availability-storage:"^2.11.
 - [spryker/data-import:"^1.33.0"](https://github.com/spryker/data-import/releases/tag/1.33.0)
 - [spryker/merchant-relationship-product-list-data-import:"^0.1.3"](https://github.com/spryker/merchant-relationship-product-list-data-import/releases/tag/0.1.3)
 - [spryker/price-product-merchant-relationship-data-import:"^0.2.5"](https://github.com/spryker/price-product-merchant-relationship-data-import/releases/tag/0.2.5)
+
+### Data import (speed and data consistency)
+
+- [spryker/data-import:"^1.36.0"](https://github.com/spryker/data-import/releases/tag/1.36.0)
+  - Sends publish events only after the transaction that wrote the rows is committed, so queue workers no longer skip entities that were imported in bulks.
+- [spryker/price-product-data-import:"^0.1.15"](https://github.com/spryker/price-product-data-import/releases/tag/0.1.15)
+  - Commits the price import every 1,000 rows instead of after every row, and reads each price type once per import run.
+- [spryker/merchant-product-data-import:"^0.6.1"](https://github.com/spryker/merchant-product-data-import/releases/tag/0.6.1)
+  - Reads the store-to-warehouse mapping once per import run instead of for every stock row. Import speed no longer drops as the number of warehouses grows.
+
+If your project has a copy of the demo shop `ProductStockPropelDataSetWriter`, apply the same store-to-warehouse mapping cache to it. For an example, see [b2b-demo-marketplace#1556](https://github.com/spryker-shop/b2b-demo-marketplace/pull/1556).
 
 ### Dynamic entity performance improvements
 

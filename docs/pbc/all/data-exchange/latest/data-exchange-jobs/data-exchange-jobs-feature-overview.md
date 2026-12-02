@@ -1,7 +1,7 @@
 ---
 title: Data Exchange Jobs feature overview
 description: Import and export data in bulk with schema-driven jobs, asynchronous runs, batch processing, and per-row error reporting, independent of the data type.
-last_updated: Nov 19, 2026
+last_updated: Dec 2, 2026
 template: concept-topic-template
 ---
 
@@ -51,6 +51,25 @@ A row is counted as failed when at least one step rejected it. The other steps s
 
 The post-processor plugins run after a completed import. An exception thrown by a post-processor is recorded as a run error and keeps the status of the run.
 
+## Import jobs and runs in the Back Office
+
+On the **Import & Export&nbsp;> Import** page, every import job has two actions:
+
+- **View** opens the page of the job.
+- **Create Run** opens the upload page, where you download the CSV template of the job and upload a filled file. After the upload, the page of the job opens with the new run in its run history.
+
+The page of an import job has the **Back to Jobs** and **Create Run** buttons and the following sections:
+
+- **General**: the name, reference, type, and description of the job.
+- **Options**: the options stored on the job when it was created, grouped by import step. The options are read-only because a job can't be changed after it's created. An option the job doesn't store is shown as *Not set*. The section isn't shown for a job type without options.
+- **Run history**: the runs of the job with their status, row counts, and dates, 10 runs per page by default. The search box finds a run by its number. **Details** opens the page of the run.
+
+The page of a run shows its status, row counts, job configuration, and errors. **Back to Job** returns to the page of the job. The **Original File** row shows the name of the uploaded file:
+
+- If the file is stored, the name is a link that downloads the stored file unchanged under its original name.
+- If the stored file no longer exists in the import file system, the name isn't a link, and an info icon explains that the file is no longer available.
+- If the file was never stored, or if the import file system can't be read, the name isn't a link and has no icon. A file system that can't be read is logged as an error, and the page and the errors of the run stay available.
+
 ## Import run processing
 
 Before processing a run, `import:job:run` claims it and holds it with a time-limited lease, so several workers can run the command in parallel without processing the same run twice. When an invocation processes several runs, it claims each run separately.
@@ -68,6 +87,7 @@ The lease is renewed after every batch, so it must exceed the longest time betwe
 - The `import:job:run` command processes up to `getImportJobRunsPerInvocation()` claimable runs per invocation, oldest first (default 1 in `DataExchangeConfig`), and exits; the next scheduled invocation continues the queue. With the default and the one-minute schedule, one worker processes about one run per minute; a pending run waits until the runs queued before it are done. To process several runs in parallel, run the command from several workers.
 - The engine calls `resetCache()` after each batch, and once more when a run fails with an exception, on every import step that implements `CacheResettableImportStepInterface`, and disables Propel instance pooling for the duration of the run, so the lookup caches of the steps and the ORM instance pool do not grow with the number of rows. The publish events reported by the steps are collected until the end of the run.
 - The import reads the file in batches; the batch size is `getImportCsvBatchSize()` in `DataExchangeConfig` (default 1000 rows). The maximum upload size is `getImportMaxFileSizeString()` (default 50 MB).
+- The original file of a run is read from the import file system and sent to the browser in chunks of `getImportFileDownloadChunkSize()` (default 1 MiB), so a download needs about that much memory, whatever the size of the file.
 - A run stores at most `getImportJobRunErrorRowLimit()` row errors (default 1000), whatever the size of the file, so one bad file cannot fill the error table. Rejected rows past the limit are still counted; see [Error handling](#error-handling).
 - The export runs synchronously inside the HTTP request of the **Export** page and pages through the data with `getExportCsvBatchSize()` (default 1000 rows). A very large export can hit the web server timeout or the PHP memory limit; split such data sets by job or raise the limits for the Back Office.
 

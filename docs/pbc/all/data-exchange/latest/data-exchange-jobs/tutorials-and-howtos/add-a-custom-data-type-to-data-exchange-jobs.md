@@ -1,7 +1,7 @@
 ---
 title: Add a custom data type to Data Exchange Jobs
 description: Learn how to import and export your own data with Data Exchange Jobs by implementing a schema plugin for the DataExchange engine.
-last_updated: Nov 10, 2026
+last_updated: Dec 2, 2026
 template: howto-guide-template
 ---
 
@@ -325,7 +325,7 @@ The same dependency provider offers two optional hooks that run once per import 
 console import:job:run
 ```
 
-4. Open the run. The status is *done*, the counters show the processed, successful, and failed rows, and rows rejected by the step are listed with their row number and message.
+4. On the page of the job, which opens after the upload, click **Details** next to the run in **Run history**. The status is *done*, the counters show the processed, successful, and failed rows, and rows rejected by the step are listed with their row number and message.
 
 ## Related topics
 

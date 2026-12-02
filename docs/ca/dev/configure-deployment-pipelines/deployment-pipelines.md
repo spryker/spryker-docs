@@ -2,7 +2,7 @@
 title: Deployment pipelines
 description: Configure and manage deployment pipelines in Spryker Cloud Commerce OS, with support for different deploy types, stages, and custom configuration via AWS
 template: howto-guide-template
-last_updated: Nov 30, 2023
+last_updated: Dec 2, 2026
 originalLink: https://cloud.spryker.com/docs/deployment-pipelines
 originalArticleId: 14d91c9f-6c4e-4481-83ee-005683ce602f
 redirect_from:
@@ -11,6 +11,11 @@ redirect_from:
   - /docs/cloud/dev/spryker-cloud-commerce-os/deployment-pipelines/deployment-pipelines.html
   - /docs/cloud/dev/spryker-cloud-commerce-os/configuring-deployment-pipelines/deployment-pipelines.html
   - /docs/cloud/dev/spryker-cloud-commerce-os/configure-deployment-pipelines/deployment-pipelines.html
+related:
+  - title: Deployment in states
+    link: docs/ca/dev/configure-deployment-pipelines/deployment-in-states.html
+  - title: Configure deployment pipeline notifications
+    link: docs/ca/dev/configure-deployment-pipelines/configure-deployment-pipeline-notifications.html
 ---
 
 {% info_block infoBox "Data Import during Deployments" %}
@@ -171,8 +176,3 @@ Schematically, deployment in Spryker Cloud Commerce OS looks as follows.
 
 
 </details>
-
-## Next steps
-
-
-- [Deployment in states](/docs/ca/dev/configure-deployment-pipelines/deployment-in-states.html)

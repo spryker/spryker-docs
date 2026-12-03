@@ -86,7 +86,7 @@ Delete the following from your project, because the cart actions are always asyn
 | `CartPageConfig::isCartActionsAsyncModeEnabled()`, `IS_CART_ACTIONS_ASYNC_MODE_ENABLED` | None. |
 | `CartPageConfig::isCartCartItemsViaAjaxLoadEnabled()`, `IS_CART_CART_ITEMS_VIA_AJAX_LOAD_ENABLED` | None. |
 | `CartPageConfig::isLoadingUpsellingProductsViaAjaxEnabled()`, `IS_LOADING_UPSELLING_PRODUCTS_VIA_AJAX_ENABLED` | None. |
-| `CartPageDependencyProvider::getCartPageWidgetPlugins()`, `PLUGIN_CART_PAGE_WIDGETS` | Render the widget in the cart template with `{% widget %}`. |
+| `CartPageDependencyProvider::getCartPageWidgetPlugins()`, `PLUGIN_CART_PAGE_WIDGETS` | Render the widget in the cart template with `{% raw %}{% widget %}{% endraw %}`. |
 | `CartPageDependencyProvider::PLUGIN_APPLICATION`, `CartPageFactory::getApplication()`, `CartPageFactory::getFlashMessenger()` | None. |
 | `CartControllerProvider` | `CartPageRouteProviderPlugin` |
 | The deprecated `ROUTE_CART*` constants of `CartPageRouteProviderPlugin` and `CartLockController` | The `ROUTE_NAME_*` constants. |

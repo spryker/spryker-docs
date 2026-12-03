@@ -32,7 +32,7 @@ protected function getEventDispatcherPlugins(): array
 
 ## The fragment key
 
-Add `fragment` to an `include … only` of a component, or to a `{% widget … only %}` call:
+Add `fragment` to an `include … only` of a component, or to a `{% raw %}{% widget … only %}{% endraw %}` call:
 
 | VALUE | EFFECT |
 | --- | --- |
@@ -44,6 +44,8 @@ Add `fragment` to an `include … only` of a component, or to a `{% widget … o
 
 ### Keep unchanged parts: memo
 
+{% raw %}
+
 ```twig
 {% include molecule('product-cart-item', 'CartPage') with {
     data: {...},
@@ -51,11 +53,15 @@ Add `fragment` to an `include … only` of a component, or to a `{% widget … o
 } only %}
 ```
 
+{% endraw %}
+
 The page sends the parts it shows with each request. For a part that did not change, the server skips the render and the page keeps what it has. A changed part is updated in place, so focus, scroll position and typed text stay.
 
 The subject must name everything the markup prints. What it leaves out keeps a stale part on the page.
 
 ### Load costly parts later: defer
+
+{% raw %}
 
 ```twig
 {% widget 'CartItemNoteFormWidget' args [data.product, data.cart] with {
@@ -64,11 +70,15 @@ The subject must name everything the markup prints. What it leaves out keeps a s
 } only %}{% endwidget %}
 ```
 
+{% endraw %}
+
 The server renders the first calls of the answer and leaves a marker for the rest. The page requests the marked parts when they come into view. The final markup is the same as without `defer`.
 
 Defer only in GET answers that are safe to repeat: the page requests the same address again.
 
 ### Load long lists in batches: lazy
+
+{% raw %}
 
 ```twig
 {% include molecule('product-cart-item', 'CartPage') with {
@@ -76,6 +86,8 @@ Defer only in GET answers that are safe to repeat: the page requests the same ad
     fragment: { memo: [...], lazy: { eager: 20, batch: 20 } },
 } only %}
 ```
+
+{% endraw %}
 
 The server renders the first rows of the answer and leaves a marker for the rest. The page requests the next rows when the end of the loaded list is less than a screen below the viewport, and asks again until the list is complete. While rows are still missing, the list element carries `aria-busy="true"`.
 
@@ -104,6 +116,8 @@ A single call overrides the first two: `fragment: { defer: { eager: 5, batch: 10
 
 An answer can carry a page part that sits outside its target, such as the cart in the header:
 
+{% raw %}
+
 ```twig
 {# in the answer #}
 <template data-out-of-band="mini-cart">
@@ -114,17 +128,23 @@ An answer can carry a page part that sits outside its target, such as the cart i
 <li class="menu__item" data-out-of-band-target="mini-cart">...</li>
 ```
 
+{% endraw %}
+
 The page morphs the content of the template into every element with a matching `data-out-of-band-target`. A project whose header renders the cart differently marks its own elements. Without the mark, that part stays unchanged.
 
 ## Share a value between templates
 
 A page sets a value once, and any template of the same request reads it:
 
+{% raw %}
+
 ```twig
 {% do setGlobalState({ isNewCarouselRenderingEnabled: true }) %}
 
 {{ getGlobalStateByName('isNewCarouselRenderingEnabled') }}
 ```
+
+{% endraw %}
 
 A template of a module that must also work with an older ShopUi reads it as `globalState.getByName('name') ?? default`, which compiles without the new functions.
 
@@ -134,6 +154,8 @@ The functions `setGlobalState()`, `getGlobalState()`, `getGlobalStateByName()` a
 
 A flash message hides after 5 seconds. For a message the shopper must not miss, such as the result of a background action, pass the optional `persistent` attribute to `flash-message`, or `areMessagesPersistent: true` to `notification-area`:
 
+{% raw %}
+
 ```twig
 {% include organism('notification-area') with {
     data: {
@@ -141,6 +163,8 @@ A flash message hides after 5 seconds. For a message the shopper must not miss, 
     },
 } only %}
 ```
+
+{% endraw %}
 
 The message stays until the shopper closes it or the next answer replaces it. The close icon of every flash message is now reachable with the keyboard: it has the `button` role and an accessible name, and Enter or Space closes the message.
 

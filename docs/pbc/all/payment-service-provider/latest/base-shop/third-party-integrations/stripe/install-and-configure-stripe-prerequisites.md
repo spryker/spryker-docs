@@ -1,7 +1,7 @@
 ---
 title: Integrate Stripe
 description: Learn how to install and configure the spryker-eco/stripe module in your Spryker project.
-last_updated: Sep 21, 2026
+last_updated: Dec 1, 2026
 template: howto-guide-template
 redirect_from:
 - docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/project-guidelines-for-stripe/embed-the-stripe-payment-page-as-an-iframe
@@ -10,8 +10,6 @@ related:
     link: docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/stripe.html
   - title: OMS configuration for Stripe
     link: docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/project-guidelines-for-stripe/oms-configuration-for-stripe.html
-  - title: Migrate from the ACP Stripe app
-    link: docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/migrate-from-acp-to-stripe.html
 ---
 
 This document describes how to integrate the `spryker-eco/stripe` module into your Spryker project. The module communicates directly with the Stripe API from your application and embeds Stripe Elements into the checkout payment step.
@@ -28,24 +26,7 @@ This document describes how to integrate the `spryker-eco/stripe` module into yo
 composer require spryker-eco/stripe
 ```
 
-## Step 2: Remove old ACP MessageBroker plugins (if upgrading from ACP)
-
-If you are upgrading from the ACP-based Stripe integration, remove the following plugins from `src/Pyz/Zed/MessageBroker/MessageBrokerDependencyProvider.php`.
-
-Remove these imports and their instantiations from `getMessageHandlerPlugins()`:
-
-```php
-// Remove these use statements:
-use Spryker\Zed\Payment\Communication\Plugin\MessageBroker\PaymentMethodMessageHandlerPlugin;
-use Spryker\Zed\Payment\Communication\Plugin\MessageBroker\PaymentOperationsMessageHandlerPlugin;
-use Spryker\Zed\PaymentApp\Communication\Plugin\MessageBroker\PaymentAppOperationsMessageHandlerPlugin;
-use Spryker\Zed\SalesPaymentDetail\Communication\Plugin\MessageBroker\SalesPaymentDetailMessageHandlerPlugin;
-use Spryker\Zed\MerchantApp\Communication\Plugin\MessageBroker\MerchantAppOnboardingMessageHandlerPlugin;
-```
-
-For a full migration guide, see [Migrate from the ACP Stripe app](/docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/migrate-from-acp-to-stripe.html).
-
-## Step 3: Update OMS configuration
+## Step 2: Update OMS configuration
 
 In `config/Shared/config_default.php`, configure OMS to use the Stripe state machines:
 
@@ -67,7 +48,7 @@ $config[SalesConstants::PAYMENT_METHOD_STATEMACHINE_MAPPING] = [
 ];
 ```
 
-## Step 4: Register Stripe OMS command and condition plugins
+## Step 3: Register Stripe OMS command and condition plugins
 
 In `src/Pyz/Zed/Oms/OmsDependencyProvider.php`, register the Stripe command and condition plugins.
 
@@ -137,7 +118,7 @@ $conditionCollection->add(new IsMerchantPaidOutConditionPlugin(), 'SalesPaymentM
 $conditionCollection->add(new IsMerchantPayoutReversedConditionPlugin(), 'SalesPaymentMerchant/IsMerchantPayoutReversed');
 ```
 
-## Step 5: Register the Stripe payout transmission plugin (marketplace only)
+## Step 4: Register the Stripe payout transmission plugin (marketplace only)
 
 In `src/Pyz/Zed/SalesPaymentMerchant/SalesPaymentMerchantDependencyProvider.php`:
 
@@ -151,7 +132,7 @@ In `getMerchantPayoutTransmissionPlugins()`:
 return [new StripePayoutTransmissionPlugin()];
 ```
 
-## Step 6: Register the Stripe checkout post-save plugin
+## Step 5: Register the Stripe checkout post-save plugin
 
 In `src/Pyz/Zed/Checkout/CheckoutDependencyProvider.php`:
 
@@ -165,7 +146,7 @@ In `getCheckoutPostHooks()`:
 new StripeCheckoutPostSavePlugin(),
 ```
 
-## Step 7: Register Stripe Yves checkout plugins
+## Step 6: Register Stripe Yves checkout plugins
 
 In `src/Pyz/Yves/CheckoutPage/CheckoutPageDependencyProvider.php`:
 
@@ -187,7 +168,7 @@ In `extendSubFormPluginCollection()`:
 $paymentSubFormPluginCollection->add(new StripeSubFormPlugin());
 ```
 
-## Step 8: Register the payment method filter plugin
+## Step 7: Register the payment method filter plugin
 
 To filter out the Stripe payment method when it's not available (for example, when Stripe is not configured), register the filter plugin in `src/Pyz/Zed/Payment/PaymentDependencyProvider.php`:
 
@@ -201,7 +182,7 @@ In `getPaymentMethodFilterPlugins()`:
 new StripePaymentMethodFilterPlugin(),
 ```
 
-## Step 9: Register Stripe routes
+## Step 8: Register Stripe routes
 
 In `src/Pyz/Yves/Router/RouterDependencyProvider.php`:
 
@@ -215,7 +196,7 @@ In `getRouteProvider()`:
 new StripeRouteProviderPlugin(),
 ```
 
-## Step 10: Add the Stripe payment form to the checkout payment template
+## Step 9: Add the Stripe payment form to the checkout payment template
 
 In `src/Pyz/Yves/CheckoutPage/Theme/default/views/payment/payment.twig`, add the Stripe form to the `customForms` definition:
 
@@ -229,7 +210,7 @@ In `src/Pyz/Yves/CheckoutPage/Theme/default/views/payment/payment.twig`, add the
 {% endraw %}
 ```
 
-## Step 11: Register the marketplace installer plugin (marketplace only)
+## Step 10: Register the marketplace installer plugin (marketplace only)
 
 In `src/Pyz/Zed/Installer/InstallerDependencyProvider.php`:
 
@@ -243,7 +224,7 @@ In `getInstallerPlugins()`:
 new StripeMarketplaceInstallerPlugin(),
 ```
 
-## Step 12: Allow Stripe controllers in Merchant Portal security config (marketplace only)
+## Step 11: Allow Stripe controllers in Merchant Portal security config (marketplace only)
 
 In `src/Pyz/Zed/SecurityMerchantPortalGui/SecurityMerchantPortalGuiConfig.php`, extend the route patterns to include Stripe:
 
@@ -261,7 +242,7 @@ class SecurityMerchantPortalGuiConfig extends SprykerSecurityMerchantPortalGuiCo
 }
 ```
 
-## Step 13: Configure Stripe credentials
+## Step 12: Configure Stripe credentials
 
 ### Option A: Environment variable-based credentials
 
@@ -309,7 +290,7 @@ vendor/bin/console configuration:sync
 
 To enable credential validation on save, register `StripeCredentialsPreSavePlugin` in `ConfigurationDependencyProvider::getConfigurationValuePreSavePlugins()`.
 
-## Step 14: Import payment methods
+## Step 13: Import payment methods
 
 **Option 1:** Import using the module's configuration file:
 
@@ -327,7 +308,7 @@ vendor/bin/console data:import payment-method-store
 vendor/bin/console data:import glossary
 ```
 
-## Step 15: Run code generation and database migration
+## Step 14: Run code generation and database migration
 
 ```bash
 vendor/bin/console propel:install
@@ -350,7 +331,7 @@ vendor/bin/console setup:init-db
 vendor/bin/console acl-entity:synchronize
 ```
 
-## Step 16: Register the Stripe webhook in the Stripe Dashboard
+## Step 15: Register the Stripe webhook in the Stripe Dashboard
 
 In your [Stripe Dashboard](https://dashboard.stripe.com/), in the search field input **Webhooks** and open Webhooks list page. Register a webhook endpoint pointing to:
 1. Create the webhook for changing payment statuses by adding the next information:
@@ -395,11 +376,11 @@ The webhook handler tries the standard secret first, then falls back to the Conn
 
 {% endinfo_block %}
 
-## Step 17: Register your domain in the Stripe Dashboard
+## Step 16: Register your domain in the Stripe Dashboard
 
 Google Pay and Apple Pay require domain registration. In your Stripe Dashboard, go to **Settings > Payments > Payment method domains** and add your domain.
 
-## Step 18: Verify the installation
+## Step 17: Verify the installation
 
 1. Place a test order and confirm the payment step renders Stripe Elements.
 2. Complete payment and confirm the order transitions to the authorized state.
@@ -422,7 +403,3 @@ For checkout, this doesn't apply: `SprykerEco\Yves\Stripe\Controller\PaymentCont
 and Stripe Elements/Stripe.js talks to Stripe directly from the browser without a full-page redirect, so no checkout-related entry is needed in the whitelist.
 
 For **marketplace** projects it's different, Merchant Portal's Stripe Connect onboarding (`SprykerEco\Zed\Stripe\Communication\Controller\OnboardingController`) and Express Dashboard access (`SprykerEco\Zed\Stripe\Communication\Controller\DashboardController`) do redirect the merchant's browser to a Stripe-owned domain (`connect.stripe.com`, returned by the Stripe Account Links and Login Links APIs). As of the current module version, both controllers build that redirect with a plain `Symfony\Component\HttpFoundation\RedirectResponse` instead of `redirectResponseExternal()`, so `DOMAIN_WHITELIST` isn't actually consulted for them either — but this is an internal implementation detail, not a documented guarantee. If your project uses Merchant Portal Stripe onboarding, keep `connect.stripe.com` whitelisted rather than relying on that bypass.
-
-## Migrating from the ACP Stripe app
-
-If you are migrating from the previous ACP-based Stripe integration, see [Migrate from the ACP Stripe app](/docs/pbc/all/payment-service-provider/latest/base-shop/third-party-integrations/stripe/migrate-from-acp-to-stripe.html).

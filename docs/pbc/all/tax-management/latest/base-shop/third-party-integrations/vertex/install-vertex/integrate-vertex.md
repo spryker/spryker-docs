@@ -1,11 +1,15 @@
 ---
 title: Integrate Vertex
 description: Find out how you can integrate Vertex into your Spryker shop
-last_updated: Aug 24, 2026
+last_updated: Dec 1, 2026
 template: howto-guide-template
 related:
   - title: Vertex
     link: docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/vertex.html
+  - title: Configure Vertex-specific metadata
+    link: docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/install-vertex/configure-vertex-specific-metadata.html
+  - title: Integrate Vertex for Marketplace
+    link: docs/pbc/all/tax-management/latest/marketplace/integrate-vertex-for-marketplace.html
 redirect_from:
     - /docs/pbc/all/tax-management/202311.0/vertex/install-vertex.html
     - /docs/pbc/all/tax-management/202311.0/base-shop/vertex/install-vertex.html
@@ -491,9 +495,3 @@ class VertexConfig extends SprykerEcoVertexConfig
     }
 }
 ```
-
-## Next steps
-
-- [Configure Vertex-specific metadata](/docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/install-vertex/configure-vertex-specific-metadata.html)
-- [Integrate Vertex for Marketplace](/docs/pbc/all/tax-management/latest/marketplace/integrate-vertex-for-marketplace.html)
-- [Migrate from the ACP Vertex app](/docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/install-vertex/migrate-from-acp-to-vertex.html)

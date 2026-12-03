@@ -2586,24 +2586,6 @@ entries:
                   - title: Payone
                     url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/payone.html
                     nested:
-                      - title: ACP integration
-                        url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/payone-acp-app.html
-                        nested:
-                          - title: Integrate Payone
-                            url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/integrate-payone.html
-                          - title: Configure Payone
-                            url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/configure-payone.html
-                          - title: Disconnect Payone
-                            url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/disconnect-payone.html
-                          - title: Payment method flows
-                            nested:
-                              - title: PayOne Credit Card payment flow
-                                url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/payment-method-flows/payone-credit-card-payment-flow.html
-                              - title: PayOne PayPal Express payment flow in headless applications
-                                url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/payment-method-flows/payone-paypal-express-payment-flow-in-headless-applications.html
-                              - title: Payone PayPal payment flow
-                                url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/app-composition-platform-integration/payment-method-flows/payone-paypal-payment-flow.html
-
                       - title: Manual integration
                         url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/payone/manual-integration/payone-manual-integration.html
                         nested:
@@ -2771,8 +2753,6 @@ entries:
                     nested:
                       - title: Install the prerequisites
                         url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/stripe/install-and-configure-stripe-prerequisites.html
-                      - title: Migrate from the ACP Stripe app
-                        url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/stripe/migrate-from-acp-to-stripe.html
                       - title: Project guidelines
                         url: /docs/pbc/all/payment-service-provider/base-shop/third-party-integrations/stripe/project-guidelines-for-stripe/project-guidelines-for-stripe.html
                         nested:
@@ -4480,8 +4460,6 @@ entries:
                             url: /docs/pbc/all/tax-management/base-shop/third-party-integrations/vertex/install-vertex/configure-vertex-specific-metadata.html
                           - title: Integrate Vertex Validator
                             url: /docs/pbc/all/tax-management/base-shop/third-party-integrations/vertex/install-vertex/integrate-vertex-validator.html
-                          - title: Migrate from the ACP Vertex app
-                            url: /docs/pbc/all/tax-management/base-shop/third-party-integrations/vertex/install-vertex/migrate-from-acp-to-vertex.html
 
                       - title: Project configuration for Vertex
                         url: /docs/pbc/all/tax-management/base-shop/third-party-integrations/vertex/project-configuration-for-vertex.html

@@ -1,13 +1,13 @@
 ---
 title: Product Experience Management
-description: Manage product data in bulk through Back Office CSV imports and exports, control attribute visibility on the Storefront, and manage products programmatically through the Products Backend API.
-last_updated: Sep 7, 2026
+description: Manage product data in bulk through Back Office CSV imports and exports, control attribute visibility on the Storefront, manage products programmatically through the Products Backend API, and let B2B buyers use their own item numbers.
+last_updated: Dec 3, 2026
 template: concept-topic-template
 ---
 
-The *Product Experience Management* (PEM) capability covers three ways of working with product data beyond the standard Back Office product forms: bulk CSV imports and exports, control over which product attributes appear on the Storefront, and a Glue Backend API for programmatic product management.
+The *Product Experience Management* (PEM) capability covers four ways of working with product data beyond the standard Back Office product forms: bulk CSV imports and exports, control over which product attributes appear on the Storefront, a Glue Backend API for programmatic product management, and customer item numbers for B2B buyers.
 
-The three features are independent. Install only the ones you need.
+The four features are independent. Install only the ones you need.
 
 ## Features
 
@@ -29,6 +29,12 @@ External systems create, read, and update products over HTTP at `/products` on t
 
 See [Products Backend API](/docs/pbc/all/product-experience-management/latest/products-backend-api.html), [Glue API: Manage products](/docs/pbc/all/product-experience-management/latest/glue-api-manage-products.html), and [Install the Products Backend API](/docs/pbc/all/product-experience-management/latest/install/install-the-products-backend-api.html).
 
+### Customer Item Numbers
+
+B2B buyers find, order, and track products with their own item numbers from their ERP system, next to the seller SKU. The numbers belong to a company, a company business unit, or a customer, and are loaded by a data import or maintained by company users on the product details page.
+
+See [Customer Item Numbers feature overview](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html) and [Install the Customer Item Numbers feature](/docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature.html).
+
 ## Related Developer documents
 
 | OVERVIEWS | GLUE API GUIDES | INSTALLATION GUIDES |
@@ -36,3 +42,4 @@ See [Products Backend API](/docs/pbc/all/product-experience-management/latest/pr
 | [Back Office product CSV import and export feature overview](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html) | [Glue API: Manage products](/docs/pbc/all/product-experience-management/latest/glue-api-manage-products.html) | [Install the Back Office Product CSV Import and Export feature](/docs/pbc/all/product-experience-management/latest/install/install-the-back-office-product-csv-import-and-export-feature.html) |
 | [Products Backend API](/docs/pbc/all/product-experience-management/latest/products-backend-api.html) | | [Install the Products Backend API](/docs/pbc/all/product-experience-management/latest/install/install-the-products-backend-api.html) |
 | [Product Attribute Visibility](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/product-feature-overview/product-attribute-visibility-overview.html) | | [Install the Product Attribute Visibility feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-attribute-visibility-feature.html) |
+| [Customer Item Numbers feature overview](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html) | | [Install the Customer Item Numbers feature](/docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature.html) |

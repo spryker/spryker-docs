@@ -1,7 +1,7 @@
 ---
 title: Install the Data Exchange Jobs feature
 description: Learn how to install the Data Exchange Jobs feature, the engine behind the Back Office Import & Export pages, into your Spryker project.
-last_updated: Nov 5, 2026
+last_updated: Dec 2, 2026
 template: feature-integration-guide-template
 ---
 
@@ -113,6 +113,7 @@ The following settings are defined in `Spryker\Zed\DataExchange\DataExchangeConf
 | `IMPORT_JOB_RUNS_PER_INVOCATION` | `1` | Number of pending import job runs one `import:job:run` invocation processes, oldest first, before the process exits. The invocation stops earlier when no pending run is left. Must be `1` or greater; the command throws an exception otherwise. |
 | `IMPORT_JOB_RUN_ERROR_ROW_LIMIT` | `1000` | Maximum number of error rows stored per import job run. Rejected rows past the limit are counted in the failed line counter and in `number_of_omitted_error_rows` of the run but not stored; errors without a row number are always stored. Must be `1` or greater; a run fails with an exception otherwise. |
 | `IMPORT_ERROR_DISPLAY_THRESHOLD` | `10` | Maximum number of import errors displayed inline on the import job run detail page. When a run produces more errors than this threshold, the errors are offered as a downloadable summary instead. |
+| `IMPORT_FILE_DOWNLOAD_CHUNK_SIZE` | `1048576` (1 MiB) | Number of bytes read from the import file system and sent to the browser in one step when a Back Office user downloads the original file of an import job run. A download needs about this much memory, whatever the size of the file. A value below `1` is treated as `1`. |
 | `getAllowedMimeTypesWithExtensions()` | `text/csv`, `text/plain` | MIME types accepted by the upload form. |
 | `IMPORT_JOB_RUN_LEASE_DURATION_IN_MINUTES` | `5` | How long a worker holds an import job run after claiming it. The lease is renewed after every batch; once it expires, another worker can reclaim the run. Must exceed the longest time between two renewals: the pre-processors plus the first batch, or any later batch. If one batch can take longer, raise the lease or lower `IMPORT_CSV_BATCH_SIZE`. |
 | `IMPORT_JOB_RUN_MAX_ATTEMPTS` | `3` | How many times an import job run can be claimed. A run that reached this number of attempts is not claimed again. |
@@ -209,7 +210,8 @@ The engine learns about job types from the schema plugins registered in the `Dat
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| ProductCsvImportSchemaPlugin | Provides the *products-csv-import* job type: its column schema, import steps, export steps, and placeholder values. | Product Experience Management feature | SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin |
+| ProductCsvSchemaPlugin | Provides the *products-csv-import* job type: its column schema, import steps, export steps, and placeholder values. | Product Experience Management feature | SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange |
+| SimpleProductCsvSchemaPlugin | Provides the *simple-product-csv-import* job type: one row per product, imported as the abstract product and its concrete product. | Product Experience Management feature | SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange |
 
 </div>
 
@@ -221,7 +223,8 @@ The engine learns about job types from the schema plugins registered in the `Dat
 namespace Pyz\Zed\DataExchange;
 
 use Spryker\Zed\DataExchange\DataExchangeDependencyProvider as SprykerDataExchangeDependencyProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\ProductCsvImportSchemaPlugin;
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\ProductCsvSchemaPlugin;
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\SimpleProductCsvSchemaPlugin;
 
 class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvider
 {
@@ -231,7 +234,8 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getImportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
+            new SimpleProductCsvSchemaPlugin(),
         ];
     }
 
@@ -241,7 +245,8 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getExportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
+            new SimpleProductCsvSchemaPlugin(),
         ];
     }
 }
@@ -255,7 +260,55 @@ Log in to the Back Office, go to **Import & Export&nbsp;> Import**, and click **
 
 {% endinfo_block %}
 
-### 5) Configure navigation
+### 5) Register the installer plugin
+
+The installer plugin creates one import job per registered job type when the database is initialized, so the jobs are available in the Back Office without creating them by hand.
+
+<div class="width-100">
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| DataExchangeInstallerPlugin | Creates an import job for every plugin in `getImportSchemaPlugins()` that has no job yet. The reference of the job is the type key, the name is derived from it. Existing jobs are kept. | Schema plugins registered | Spryker\Zed\DataExchange\Communication\Plugin\Installer |
+
+</div>
+
+**src/Pyz/Zed/Installer/InstallerDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Installer;
+
+use Spryker\Zed\DataExchange\Communication\Plugin\Installer\DataExchangeInstallerPlugin;
+use Spryker\Zed\Installer\InstallerDependencyProvider as SprykerInstallerDependencyProvider;
+
+class InstallerDependencyProvider extends SprykerInstallerDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\InstallerExtension\Dependency\Plugin\InstallerPluginInterface>
+     */
+    public function getInstallerPlugins(): array
+    {
+        return [
+            new DataExchangeInstallerPlugin(),
+        ];
+    }
+}
+```
+
+Create the jobs:
+
+```bash
+console setup:init-db
+```
+
+{% info_block warningBox "Verification" %}
+
+Log in to the Back Office, go to **Import & Export&nbsp;> Import**, and make sure that the list contains one job per registered type, for example a job with the reference `products-csv-import`. Run `console setup:init-db` again and make sure that no second job is created.
+
+{% endinfo_block %}
+
+### 6) Configure navigation
 
 Add the following entry to the Back Office navigation:
 
@@ -299,7 +352,7 @@ Log in to the Back Office and verify that the **Import & Export** section appear
 
 {% endinfo_block %}
 
-### 6) Set up console
+### 7) Set up console
 
 #### Register the console command
 
@@ -359,7 +412,7 @@ Check that `import-job-run` appears in the list of scheduled jobs.
 
 {% endinfo_block %}
 
-### 7) Build the Back Office frontend
+### 8) Build the Back Office frontend
 
 The **Export** page ships a JavaScript entry point. Build the Back Office frontend to publish it:
 

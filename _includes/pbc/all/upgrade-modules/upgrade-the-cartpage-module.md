@@ -135,7 +135,13 @@ Skip this step if your project does not override cart templates.
 - **Header cart.** A cart answer updates the header cart in place. Mark the header elements your project renders with `data-out-of-band-target="mini-cart"` and `data-out-of-band-target="mini-cart-counter"`, as `navigation-top` and `side-drawer` of ShopUi do. Without the marks, the header cart stays unchanged after a cart action.
 - **Read-only cart preview.** `page-layout-cart-preview` passes the new optional `isReadOnly` key to `product-cart-items-list`. A project that overrides the `cartItem` or `cartItemNote` blocks of the preview sets `isReadOnly: true` instead.
 
-To get the speed-up in your own cart row, add the `fragment` keys to the row include, as described in [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers.html). A row that prints data outside its `fragment` subject keeps old data after an action.
+To get the speed-up in your own cart row, add the `fragment` keys to the row include, as described in [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers.html):
+
+- `memo` with a subject keeps the rows that did not change. A row that prints data outside its subject keeps old data after an action.
+- `lazy` next to `memo` loads the rows below the first screens on scroll. A row include without `lazy` renders all rows with the first answer, as before.
+- `fragment: 'defer'` on heavy widgets inside a row, such as the item note form, loads them when the row comes into view.
+
+Without these keys, the cart page of your project works, but every answer renders every row again.
 
 ### 6) Regenerate transfers and rebuild the frontend
 

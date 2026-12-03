@@ -77,7 +77,14 @@ Defer only in GET answers that are safe to repeat: the page requests the same ad
 } only %}
 ```
 
-The server renders the first screens of rows and the page loads the rest as the shopper scrolls. Find-in-page and printing see the loaded rows only.
+The server renders the first rows of the answer and leaves a marker for the rest. The page requests the next rows when the end of the loaded list is less than a screen below the viewport, and asks again until the list is complete. While rows are still missing, the list element carries `aria-busy="true"`.
+
+- The first answer holds `eager` rows, 20 by default. A request that sends the `X-Viewport-Height` header gets as many rows as cover two such heights, up to `getLazyFragmentEagerMaximum()`. `ajax-provider` sends the header when it has the `send-viewport-height` attribute.
+- `lazy: true` and `lazy: {}` take the defaults. `batch` defaults to `getDeferredIncludeBatchSize()`.
+- Deferred blocks inside a loaded row follow the `eager` limit of their own `defer` key, so `fragment: { defer: { eager: 0 } }` keeps them out of scrolled-in rows too.
+- An action keeps the markers, renders a changed row in place and drops a removed one.
+
+The content below the list moves down as rows arrive. Find-in-page and printing see the loaded rows only.
 
 ### Limits
 

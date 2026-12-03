@@ -1,7 +1,7 @@
 ---
 title: AI-ready quality gates
 description: Bring your Spryker project to the Spryker CI and test standard so that AI can change and upgrade it safely, with a feedback loop that improves AI work with every change.
-last_updated: Nov 24, 2026
+last_updated: Dec 3, 2026
 template: concept-topic-template
 keywords: AI-ready, quality gates, CI, continuous integration, tests, end-to-end tests, Cypress, Playwright, upgrades, upgradability, AI Dev SDK, cost of change, AI harness, feedback loop
 related:
@@ -39,16 +39,16 @@ The diagram shows the same change in two projects. A software engineer or AI can
 
 {% include diagrams/dg/ai-ready-quality-gates/two-outcomes.svg %}
 
-Without gates, a software engineer reviews and tests the change by hand, and nothing records the result. With gates, the pipeline checks every change in minutes. A failed check shows where the change failed, and the author fixes it before the review. A software engineer then reviews a change that passed the checks.
+Without gates, a software engineer reviews and tests the change by hand, and nothing records the result. With gates, the pipeline checks every change in minutes. A failed check shows where the change failed, and the author fixes it before the review. A software engineer then reviews the change that passed the checks and gives the final approval. The human stays in the loop: the gates take over the repetitive checks, not the decision to accept the change.
 
 ## Why now
 
 Two things changed, and together they make quality gates the best investment in a Spryker project today:
 
-- **Tests became cheap to build.** A strong test base used to take months of manual work. Skills of the [AI Dev SDK](/docs/dg/dev/ai/ai-dev/ai-dev.html) now generate functional and end-to-end tests that follow Spryker patterns, so your team reviews tests instead of writing them from scratch.
-- **Verification became the bottleneck.** AI produces code faster than a team can review it by hand. Without automatic checks, you must either slow AI down or accept the risk.
+- **Tests became cheap to build.** A strong test base used to take months of manual work. Skills of the [AI Dev SDK](/docs/dg/dev/ai/ai-dev/ai-dev.html) now generate functional and end-to-end tests that follow Spryker patterns, so your team reviews tests instead of writing them from scratch. Generated tests are only as good as the use cases behind them: each test must cover a use case that your project defines for feature acceptance.
+- **Manual verification does not scale.** AI produces code faster than a team can check it by hand. Automatic checks take over the repetitive checks during development, so the team has more time for the critical checks when it accepts the result.
 
-Quality gates turn AI speed into safe delivery.
+**Quality gates turn AI speed into safer delivery.**
 
 ## What AI adds to quality gates
 
@@ -147,14 +147,18 @@ Quality gates also make good work visible. A green pipeline at handover is objec
 
 ## FAQ
 
-**Must we fix all old code before we turn on the gates?**
-No. Use the [ratchet](#strict-for-new-code-ratchet-for-old-code): strict gates for new code and a baseline for old findings that becomes smaller over time.
+**Q: Must we fix all old code before we turn on the gates?**
 
-**Does this slow down our delivery?**
-At the start, a failed gate stops some changes that went through before. After that, delivery becomes faster, because each failed check shows what to improve, so the same errors do not return, and AI fixes most failed checks before a software engineer reviews.
+A: No. Use the [ratchet](#strict-for-new-code-ratchet-for-old-code): strict gates for new code and a baseline for old findings that becomes smaller over time.
 
-**Do we need GitHub?**
-No. `project-ci-generator` also produces pipelines for GitLab and Bitbucket. For platform setup, see [Set up CI in your repository](/docs/dg/dev/ci.html#set-up-ci-in-your-repository).
+**Q: Will this slow down our delivery?**
 
-**Which tests come first?**
-Tests for the flows that make money and the flows that you customized most: login, cart, checkout, and order handling. The coverage check of the [Upgrade Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow.html) also shows the customizations that have no tests.
+A: At the start, a failed gate stops some changes that went through before. After that, the gates speed up the delivery of verified code to end users: each failed check shows what to improve, so the same errors do not return, and AI fixes most failed checks before a software engineer reviews the change.
+
+**Q: Does it work only with GitHub?**
+
+A: No. `project-ci-generator` also produces pipelines for GitLab and Bitbucket. For platform setup, see [Set up CI in your repository](/docs/dg/dev/ci.html#set-up-ci-in-your-repository).
+
+**Q: Which tests come first?**
+
+A: Tests for the flows that make money and the flows that you customized most: login, cart, checkout, and order handling. The coverage check of the [Upgrade Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow.html) also shows the customizations that have no tests.

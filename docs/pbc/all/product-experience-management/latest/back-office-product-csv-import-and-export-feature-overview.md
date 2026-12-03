@@ -25,7 +25,7 @@ For both schemas, the following data is imported and exported:
 | Prices | Yes | Yes | Per price mode, store, currency, and dimension (gross/net). A whole number in the minor currency unit, for example `1299` for 12.99. |
 | Stock | Yes | Yes | Per warehouse: `0`, a whole number above 0, or `NOOS` (Never Out Of Stock) |
 | Shipment types | Yes | Yes | Shipment type keys |
-| Product images | Yes | Yes | Per locale and sort order, for both abstract and concrete products |
+| Product images | Yes | Yes | The `default` image set per locale and sort order, for both abstract and concrete products. Image sets with another name are neither imported nor exported. |
 | Merchant assignments | Yes | Yes | Merchant reference. Merchant names are not accepted. |
 
 ## Import file structure
@@ -153,7 +153,7 @@ Both product schemas use placeholders in their column headers. The values come f
 | `Name ({locale})`, `Description ({locale})`, `URL ({locale})`, `Attributes ({locale})` | `{locale}`: every locale of the stores. |
 | `Price ({price_mode}-{store}-{currency}-{price_dimension})` | `{price_mode}`: the price modes; `{store}`: every store; `{currency}`: every currency of the stores; `{price_dimension}`: `Gross` and `Net`. |
 | `Stock ({warehouse})` | `{warehouse}`: every warehouse. |
-| `Image {size} ({locale}-{sort_order})` | `{size}`: `Small` and `Large`; `{locale}`: every locale; `{sort_order}`: the sort orders of the product images in the shop. |
+| `Image {size} ({locale}-{sort_order})` | `{size}`: `Small` and `Large`; `{locale}`: every locale; `{sort_order}`: the sort orders of the images of the `default` image sets in the shop. |
 
 </div>
 

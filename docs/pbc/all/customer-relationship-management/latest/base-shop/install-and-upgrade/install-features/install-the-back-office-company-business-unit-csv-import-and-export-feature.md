@@ -186,7 +186,7 @@ If the Data Exchange Jobs feature is installed with its installer plugin, `conso
 
 Log in to the Back Office, go to **Import & Export&nbsp;> Import**, and click **Create Import Job**. Make sure that **company-business-unit-csv-import** is offered in the **Type** field.
 
-Create a job with the *company-business-unit-csv-import* type, download its template, and make sure that the header row contains *Company Code*, *Company Name*, *Company Status*, *Company Is Active*, *Business Unit Code*, *Business Unit Name*, *Parent Business Unit Code*, *Email*, *Phone*, *External URL*, *IBAN*, *BIC*, and the *Address … (1)* columns.
+Create a job with the *company-business-unit-csv-import* type, download its template, and make sure that the header row contains *Company Code*, *Company Name*, *Company Status*, *Active*, *Business Unit Code*, *Business Unit Name*, *Parent Business Unit Code*, *Email*, *Phone*, *External URL*, *IBAN*, *BIC*, and the *Address … (1)* columns.
 
 Import a CSV file with a company, a parent business unit, and a child business unit that names the parent, and verify the following:
 

@@ -17,7 +17,7 @@ For the import and export workflow, the template download, and the error handlin
 | Tree structure | Yes | Yes | Parent category and additional parents by category code |
 | Store assignments | Yes | Yes | Semicolon-separated store names |
 | Localized names and meta data | Yes | Yes | Name, meta title, meta description, meta keywords per locale |
-| Category images | Yes | Yes | The `default` image set per locale, small and large image URLs per sort order |
+| Category images | Yes | Yes | The `default` image set per locale, small and large image URLs per sort order. Image sets with another name are neither imported nor exported. |
 | URLs | Generated | No | Generated from the name per locale; a changed parent moves the URLs of the subtree. A changed URL leaves a permanent redirect from the old URL, for the category and every descendant whose URL changes, as the Back Office does. |
 
 ## Import file structure
@@ -78,7 +78,7 @@ The job type runs three steps per batch of rows. The validation step applies the
 
 ## Export
 
-The export writes one row per category of the shop, parents before their children, with the columns of the job's schema: the codes of the parent and of the additional parents, the stores, the template, the flags, the sort order, the localized names and meta data, and the URLs of the `default` image set per locale. The exported file can be imported again without errors and without changes.
+The export writes one row per category of the shop, parents before their children, with the columns of the job's schema: the codes of the parent and of the additional parents, the stores, the template, the flags, the sort order, the localized names and meta data, and the URLs of the `default` image set per locale. Images of image sets with another name, for example a set created in the Back Office under a name other than `default`, are not exported. The exported file can be imported again without errors and without changes.
 
 ## Placeholders in the category schema
 

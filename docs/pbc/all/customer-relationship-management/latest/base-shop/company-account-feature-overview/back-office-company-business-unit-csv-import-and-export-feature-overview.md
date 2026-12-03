@@ -34,7 +34,7 @@ An empty cell clears the value of an optional field. A required field cannot be 
 | *Company Code* | Required. Creates the company or updates it. |
 | *Company Name* | Required for a new company. At most 100 characters. |
 | *Company Status* | `pending`, `approved`, or `denied`. Cannot be empty. |
-| *Company Is Active* | `yes` or `no`. Cannot be empty. |
+| *Active* | `yes` or `no`. Cannot be empty. |
 | *Business Unit Code* | Required. Creates the business unit or updates it. A business unit belongs to one company and cannot move to another one. |
 | *Business Unit Name* | Required for a new business unit. At most 100 characters. |
 | *Parent Business Unit Code* | A business unit of the same company that exists in the shop or in an earlier row of the file. An empty cell removes the parent. When the stored parent has no code, for example because it was created in the Back Office, an empty cell is rejected and the parent stays. To keep such a parent, remove the column from the file. |

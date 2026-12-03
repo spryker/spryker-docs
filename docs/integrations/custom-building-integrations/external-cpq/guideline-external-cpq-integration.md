@@ -1,15 +1,24 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - choose the embedded or headless pattern, decide who owns configuration rules, price, stock and quotes, and learn the rules that always hold.
-last_updated: Dec 1, 2026
+last_updated: Dec 3, 2026
 template: concept-topic-template
 ---
 
-This guideline helps you plan a CPQ integration with Spryker.
+## At a glance
+
+- **Who owns what:** the CPQ owns configuration rules, price and, when it offers it, stock. Spryker owns cart, checkout, order placement and the order handoff.
+- **Decision 1, how the buyer configures:** embedded configurator (default) reuses the CPQ's UI and needs an adapter; headless means your team builds the full configuration UI.
+- **Decision 2, where quotes are negotiated:** Spryker request for quote (default), or the CPQ's own quote process when sales works there.
+- **What you build:** see [What the project builds](#what-the-project-builds).
+- **Risks to plan for:** CPQ outage at checkout, overselling until the CPQ or ERP reserves stock, CPQ licence cost per API call, and double discounts on contract prices.
+- **Flexibility:** several configurators can run side by side, and orders keep their configuration, so order history and returns work without the CPQ.
+- **Applies from** Spryker release 202604.0.
+
+## Scope
 
 A configurable product is sold in Spryker as one concrete product, but the buyer orders a combination of options that
-only the configurator can validate and price, and often only the CPQ knows its stock. The CPQ owns the rules, the price
-and the stock of a configuration, while Spryker owns the buying journey.
+only the configurator can validate and price, and often only the CPQ knows its stock.
 Spryker's Configurable Product feature carries a configuration from the configurator through cart, wishlist, shopping
 list, request for quote, order and reorder. The
 [feature overview](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html)
@@ -21,7 +30,7 @@ adds: the pattern, ownership of data, price and stock, and a safe connection.
 This guideline covers the connection between Spryker and the CPQ. The ERP and the CRM appear only where the CPQ reads
 from them or hands data over to them; their integration with Spryker is out of scope.
 
-This guideline applies from Spryker release 202604.0. To keep the project upgradable, build the integration according
+To keep the project upgradable, build the integration according
 to the [project development guidelines](/docs/dg/dev/guidelines/project-development-guidelines.html) and
 [Keeping a project upgradable](/docs/dg/dev/guidelines/keeping-a-project-upgradable/keeping-a-project-upgradable.html).
 

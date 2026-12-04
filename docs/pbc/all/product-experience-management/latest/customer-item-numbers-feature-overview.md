@@ -29,7 +29,7 @@ Customer item numbers are organized in lists. All company users who share a list
 
 Only company users have customer item numbers. Guests and customers without a company user see the shop without customer item numbers.
 
-The owner level is set once, during the installation. A change of the level after go-live is not supported: you must delete the existing numbers, import them again in the format of the new level, and publish them again.
+The level is set once, when the feature is installed. Choose it before you import the first numbers. Changing the level after go-live is not supported: you would have to delete all existing numbers, then import and publish them again in the format of the new level.
 
 ## Find products by customer item number
 

@@ -33,7 +33,7 @@ The level is set once, when the feature is installed. Choose it before you impor
 
 ## Find products by customer item number
 
-A company user can enter their own item number wherever they can enter a SKU or a product name:
+Company users can enter their own item number anywhere they can enter a SKU or a product name:
 
 | PLACE | BEHAVIOR |
 | --- | --- |

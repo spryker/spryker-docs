@@ -7,7 +7,11 @@ template: concept-topic-template
 
 B2B buyers often order with the product numbers from their own ERP system instead of the seller's SKUs. These numbers are known as *customer item numbers*, customer part numbers, or customer material numbers. If the shop doesn't know these numbers, buyers have to look up the matching SKU for every product before they can search or order.
 
-The *Customer Item Numbers* feature stores this mapping in the shop. A customer item number links one *owner* and one concrete product to one number, for example `ACME-1001` → `011_30775359`. After the mapping exists, the buyer uses their own number in the search, in quick order, and in order documents, and sees it next to the SKU on product, cart, checkout, and order pages.
+The *Customer Item Numbers* feature solves this by storing each buyer's numbers in the shop and linking them to your products. For example, the buyer's number `ACME-1001` points to your SKU `011_30775359`. Buyers can then:
+ 
+- Find products by their own numbers in the search and in quick order.
+- See their own number next to the SKU on product, cart, checkout, and order pages.
+- Find their numbers again on invoices, order emails, and in their order history.
 
 The feature is part of the `ProductExperienceManagement` module.
 

@@ -15,9 +15,11 @@ The *Customer Item Numbers* feature solves this by storing each buyer's numbers 
 
 The feature is part of the `ProductExperienceManagement` module.
 
-## Owners of customer item numbers
-
-The *owner* is the party that owns one list of customer item numbers. Every company user of an owner sees and uses the same list. A project selects one owner level for the whole shop:
+## Who shares a list of customer item numbers
+ 
+Customer item numbers are available to *company users*. A company user is the account that connects a customer to a company and a business unit. If a customer has several company users, for example in different business units, the numbers they see depend on the company user they're acting as.
+ 
+Customer item numbers are organized in lists. All company users who share a list see and use the same numbers. The company, business unit, or customer that a list belongs to is called the *owner* of the list. Your shop uses one of the following levels for all lists:
 
 | OWNER LEVEL | WHO SHARES ONE LIST | EXAMPLE |
 | --- | --- | --- |

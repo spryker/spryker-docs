@@ -4,20 +4,28 @@ In version 4.0.0 of the CartPage module, the cart page renders in parts and alwa
 
 ### Prerequisites
 
-CartPage 4.0.0 requires `spryker-shop/shop-ui` 2.11.0 or later and `twig/twig` 3.15 or later. If your project still builds Yves with the old frontend builder, follow [Upgrade to frontend builder v2 for Yves](/docs/dg/dev/upgrade-and-migrate/upgrade-to-frontend-builder-v2-for-yves.html) first.
+CartPage 4.0.0 requires `spryker-shop/shop-ui` 2.11.0 or later and `twig/twig` 3.15 or later. The `twig/twig` version is also required by `MemoizedIncludeEventDispatcherPlugin` of ShopUi: with the plugin registered and an older `twig/twig`, ShopUi logs a warning on every Yves request. If your project still builds Yves with the old frontend builder, follow [Upgrade to frontend builder v2 for Yves](/docs/dg/dev/upgrade-and-migrate/upgrade-to-frontend-builder-v2-for-yves.html) first.
 
 ### 1) Update the modules
 
 ```bash
-composer require spryker-shop/cart-page:"^4.0.0" spryker-shop/shop-ui:"^2.11.0" --no-update
-composer update spryker-shop/cart-page spryker-shop/shop-ui spryker-shop/product-measurement-unit-widget spryker-shop/product-relation-widget spryker-shop/quote-approval-widget spryker-shop/shopping-list-widget --with-dependencies
+composer require spryker-shop/cart-page:"^4.0.0" spryker-shop/shop-ui:"^2.11.0" --update-with-dependencies
 ```
 
-The command also updates the widgets that were adjusted for the cart page. They build forms and read the customer data once per request instead of once per cart row.
+We recommend that you also update the widgets adjusted for the cart page. They are optional: CartPage 4.0.0 works with their current versions.
+
+```bash
+composer update spryker-shop/product-measurement-unit-widget spryker-shop/product-relation-widget spryker-shop/quote-approval-widget spryker-shop/shopping-list-widget
+```
+
+- `product-measurement-unit-widget`, `quote-approval-widget`, `shopping-list-widget`: build forms and read the customer data once per request instead of once per cart row.
+- `product-relation-widget`: renders the upselling block of the cart with the new carousel.
+
+The add-to-shopping-list form of the updated `shopping-list-widget` reads the shopping lists cached in the session. Make sure `ShoppingListCollectionOutdatedPlugin` is registered in `ShoppingListSessionDependencyProvider::getShoppingListCollectionOutdatedPlugins()`, otherwise the form can show an outdated list.
 
 ### 2) Register the fragment plugin
 
-Register `MemoizedIncludeEventDispatcherPlugin`. It turns on the `fragment` key of the cart templates and sets the `Vary` and `Cache-Control` headers of the cart answers. Without it, the cart page renders every part on every answer, as before.
+Register `MemoizedIncludeEventDispatcherPlugin`. It turns on the `fragment` key of the cart templates and sets the `Vary` and `Cache-Control` headers of the cart answers. Without it, every async cart answer contains the full cart, but the background quote validation still works.
 
 **src/Pyz/Yves/EventDispatcher/EventDispatcherDependencyProvider.php**
 

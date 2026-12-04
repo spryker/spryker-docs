@@ -91,8 +91,8 @@ Defer only in GET answers that are safe to repeat: the page requests the same ad
 
 The server renders the first rows of the answer and leaves a marker for the rest. The page requests the next rows when the end of the loaded list is less than a screen below the viewport, and asks again until the list is complete. While rows are still missing, the list element carries `aria-busy="true"`.
 
-- The first answer holds `eager` rows, 20 by default. A request that sends the `X-Viewport-Height` header gets as many rows as cover two such heights, up to `getLazyFragmentEagerMaximum()`. `ajax-provider` sends the header when it has the `send-viewport-height` attribute.
-- `lazy: true` and `lazy: {}` take the defaults. `batch` defaults to `getDeferredIncludeBatchSize()`.
+- The first answer holds `eager` rows, 20 by default. A request that sends the `X-Viewport-Height` header gets as many rows as cover two such heights, up to 60 rows. `ajax-provider` sends the header when it has the `send-viewport-height` attribute.
+- `lazy: true` and `lazy: {}` take the defaults. `batch` defaults to `ShopUiConfig::getDeferredIncludeBatchSize()`.
 - Deferred blocks inside a loaded row follow the `eager` limit of their own `defer` key, so `fragment: { defer: { eager: 0 } }` keeps them out of scrolled-in rows too.
 - An action keeps the markers, renders a changed row in place and drops a removed one.
 
@@ -100,17 +100,15 @@ The content below the list moves down as rows arrive. Find-in-page and printing 
 
 ### Limits
 
-Set the defaults in `ShopUiConfig`:
-
-| METHOD | DEFAULT | MEANING |
+| LIMIT | DEFAULT | HOW TO CHANGE IT |
 | --- | --- | --- |
-| `getDeferredIncludeEagerLimit()` | 10 | Deferred calls that render with the answer. |
-| `getDeferredIncludeBatchSize()` | 20 | Deferred parts loaded per request. |
-| `getLazyFragmentEagerLimit()` | 20 | Lazy rows that render with the first answer. |
-| `getLazyFragmentEagerMaximum()` | 60 | The most lazy rows that render at once. |
-| `getLazyFragmentEstimatedHeight()` | 200 | Estimated row height in pixels, used to cover the screen. |
+| Deferred calls that render with the answer | 10 | `fragment: { defer: { eager: N } }` in the call. |
+| Lazy rows that render with the first answer | 20 | `fragment: { lazy: { eager: N } }` in the call. |
+| Parts loaded per request | 20 | `batch: N` in the call, or `ShopUiConfig::getDeferredIncludeBatchSize()` for all calls. |
+| Lazy rows that render at once for a tall screen | 60 | Not configurable. |
+| Estimated row height used to cover the screen | 200 px | Not configurable. |
 
-A single call overrides the first two: `fragment: { defer: { eager: 5, batch: 10 } }`.
+The page lists the parts it requests in the `X-Memo-Wanted` header. If a proxy or load balancer limits the header size, lower `getDeferredIncludeBatchSize()`.
 
 ## Update page parts outside the target
 

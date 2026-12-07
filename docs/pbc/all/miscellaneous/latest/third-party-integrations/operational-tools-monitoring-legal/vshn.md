@@ -1,7 +1,7 @@
 ---
 title: VSHN
-description: Run your applications agile and 24/7 on any infrastructure by integrating VSHN into the Spryker Commerce OS.
-last_updated: Jun 16, 2021
+description: Run your Spryker Commerce OS application in production with 24/7 operations by VSHN, on Swiss or European infrastructure or on premises.
+last_updated: Dec 7, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/vshn
 originalArticleId: 69bd6ace-b4a2-4fe2-9102-b12669b3d4b9
@@ -14,21 +14,20 @@ redirect_from:
 
 ## Partner Information
 
-[ABOUT VSHN](https://vshn.ch/)
+[ABOUT VSHN](https://www.vshn.ch/)
 
-The DevOps Company
+VSHN AG in Zurich operates applications and the platforms beneath them around the clock. Your agency or in-house team builds and develops the Spryker shop, and VSHN runs it in production: monitoring, alerting and incident response 24/7, security patching, backups and restore testing, and managed updates and change rollouts.
 
-VSHN AG is Switzerland's leading DevOps, Docker, Kubernetes, Openshift and 24/7 cloud operations partner. VSHN helps software developers to run their applications agile and 24/7 on any infrastructure while relieving the burden on IT operations.
-
-Since 2014 we support 300 customers & partners operating over 900 servers in 20 different clouds and on-premises with more than 62000 combined monitored services. We are ISO 27001 certified and work in accordance with the strict FINMA guidelines to ensure the security and confidentiality of customer data at all times. We also created APPUiO.ch, the Swiss container platform based on Red Hat OpenShift, where we provide managed services on a Platform-as-a-Service (PaaS) on any infrastructure: public, dedicated, private and on-premises.
+The shop runs where you need it: on Kubernetes or OpenShift in the Swiss zones of Cloudscale or Exoscale, at another European cloud provider, or in your own data center. Founded in 2014, VSHN has run Kubernetes in production since 2016. Its operations are ISO 27001 certified and covered by an ISAE 3402 report.
 
 YOUR ADVANTAGES:
-- Your partner for DevOps, Docker, Kubernetes, Openshift and 24/7 cloud operations partner & application operation.
-- Our automation accelerates development, deployment and operations processes.
-- Shorter time to market because of proven technologies like Git and Docker.
-- APPUiO.ch - the Swiss container platform based on Red Hat OpenShift as Managed Service.
-- Our processes are ISO 27001 certified and we operate according to the Swiss banking standards.
-- Our team of experts is available to you. 24/7 in case of emergency.
+- 24/7 monitoring and incident response for the shop and the services it depends on.
+- A clear division of labor: your developers ship features, VSHN runs production under a defined SLA.
+- Operations on Swiss or European infrastructure, or on premises, without a hyperscaler dependency.
+- ISO 27001 certified operations and an ISAE 3402 report as evidence for your audits.
+- Managed PostgreSQL, MariaDB and Redis from the VSHN Application Catalog.
+
+[Learn more about Application Operations](https://application-operations.ch/)
 
 ---
 

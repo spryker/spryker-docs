@@ -15,18 +15,21 @@ it: cart, request for quote, checkout, order and reorder. This guideline applies
   configuration. Spryker owns the cart, checkout, the order and its handoff. A negotiated price overrides the
   configuration price.
 - **Decision 1, who renders the configuration UI:** embedded (least to build in Spryker) uses the CPQ's own
-  UI. Headless means your team builds the configuration UI in the storefront.
+  UI. With headless, your team builds the configuration UI.
 - **Decision 2, where the quote is negotiated:** Spryker request for quote (least to build in Spryker), or
   the CPQ quote, when sales negotiates in the CPQ.
-- **What you build:** an adapter between the CPQ and Spryker (embedded) or the configuration UI (headless), the
-  revalidation of configurations with the CPQ, and, with the CPQ quote, the quote synchronization. See
-  [What the project builds](#what-the-project-builds).
+- **Smaller decisions, with defaults that need the least build:** the CPQ vendor runs the adapter, Spryker
+  revalidates once before order placement (with On-demand validation), orders fail while the CPQ is down, and Spryker discounts apply to configured
+  lines.
+- **What you build:** the adapter (embedded, when the CPQ vendor offers none) or the configuration UI (headless), the
+  product import, the configuration display, the revalidation, the order export, and, with the CPQ quote, the
+  quote synchronization. See [What the project builds](#what-the-project-builds).
 - **Risks to plan for:**
-  - When the CPQ is down, orders with configured lines stop, if Spryker revalidates them at order placement.
-  - Two buyers can order the last units of a configuration, until the CPQ or the system behind it reserves the stock
-    at the order handoff.
-  - Storefront traffic drives CPQ calls: with a CPQ licensed per call, or one that validates one line per call, cost
-    and wait time grow with the number of configured lines per cart.
+  - While the CPQ is down, revalidation and the CPQ quote status check stop orders with configured lines.
+  - With Configuration stock, two buyers can order the last units of a configuration, until the CPQ side
+    reserves the stock at order handoff.
+  - With a CPQ licensed per call, or one that validates one line per call, cost and wait time grow with the
+    configured lines per cart.
 
 ## Scope
 
@@ -47,7 +50,7 @@ Where the owner depends on the landscape, the cell gives the default owner and t
 
 | CPQ process | Spryker feature | Owner | Direction and timing | Mechanism |
 |---|---|---|---|---|
-| Product model data | [Configurable Product](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#creating-configurable-products) | CPQ; usually the ERP when it masters product data for both systems | CPQ or ERP → Spryker, asynchronous, on model change | Import |
+| Product model data | [Configurable Product](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#creating-configurable-products) | CPQ; the ERP when it masters product data for both systems | CPQ or ERP → Spryker, asynchronous, on model change | Spryker data import of an export from the CPQ or the ERP |
 | Configure | [Configurable Product](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#how-a-spryker-shop-interacts-with-a-product-configurator) | CPQ | Buyer ↔ CPQ, synchronous, per selection | Embedded UI (embedded), API call (headless) |
 | Validate a configuration | [Checkout](/docs/pbc/all/cart-and-checkout/latest/base-shop/feature-overviews/checkout-feature-overview/checkout-feature-overview.html) | CPQ | Spryker → CPQ, synchronous, at the [revalidation points](#revalidation-and-outage) | API call, with On-demand validation |
 | Price a configuration | [Configurable Product](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#price-calculation-in-a-product-configurator) | CPQ, with Configuration pricing; otherwise the [catalog price](/docs/pbc/all/price-management/latest/base-shop/prices-feature-overview/prices-feature-overview.html) | CPQ → Spryker, synchronous, with the configuration result | Embedded UI or API call |
@@ -55,7 +58,7 @@ Where the owner depends on the landscape, the cell gives the default owner and t
 | Negotiate a quote | [Request for Quote](/docs/pbc/all/request-for-quote/latest/request-for-quote.html) | Spryker; the CPQ when the integration uses the CPQ quote | Both ways, asynchronous, on each status change | API call, webhook (CPQ quote) |
 | Place and hand off the order | [Order Management](/docs/pbc/all/order-management-system/latest/base-shop/order-management-feature-overview/order-management-feature-overview.html) | Spryker | Spryker → the system that fulfills the order, usually the ERP, asynchronous, after order placement | Export or queue job |
 | Bill of materials | none — stays in the external system | CPQ | CPQ → the system that manufactures, usually the ERP | Outside Spryker |
-| Reorder and amend | [Reorder](/docs/pbc/all/customer-relationship-management/latest/base-shop/reorder-feature-overview.html), [Order Amendment](/docs/pbc/all/order-management-system/latest/base-shop/order-amendment-feature-overview.html) | Spryker; the CPQ confirms the configuration | Spryker → CPQ, synchronous, at cart write | API call, with On-demand validation |
+| Reorder and amend | [Reorder](/docs/pbc/all/customer-relationship-management/latest/base-shop/reorder-feature-overview.html), [Order Amendment](/docs/pbc/all/order-management-system/latest/base-shop/order-amendment-feature-overview.html) | Spryker; the buyer configures again by default, or the CPQ confirms the configuration with On-demand validation | Spryker → CPQ, synchronous, at cart write | API call, with On-demand validation |
 
 </div>
 
@@ -69,8 +72,9 @@ reference or nothing.
 | CPQ object | Spryker object | Note |
 |---|---|---|
 | Configuration model | Configurable product | One concrete product per model; its configurator key names the configurator that serves it. |
-| Configuration | Configured item | Each line keeps the configurator key, the configuration or, with Stored configurations, its identifier, the display data, the completeness, the prices and the available quantity. |
+| Configuration | Configured item | Each line keeps the configurator key, the configuration or, with Stored configurations, its identifier, the display data, the completeness, the prices and the available quantity. Only the configurator changes it. |
 | Configuration price per currency and price mode | Configured item price | Spryker picks the price for the buyer's currency from the stored set; see [Price](#price). |
+| Buyer context: customer reference, company, business unit, store, currency | Customer, company and business unit | Spryker masters it and sends it to the CPQ with each call; the CPQ prices by it. |
 | Quote | Quote request, or a locked cart with the quote reference | The quote request with Spryker request for quote; the locked cart with the CPQ quote. |
 | Quote approval workflow | no equivalent | Stays in the CPQ. Spryker sees only the quote status. |
 | Proposal document | no equivalent | Stays in the CPQ. The project can link it from the locked cart. |
@@ -105,12 +109,12 @@ Establish these capabilities before you choose a pattern. Each answer rules out 
 | **Configurator UI:** runs on its own host and hands a finished configuration back to a URL | Embedded is possible | Headless only |
 | **Configuration API:** start, set a value, read the state with conflicts and completeness, commit | Headless is possible | Embedded only |
 | **On-demand validation:** confirms a stored configuration, its price and, with Configuration stock, its stock | Spryker can revalidate at the [revalidation points](#revalidation-and-outage) | A committed configuration is final until the buyer configures again |
-| **Configuration pricing:** a price per company, store, currency, price mode and quantity | The CPQ is the price authority; usually the ERP behind it holds the price master | The catalog price of the product applies, until negotiation sets the price |
+| **Configuration pricing:** a price per company, store, currency, price mode and quantity | The CPQ is the price authority for Spryker. The CPQ may read prices from a system behind it, usually the ERP; that system is its source, not a second owner | The catalog price of the product applies, until negotiation sets the price |
 | **Configuration stock:** an available quantity per configuration, from the CPQ or the system behind it | The CPQ is the stock authority; see [Stock](#stock) | Spryker availability of the product applies |
 | **Stored configurations:** restorable by identifier | Spryker keeps the identifier | Spryker keeps the full configuration and sends it back as the start state |
-| **Quote API:** quotes with readable or pushed status | The CPQ quote is possible | Spryker request for quote only |
+| **Quote API:** quotes with readable or pushed status, that accept catalog products as quote lines | The CPQ quote is possible | Spryker request for quote only |
 | **Bulk validation:** one call for all configured lines of a cart | One call per cart write | One call per configured line; see [Load and license](#load-and-license) |
-| **Server authentication** for server-to-server calls | Every server-side call authenticates at the CPQ | Put authentication in front of the CPQ, for example in an API gateway |
+| **Server authentication** for server-to-server calls | Every server-side call authenticates at the CPQ | The customer puts authentication in front of the CPQ, for example an API gateway |
 | **License metric:** how the vendor charges for API use, for example per call or per session | Storefront traffic counts against it; see [Load and license](#load-and-license) | — |
 
 </div>
@@ -122,12 +126,14 @@ The first decision is **who renders the configuration UI**. Each configurator pa
 
 ### Embedded
 
-The buyer configures in the CPQ's configurator UI, and the configurator posts a signed, time-stamped result back
+The configurator gateway is the Spryker storefront component that sends the buyer to the configurator and receives
+the result. The buyer configures in the CPQ's configurator UI, and the configurator posts a signed, time-stamped result back
 through the browser. Spryker stores the result where the journey started: the product page, a cart line, a wishlist
 item or a shopping-list item. The
 [configuration process flow](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configuration-process-flow-of-configurable-product.html)
-describes the contract that the adapter implements. Agree early whether the CPQ vendor or the project builds and runs
-the adapter.
+describes the contract that the adapter implements. **Default:** the CPQ vendor or its partner builds and runs the
+adapter on the CPQ side, which needs no build in Spryker. The project builds and runs it when the vendor offers none, on a host of its own; Spryker PaaS can host it next to the
+shop.
 
 {% comment %}
 Diagram source (Mermaid). The SVG is hosted on S3.
@@ -161,7 +167,8 @@ flowchart LR
 
 The storefront or the Storefront API calls the CPQ server-side for each selection, so the CPQ credentials never reach
 the browser. On commit, Spryker adds the configuration to the cart line. From there, the line behaves like an embedded
-one. When the UI must call the CPQ from the browser, for example for the CPQ's own visualization, use embedded.
+one. When the CPQ provides a Configurator UI and the configuration must call the CPQ from the browser, for example
+for the CPQ's own visualization, use embedded, even when a reason for headless applies.
 
 In both diagrams, dotted arrows run only with On-demand validation.
 
@@ -193,11 +200,11 @@ the integration uses embedded.
 configurator UI already exists. It costs an adapter and a handover in the buyer journey. Headless costs the full
 configuration UI and one synchronous CPQ call per selection.
 
-Deviate to headless when:
+Choose headless instead when:
 
 - The UI must follow the storefront design or accessibility rules.
 - The buyer configures many products in one journey, and a handover per product slows the buyer down.
-- The frontend is composable.
+- The frontend is composable: a separate frontend calls Storefront API.
 - Each selection needs Spryker data, such as customer prices.
 
 Both patterns, from one or several CPQs, can run side by side: the configurator key on each product decides which
@@ -206,7 +213,7 @@ configurator serves it.
 ## Quote patterns
 
 The second decision is **where the quote is negotiated**. Both patterns end in a locked cart that checkout places as an
-order.
+order. The buyer cannot change the lines or prices of a locked cart.
 
 {% comment %}
 Diagram source (Mermaid). The SVG is hosted on S3.
@@ -236,9 +243,10 @@ flowchart LR
 {% endcomment %}
 ![Quote patterns: with Spryker request for quote, an agent negotiates in Spryker and acceptance turns the request into a locked cart; with CPQ quote, the quote starts from the cart or a sales representative creates it in the CPQ, sales negotiates there, and on acceptance Spryker reads the quote into a locked cart; checkout places the order and checks the CPQ quote status](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-patterns.svg)
 
-**Spryker request for quote.** The buyer sends a request from the cart. A Spryker agent changes the price and the
-quantity; a change to a configuration goes back to the buyer's cart. Acceptance turns the request into a locked cart
-with the negotiated prices.
+**Spryker request for quote.** The buyer sends a request from the cart. A Spryker agent, a sales representative of
+the shop who acts on the buyer's behalf in the storefront, changes the price and the quantity; a change to a
+configuration goes back to the buyer's cart. Acceptance turns the request into a locked cart with the negotiated
+prices.
 
 **CPQ quote.** Sales negotiates in the CPQ, with its approval workflow and proposal documents. The quote starts in one
 of two ways:
@@ -247,7 +255,9 @@ of two ways:
 - In the CPQ: a sales representative creates the quote and releases it to the buyer.
 
 On acceptance, Spryker reads the quote into a locked cart with the quote reference, status and validity. The project
-blocks Spryker requests for quote for carts with a configured line, so a cart has one quote owner.
+blocks Spryker requests for quote for carts with a configured line, so a cart has one quote owner. The CPQ quote takes
+the whole cart, catalog lines included, so the CPQ must accept catalog products as quote lines.
+For carts without configured lines we recommend to keep Spryker request for quote.
 
 ### Choose the quote pattern
 
@@ -256,7 +266,7 @@ When the CPQ provides no Quote API, the integration uses Spryker request for quo
 **Default: Spryker request for quote.** It needs the least to build in Spryker: the Request for Quote feature ships
 the negotiation.
 
-Deviate to the CPQ quote when:
+Choose the CPQ quote instead when:
 
 - Quotes need the CPQ approval workflow or proposal documents.
 - Sales representatives create quotes in the CPQ before the buyer has a cart.
@@ -271,7 +281,8 @@ asynchronous:
 
 - **Default:** Zed runs them as queue jobs or console commands.
 - **When the CPQ pushes the quote status:** the CPQ calls a Spryker Backend API resource.
-- **When the customer already runs an integration platform:** route the asynchronous flows through it.
+- **When the customer already runs an integration platform:** route the asynchronous flows through it. The platform
+  then owns their retries and monitoring.
 
 Checkout reads the CPQ quote status again before order placement, so a missed status change does not place an expired
 or withdrawn quote.
@@ -285,7 +296,8 @@ configuration price applies. A negotiated price overrides it, and a locked cart 
 picks the price from this set. A change of company or business unit does not ask the CPQ again: with On-demand
 validation, the next revalidation reprices the line; otherwise, the buyer configures again.
 
-**Spryker discounts apply to configured lines by default.** This needs no project work. When the CPQ already applies
+**Spryker discounts apply to configured lines by default.** This needs no project work. A discount is a promotion on
+top of the configuration price, not a second price authority. When the CPQ already applies
 contract prices, exclude configured lines from Spryker discounts, so the price is not discounted twice.
 
 ### Stock
@@ -294,8 +306,10 @@ Spryker does not reserve stock it does not own. With Configuration stock, the st
 the CPQ reports, and lowers the cart quantity to it when the buyer reconfigures a line. The cart still checks the
 Spryker availability of the product, so mark the product as never out of stock, and let revalidation confirm the
 quantity with the CPQ. The CPQ, or the system behind it, reserves the stock when it receives the order at the order
-handoff. Until then, two buyers can order the same last units. Revalidation at order placement narrows this
-window but does not close it.
+handoff. Without On-demand validation, nothing confirms the quantity after the configuration result, and the stock is
+checked only at the order handoff. Until then, two buyers can order the same last units. Revalidation at order
+placement narrows this window but does not close it. When the CPQ side rejects an order at handoff for missing stock,
+the project moves the order to a state that the Back Office team resolves, for example by cancellation.
 
 ### Revalidation and outage
 
@@ -304,7 +318,8 @@ Spryker only when the buyer configures again.
 
 **Default: revalidate once, before order placement.** It needs one call per order and the least to build in Spryker.
 Add revalidation at cart write and at request-for-quote creation when the buyer must see a changed price or stock
-before checkout.
+before checkout. Price caching: the stored configuration price is the cache. When the CPQ returns a price validity,
+revalidation skips the call while the price is valid.
 
 When the CPQ reports a change, Spryker blocks the order: the buyer sees the new price or the available quantity, or
 goes back to the configurator for an invalid configuration.
@@ -313,16 +328,19 @@ When the CPQ is down:
 
 - Starting or changing a configuration fails.
 - Order history, the Back Office and returns keep working from the stored configuration.
-- **Default:** order placement fails with an error the buyer can retry. This needs no extra build.
-- **Deviation:** when lost orders cost more than a later correction, place the order unconfirmed, revalidate it in the
-  background, and hold it until the buyer accepts a change.
+- **Default:** with revalidation or the CPQ quote, order placement fails with an error the buyer can retry. This needs
+  no extra build. Without them, checkout does not call the CPQ and keeps working.
+- **Alternative scenario:** when lost orders cost more than a later correction, place the order unconfirmed, revalidate it in the
+  background, hold it, and cancel it when it stays invalid past the project's limit.
 
 ### Trust and security
 
-- Configure the gateway signing key per environment. Spryker rejects a signed result older than 60 seconds, so keep
+- Configure the gateway signing key per environment. Spryker and the adapter share the key, so Spryker trusts
+  every result the adapter signs, as it trusts the CPQ. Keep the key secret on both sides. Spryker rejects a signed result older than 60 seconds, so keep
   the clocks of Spryker and the adapter host in sync.
 - Allow the adapter to accept calls from Spryker only, or add a token.
-- Keep the CPQ credentials server-side, in each Spryker application that calls the CPQ.
+- Keep the CPQ credentials server-side, in each Spryker application that calls the CPQ: the storefront and the
+  Storefront API with headless, and the backend for revalidation and quotes.
 - Authenticate the CPQ as an API client when it pushes to Spryker.
 - Send the customer reference, not names or addresses.
 
@@ -331,8 +349,8 @@ describes the mechanisms.
 
 ### Load and license
 
-A CPQ call takes time and, with a License metric per call, costs money. Plan for these numbers before you set the
-revalidation points:
+A CPQ call takes time and, with a License metric per call, costs money. Before you set the revalidation points,
+collect the inputs: configured lines per cart, cart writes and sessions per day, the call time, and the license terms. Then check these points:
 
 - **Bulk:** Spryker processes a cart in bulk, so revalidation sends all configured lines of a cart in one call. A CPQ
   without Bulk validation needs one call per configured line. Multiply the number of lines by the call time, and check
@@ -340,7 +358,8 @@ revalidation points:
 - **License:** with a License metric per call, size the license against cart writes × configured lines and buyer
   sessions.
 - **Headless:** each selection is one synchronous call. Agree a response-time target per selection with the CPQ vendor.
-- **Retries:** retry read calls only.
+- **Retries:** while the buyer waits, retry read calls only. The order handoff retries in the order's state machine,
+  the Spryker order workflow; the project sets an error state for the Back Office team after the last attempt.
 
 ### After the order
 
@@ -354,7 +373,7 @@ confirm and price the configuration again, so the line stays orderable.
 ## What the project builds
 
 The Configurable Product feature already stores the price and available quantity of each configuration, shows the
-configuration in the storefront and the Back Office, and carries it into the order
+configuration in the storefront and the Back Office through a template per configurator key, and carries it into the order
 ([Install the Product Configuration feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html)).
 The project builds the rest.
 [Technical deep dive: Extension points](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration-technical-deep-dive.html#extension-points)
@@ -364,25 +383,29 @@ names the extension point for each need.
 
 | Need | Pattern | Why |
 |---|---|---|
-| Adapter between the CPQ and the configurator gateway | Embedded | Connects the configurator UI to Spryker |
+| Adapter between the CPQ and the configurator gateway | Embedded, when the CPQ vendor offers none | Connects the configurator UI to Spryker |
 | Configurator URL and buyer context per configurator key | Embedded | Each model is reached with the buyer's company, store and currency |
 | Configuration UI and server-side CPQ client | Headless | The storefront renders the configuration; the credentials stay server-side |
-| Display of a configuration | Both | Cart, order and Back Office show what the buyer chose |
+| Product model import: configurator key and default configuration per product, and never out of stock with Configuration stock | Both | Spryker knows which configurator serves each product |
+| Display template per configurator key | Both | Cart, order and Back Office show what the buyer chose |
 | Revalidation before order placement, and at the other points you choose | Both, with On-demand validation | The CPQ confirms the configuration, the price and the stock before Spryker relies on them |
 | Repricing on reorder and amendment | Both, with On-demand validation | Reordered lines stay orderable without a new configuration |
-| Quote synchronization and the block on Spryker requests for quote | CPQ quote | The quote stays in the CPQ |
+| Quote synchronization, the Backend API resource for pushed status, the status check at checkout, and the block on Spryker requests for quote | CPQ quote | The quote stays in the CPQ |
+| Order export with the configuration to the system that fulfills the order, an error state after the last attempt, and a state for orders the CPQ side rejects | Both | The order handoff carries what the buyer configured |
 | Exclusion of configured lines from discounts | Both, when the CPQ applies contract prices | The price is not discounted twice |
-| Unconfirmed orders during an outage | Both, as a deviation | Orders are confirmed or held later |
+| Unconfirmed orders during an outage | Both, as an alternative scenario | Orders are confirmed or held later |
 
 </div>
 
 ## Phasing
 
 Start with the defaults: embedded, Spryker request for quote, and revalidation before order placement. Each
-deviation adds to this scope without a rewrite:
+alternative scenario adds to this scope without a rewrite:
 
 - **Headless** replaces the configurator handover for the products that need it. The configurator key per product lets
   both patterns run side by side, and you roll back per product.
 - **The CPQ quote** replaces Spryker request for quote for carts with configured lines. To roll back, remove the block
   on Spryker requests for quote; quotes open in the CPQ finish there.
 - **More revalidation points** and **unconfirmed orders during an outage** switch on and off per point.
+- **Replacing the CPQ:** with embedded, the new CPQ needs a new adapter; with headless, the project rebuilds the
+  configuration UI and the CPQ client against the new API. Stored configurations of the old CPQ stay on past orders.

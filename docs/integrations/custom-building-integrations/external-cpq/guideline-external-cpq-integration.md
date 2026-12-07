@@ -5,11 +5,13 @@ last_updated: Dec 4, 2026
 template: concept-topic-template
 ---
 
+This guideline shows how to connect an external CPQ to Spryker, where the CPQ keeps the configuration rules and usually the price, while Spryker runs the cart, checkout, and order. It walks through the two key decisions - who renders the configuration UI, and where the quote is negotiated - and helps with the parts that need the least build in Spryker, and the risks to plan for.
+
 ## At a glance
 
 Products that buyers assemble from many options need a CPQ to guide the configuration, then validate and price each
 combination. The CPQ keeps the configuration rules and usually the price. Spryker gives your buyers the journey around
-it: cart, request for quote, checkout, order and reorder. This guideline applies from Spryker release 202604.0.
+it: cart, request for quote, checkout, order and reorder.
 
 - **Who owns what:** the CPQ owns the configuration rules and, when it offers them, the price and stock of a
   configuration. Spryker owns the cart, checkout, the order and its handoff. A negotiated price overrides the
@@ -30,6 +32,8 @@ it: cart, request for quote, checkout, order and reorder. This guideline applies
     reserves the stock at order handoff.
   - With a CPQ licensed per call, or one that validates one line per call, cost and wait time grow with the
     configured lines per cart.
+
+This guideline applies to Spryker projects using release 202604.0 or newer.
 
 ## Scope
 
@@ -57,7 +61,7 @@ Where the owner depends on the landscape, the cell gives the default owner and t
 | Stock of a configuration | [Configurable Product](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#availability-calculation-in-a-product-configurator) | CPQ, with Configuration stock; otherwise [Spryker availability](/docs/pbc/all/warehouse-management-system/latest/base-shop/inventory-management-feature-overview.html) | CPQ → Spryker, synchronous, with the configuration result | Embedded UI or API call |
 | Negotiate a quote | [Request for Quote](/docs/pbc/all/request-for-quote/latest/request-for-quote.html) | Spryker; the CPQ when the integration uses the CPQ quote | Both ways, asynchronous, on each status change | API call, webhook (CPQ quote) |
 | Place and hand off the order | [Order Management](/docs/pbc/all/order-management-system/latest/base-shop/order-management-feature-overview/order-management-feature-overview.html) | Spryker | Spryker → the system that fulfills the order, usually the ERP, asynchronous, after order placement | Export or queue job |
-| Bill of materials | none — stays in the external system | CPQ | CPQ → the system that manufactures, usually the ERP | Outside Spryker |
+| Bill of materials | stays in the external system | CPQ | CPQ → the system that manufactures, usually the ERP | Outside Spryker |
 | Reorder and amend | [Reorder](/docs/pbc/all/customer-relationship-management/latest/base-shop/reorder-feature-overview.html), [Order Amendment](/docs/pbc/all/order-management-system/latest/base-shop/order-amendment-feature-overview.html) | Spryker; the buyer configures again by default, or the CPQ confirms the configuration with On-demand validation | Spryker → CPQ, synchronous, at cart write | API call, with On-demand validation |
 
 </div>

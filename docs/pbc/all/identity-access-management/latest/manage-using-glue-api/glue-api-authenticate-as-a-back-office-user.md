@@ -1,7 +1,7 @@
 ---
 title: "Glue API: Authenticate as a Back Office user"
 description: Learn how to authenticate as a Back Office user using the Spryker Glue API for your Spryker users
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: glue-api-storefront-guide-template
 redirect_from:
   - /docs/integrations/spryker-glue-api/authenticating-and-authorization/backend-api/authenticate-as-a-back-office-user

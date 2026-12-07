@@ -1,7 +1,7 @@
 ---
 title: Install Federated Authentication via OAuth2/OIDC
 description: Integration guide for adding SSO to Spryker Storefront, Back-office, and Merchant Portal using KnpU OAuth2 Client Bundle.
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: feature-integration-guide-template
 ---
 
@@ -157,6 +157,24 @@ knpu_oauth2_client:
 ```
 
 Set `OAUTH_REDIRECT_URI_MERCHANT_PORTAL` to the full callback URL: `https://{MERCHANT_PORTAL_HOST}/security-merchant-portal-gui/oauth-login`.
+
+### Allow redirects to the identity provider
+
+The SSO button redirects the browser to the sign-in page of the IdP. When `KernelConstants::STRICT_DOMAIN_REDIRECT` is enabled, the Storefront, Back Office, and Merchant Portal allow a redirect to another host only if the host is in `KernelConstants::DOMAIN_WHITELIST`. Otherwise, the SSO button leads to an error page, and the application log reports a `ForbiddenExternalRedirectException`.
+
+Add the host of your IdP to the domain whitelist:
+
+**config/Shared/config_default.php**
+
+```php
+use Spryker\Shared\Kernel\KernelConstants;
+
+$config[KernelConstants::DOMAIN_WHITELIST][] = 'idp.example.com';
+```
+
+- Add the line after the existing `KernelConstants::DOMAIN_WHITELIST` definition. A later definition replaces the whole list.
+- Enter the host only, without the scheme, port, or path. It must exactly match the host of the authorization URL of the IdP, for example `login.microsoftonline.com` for Microsoft Entra ID.
+- The Storefront API and Backend API don't need this entry. They return the authorization URL in the response and don't redirect.
 
 ## 5) Configure providers
 
@@ -597,37 +615,6 @@ class AclMerchantPortalDependencyProvider extends SprykerAclMerchantPortalDepend
         return [
             // ...
             new SecurityOauthKnpuMerchantUserAclEntityConfigurationExpanderPlugin(),
-        ];
-    }
-}
-```
-
-4. Register the router plugin that serves the SSO start route `/security-oauth-knpu/oauth-merchant-user-initiate` in the Merchant Portal. The Merchant Portal router does not load the controllers of the `SecurityOauthKnpu` module, so without this plugin the SSO login button leads to a 404 page.
-
-| PLUGIN | SPECIFICATION | NAMESPACE |
-|---|---|---|
-| OauthKnpuMerchantPortalRouterPlugin | Matches the Merchant Portal SSO start route and no other route. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\Router |
-
-**src/Pyz/Zed/Router/RouterDependencyProvider.php**
-
-```php
-<?php
-
-declare(strict_types = 1);
-
-namespace Pyz\Zed\Router;
-
-use Spryker\Zed\Router\Communication\Plugin\Router\MerchantPortalRouterPlugin;
-use Spryker\Zed\Router\RouterDependencyProvider as SprykerRouterDependencyProvider;
-use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\Router\OauthKnpuMerchantPortalRouterPlugin;
-
-class RouterDependencyProvider extends SprykerRouterDependencyProvider
-{
-    protected function getMerchantPortalRouterPlugins(): array
-    {
-        return [
-            new MerchantPortalRouterPlugin(),
-            new OauthKnpuMerchantPortalRouterPlugin(),
         ];
     }
 }

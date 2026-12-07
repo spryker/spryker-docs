@@ -2,7 +2,7 @@
 title: Storefront account bootstrapping
 description: Extension points for controlling how Spryker Storefront customer accounts are resolved, created, and enriched with company context during OAuth SSO login.
 template: concept-topic-template
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 ---
 
 When a user logs in via SSO for the first time — no existing OAuth identity record links them to a Spryker account — Spryker must resolve or create a `CustomerTransfer` before creating the session. Whatever the strategy returns becomes the session, including any company relations, roles, or custom data on the transfer. This is the JIT (just-in-time) bootstrapping window: the moment to both provision the account and load the context the rest of the application expects to find in the session.

@@ -1,7 +1,7 @@
 ---
 title: Install Federated Authentication (SSO) for the Storefront API and Backend API
 description: Integration guide for letting headless frontends sign in customers, Back Office users, and merchant users through the Storefront API and Backend API with an external identity provider.
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: feature-integration-guide-template
 related:
   - title: Federated Authentication (SSO) for the Storefront API and Backend API

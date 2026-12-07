@@ -1,7 +1,7 @@
 ---
 title: "Glue API: Authenticate as a merchant user"
 description: Learn how to authenticate as a merchant user using the Spryker Backend API and which roles the issued token carries.
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: glue-api-storefront-guide-template
 related:
   - title: Authenticate as a Back Office user

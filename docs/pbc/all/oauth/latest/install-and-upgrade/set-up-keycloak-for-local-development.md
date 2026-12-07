@@ -2,7 +2,7 @@
 title: Set up Keycloak for local development
 description: How to add a Keycloak Identity Provider to your local Spryker Docker environment for testing Federated Authentication on Storefront, Back-office, Merchant Portal, Storefront API, and Backend API.
 template: feature-integration-guide-template
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 ---
 
 This guide sets up a local Keycloak instance alongside your Spryker Docker environment. Keycloak runs as an additional Docker service, is backed by the existing MariaDB instance, and is automatically provisioned with a realm, five OAuth2 clients, and test users on first boot — no manual UI configuration required. There is one client for each browser application and one for each API.
@@ -337,6 +337,20 @@ These values must match the client IDs, secrets, and redirect URIs defined in `s
 For non-local environments, do not add secrets to `deploy.*.yml`. Store them in your secure secrets manager instead — for example, AWS Parameter Store provided by your Spryker cloud environment.
 
 {% endinfo_block %}
+
+---
+
+## Step 5 — Allow redirects to Keycloak
+
+The SSO buttons of the Storefront, Back Office, and Merchant Portal redirect the browser to Keycloak. Add the Keycloak host to the domain whitelist, as described in [Allow redirects to the identity provider](/docs/pbc/all/oauth/latest/install-and-upgrade/install-federated-authentication.html#allow-redirects-to-the-identity-provider). Otherwise, the SSO buttons lead to an error page.
+
+**`config/Shared/config_default-docker.dev.php`**
+
+```php
+use Spryker\Shared\Kernel\KernelConstants;
+
+$config[KernelConstants::DOMAIN_WHITELIST][] = 'keycloak.spryker.local';
+```
 
 ---
 

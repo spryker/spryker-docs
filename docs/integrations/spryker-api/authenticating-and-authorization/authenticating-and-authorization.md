@@ -2,7 +2,7 @@
 title: Authentication and authorization
 description: Learn how to authenticate and authorize requests in the Spryker Storefront
   and Backend APIs using OAuth 2.0.
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: default
 redirect_from:
   - /docs/scos/dev/glue-api-guides/202204.0/glue-backend-api/how-to-guides/authentication-and-authorization.html

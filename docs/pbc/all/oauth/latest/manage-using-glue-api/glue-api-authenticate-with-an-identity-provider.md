@@ -1,7 +1,7 @@
 ---
 title: "Glue API: Authenticate with an identity provider"
 description: Learn how a frontend signs in customers through the Storefront API, and Back Office users and merchant users through the Backend API, with an external identity provider.
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: glue-api-storefront-guide-template
 related:
   - title: Federated Authentication (SSO) for the Storefront API and Backend API

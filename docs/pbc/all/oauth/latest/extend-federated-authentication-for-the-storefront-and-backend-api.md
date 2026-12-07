@@ -2,7 +2,7 @@
 title: Extend Federated Authentication (SSO) for the Storefront API and Backend API
 description: Learn which extension points control sign-in with an external identity provider through the Storefront API and Backend API, and when to implement each of them.
 template: concept-topic-template
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 related:
   - title: Federated Authentication (SSO) for the Storefront API and Backend API
     link: docs/pbc/all/oauth/latest/federated-authentication-for-the-storefront-and-backend-api.html

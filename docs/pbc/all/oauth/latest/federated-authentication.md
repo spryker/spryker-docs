@@ -2,7 +2,7 @@
 title: Federated Authentication via OAuth2/OIDC
 description: Learn how Spryker Federated Authentication lets your customers, back-office users, and merchant users log in through an external Identity Provider using OAuth2 and OpenID Connect.
 template: concept-topic-template
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 ---
 
 If your enterprise customers, back-office operators, or merchant users already authenticate through a corporate Identity Provider — Keycloak, Azure AD, Okta, or any other OAuth2/OIDC-compatible system — this feature lets them bring that identity to Spryker. Instead of maintaining a separate set of credentials for every application, your users log in through the same IdP they already trust, and Spryker handles the rest.

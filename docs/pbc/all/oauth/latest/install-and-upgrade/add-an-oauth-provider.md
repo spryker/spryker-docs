@@ -1,7 +1,7 @@
 ---
 title: Add an OAuth provider
 description: How to add a new OAuth2/OIDC provider to an existing Federated Authentication installation of the Storefront, Back Office, Merchant Portal, Storefront API, or Backend API.
-last_updated: Nov 27, 2026
+last_updated: Dec 7, 2026
 template: feature-integration-guide-template
 ---
 

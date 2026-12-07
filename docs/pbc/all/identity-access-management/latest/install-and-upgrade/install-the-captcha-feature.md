@@ -1,7 +1,7 @@
 ---
 title: Install the CAPTCHA feature
-description: Learn how to protect the login forms of the Storefront, the Back Office, and the Merchant Portal with a CAPTCHA.
-last_updated: Nov 16, 2026
+description: Learn how to protect the login and password reset forms of the Storefront, the Back Office, and the Merchant Portal with a CAPTCHA.
+last_updated: Dec 7, 2026
 template: feature-integration-guide-template
 related:
   - title: Install ALTCHA
@@ -12,7 +12,7 @@ related:
     link: docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-login-brute-force-protection.html
 ---
 
-This document describes how to install the CAPTCHA feature. The feature adds a CAPTCHA to the login forms and checks the submitted solution before the password is checked, so that automated password guessing is slowed down. A submission without a valid solution is rejected: the password is not checked, and the attempt is not counted as a failed login.
+This document describes how to install the CAPTCHA feature. The feature adds a CAPTCHA to the login forms and checks the submitted solution before the password is checked, so that automated password guessing is slowed down. A submission without a valid solution is rejected: the password is not checked, and the attempt is not counted as a failed login. The feature can also add a CAPTCHA to the password reset forms, so that automated scripts cannot request password reset emails in bulk.
 
 A CAPTCHA provider creates and verifies the challenges. A project uses one provider:
 
@@ -28,6 +28,14 @@ The feature protects five login forms. Each form has a CAPTCHA context, which id
 | `backoffice_user_login` | Back Office login |
 | `merchant_portal_user_login` | Merchant Portal login |
 | `merchant_portal_agent_login` | Merchant Portal agent login |
+
+Since release 202612.0, the feature also protects three password reset forms, which ask for the CAPTCHA on every request in both CAPTCHA modes. The CAPTCHA of the password reset forms requires `spryker/captcha` 1.1.0 or later and the module versions listed in [Install the required modules](#1-install-the-required-modules).
+
+| CONTEXT | PASSWORD RESET FORM |
+| --- | --- |
+| `storefront_customer_password_reset_request` | Storefront forgotten password form |
+| `backoffice_user_password_reset_request` | Back Office password reset form |
+| `merchant_portal_user_password_reset_request` | Merchant Portal password reset form |
 
 ## Prerequisites
 
@@ -71,7 +79,19 @@ If you installed the multi-factor authentication of the Merchant Portal, update 
 composer require spryker/multi-factor-auth-merchant-portal:"^2.6.0" --update-with-dependencies
 ```
 
-4. Install a CAPTCHA provider as described in [Install ALTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-altcha.html) or [Install Google reCAPTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-google-recaptcha.html).
+4. To add the CAPTCHA to the password reset forms, update the modules of these forms:
+
+```bash
+composer require spryker/captcha:"^1.1.0" spryker/security-gui:"^2.13.0" spryker-shop/customer-page:"^2.94.0" --update-with-dependencies
+```
+
+In a marketplace, also update the Merchant Portal password reset form:
+
+```bash
+composer require spryker/security-merchant-portal-gui:"^4.10.0" --update-with-dependencies
+```
+
+5. Install a CAPTCHA provider as described in [Install ALTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-altcha.html) or [Install Google reCAPTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-google-recaptcha.html).
 
 {% info_block warningBox "Verification" %}
 
@@ -717,15 +737,108 @@ The access control rule of the Merchant Portal endpoint is part of the `AclConfi
 
 {% endinfo_block %}
 
+### Set up the password reset forms
+
+Follow this section to protect the password reset forms, which are supported since release 202612.0. Unlike the login forms, the password reset forms are checked by their form validation, not by `LoginCaptchaEventDispatcherPlugin`, so each form needs only its expander plugin. A form submitted without a valid CAPTCHA solution is invalid, and no password reset email is sent. To also limit the number of password reset requests per email address, see [Password Management overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/password-management-overview.html#password-reset-protection).
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| CustomerForgottenPasswordFormCaptchaExpanderPlugin | Adds the CAPTCHA field with the `storefront_customer_password_reset_request` context to the Storefront forgotten password form. Adds the field every time the form is rendered, in both CAPTCHA modes. Adds nothing while the **Enable CAPTCHA** setting is off. |  | Spryker\Yves\Captcha\Plugin\CustomerPage |
+| UserPasswordResetRequestFormCaptchaExpanderPlugin | Adds the CAPTCHA field with the `backoffice_user_password_reset_request` context to the Back Office password reset form, in the same way as `CustomerForgottenPasswordFormCaptchaExpanderPlugin`. |  | Spryker\Zed\Captcha\Communication\Plugin\SecurityGui |
+| MerchantPortalPasswordResetRequestFormCaptchaExpanderPlugin | Adds the CAPTCHA field with the `merchant_portal_user_password_reset_request` context to the Merchant Portal password reset form, in the same way as `CustomerForgottenPasswordFormCaptchaExpanderPlugin`. | The Marketplace Merchant Portal Core feature is installed. | Spryker\Zed\Captcha\Communication\Plugin\SecurityMerchantPortalGui |
+
+**src/Pyz/Yves/CustomerPage/CustomerPageDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Yves\CustomerPage;
+
+use Spryker\Yves\Captcha\Plugin\CustomerPage\CustomerForgottenPasswordFormCaptchaExpanderPlugin;
+use SprykerShop\Yves\CustomerPage\CustomerPageDependencyProvider as SprykerShopCustomerPageDependencyProvider;
+
+class CustomerPageDependencyProvider extends SprykerShopCustomerPageDependencyProvider
+{
+    /**
+     * @return array<\SprykerShop\Yves\CustomerPageExtension\Dependency\Plugin\CustomerForgottenPasswordFormExpanderPluginInterface>
+     */
+    protected function getCustomerForgottenPasswordFormExpanderPlugins(): array
+    {
+        return [
+            new CustomerForgottenPasswordFormCaptchaExpanderPlugin(),
+        ];
+    }
+}
+```
+
+**src/Pyz/Zed/SecurityGui/SecurityGuiDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\SecurityGui;
+
+use Spryker\Zed\Captcha\Communication\Plugin\SecurityGui\UserPasswordResetRequestFormCaptchaExpanderPlugin;
+use Spryker\Zed\SecurityGui\SecurityGuiDependencyProvider as SprykerSecurityGuiDependencyProvider;
+
+class SecurityGuiDependencyProvider extends SprykerSecurityGuiDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\SecurityGuiExtension\Dependency\Plugin\UserPasswordResetRequestFormExpanderPluginInterface>
+     */
+    protected function getUserPasswordResetRequestFormExpanderPlugins(): array
+    {
+        return [
+            new UserPasswordResetRequestFormCaptchaExpanderPlugin(),
+        ];
+    }
+}
+```
+
+**src/Pyz/Zed/SecurityMerchantPortalGui/SecurityMerchantPortalGuiDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\SecurityMerchantPortalGui;
+
+use Spryker\Zed\Captcha\Communication\Plugin\SecurityMerchantPortalGui\MerchantPortalPasswordResetRequestFormCaptchaExpanderPlugin;
+use Spryker\Zed\SecurityMerchantPortalGui\SecurityMerchantPortalGuiDependencyProvider as SprykerSecurityMerchantPortalGuiDependencyProvider;
+
+class SecurityMerchantPortalGuiDependencyProvider extends SprykerSecurityMerchantPortalGuiDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantPortalPasswordResetRequestFormExpanderPluginInterface>
+     */
+    protected function getMerchantPortalPasswordResetRequestFormExpanderPlugins(): array
+    {
+        return [
+            new MerchantPortalPasswordResetRequestFormCaptchaExpanderPlugin(),
+        ];
+    }
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, go to **Configuration** > **Security** > **CAPTCHA**. Switch on **Enable CAPTCHA**, select **After Failed Attempts** as the **CAPTCHA Mode**, and save.
+2. Go to the Storefront forgotten password page. Make sure the form shows the CAPTCHA widget.
+3. Submit the form without completing the CAPTCHA. Make sure the form shows an error message and no password reset email is sent.
+4. Complete the CAPTCHA and submit the form. Make sure the password reset email is sent.
+5. Repeat the previous steps on the Back Office password reset page and, in a marketplace, on the Merchant Portal password reset page.
+6. Set **Enable CAPTCHA** and **CAPTCHA Mode** back to the values you use.
+
+{% endinfo_block %}
+
 ### Challenge endpoints
 
 A CAPTCHA provider that implements `CaptchaChallengeUrlProviderPluginInterface`, such as ALTCHA, renders its widget without a challenge. The widget fetches the challenge from the challenge endpoint of its application. A login form without a challenge URL, or with a provider that does not implement the interface, creates its challenge while the page renders.
 
-| CHALLENGE ENDPOINT | LOGIN FORMS |
+| CHALLENGE ENDPOINT | FORMS |
 | --- | --- |
-| Storefront: `/captcha/challenge?context=<context>`, with the store and locale prefix of the router. `CaptchaRouteProviderPlugin` adds it as the `captcha-challenge` route. | Customer login and agent login |
-| Back Office: `/captcha/challenge?context=<context>` | Back Office login |
-| Merchant Portal: `/captcha/merchant-portal-challenge?context=<context>` | Merchant Portal login and Merchant Portal agent login |
+| Storefront: `/captcha/challenge?context=<context>`, with the store and locale prefix of the router. `CaptchaRouteProviderPlugin` adds it as the `captcha-challenge` route. | Customer login, agent login, and forgotten password |
+| Back Office: `/captcha/challenge?context=<context>` | Back Office login and password reset |
+| Merchant Portal: `/captcha/merchant-portal-challenge?context=<context>` | Merchant Portal login, Merchant Portal agent login, and Merchant Portal password reset |
 
 Each endpoint answers with the `Cache-Control: no-store` header and one of the following statuses. An error response has a JSON body with an `error` code, for example, `{"error":"rate_limited"}`. The codes are the `CHALLENGE_RESPONSE_ERROR_*` constants of `Spryker\Shared\Captcha\CaptchaConfig`.
 
@@ -737,7 +850,7 @@ Each endpoint answers with the `Cache-Control: no-store` header and one of the f
 | `429` | `rate_limited`: the request exceeds the rate limit of its IP address. The `Retry-After` header contains the length of the window in seconds. |
 | `503` | `unavailable`: the endpoint fails to create a challenge, for example, because the key-value storage fails or the CAPTCHA provider does not implement `CaptchaChallengeUrlProviderPluginInterface`. The endpoint logs an error, except when no CAPTCHA provider is registered. |
 
-The Back Office and Merchant Portal endpoints serve the login forms of `Spryker\Zed\Captcha\CaptchaConfig::getLoginForms()`. Each endpoint serves only the contexts of the forms whose challenge URL is its own path. To protect another Back Office or Merchant Portal login form, override `getLoginForms()` and append a `CaptchaLoginFormTransfer` with the following properties:
+The Back Office and Merchant Portal endpoints serve the login forms of `Spryker\Zed\Captcha\CaptchaConfig::getLoginForms()`. They also serve the contexts of the password reset forms, which `Spryker\Zed\Captcha\CaptchaConfig::getCaptchaUrlConfig()` maps to their challenge URLs. Each endpoint serves only the contexts of the forms whose challenge URL is its own path. The Storefront endpoint serves the contexts of the Storefront login forms and of `Spryker\Yves\Captcha\CaptchaConfig::getPasswordResetRequestFormContexts()`. To protect another Back Office or Merchant Portal login form, override `getLoginForms()` and append a `CaptchaLoginFormTransfer` with the following properties:
 
 | PROPERTY | DESCRIPTION |
 | --- | --- |

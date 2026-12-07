@@ -1,7 +1,7 @@
 ---
 title: "Integrating an external CPQ with Spryker: technical deep dive"
 description: Technical detail of a CPQ integration with Spryker - behavior per step, data contracts, pricing, quoting, revalidation, failure handling, security, build steps and extension points.
-last_updated: Dec 4, 2026
+last_updated: Dec 7, 2026
 template: concept-topic-template
 ---
 
@@ -33,12 +33,10 @@ The table shows what Spryker does per step. The Embedded and Headless columns ho
 
 </div>
 
-Wishlists with configured items come with the `spryker/product-configuration-wishlist`,
-`spryker-shop/product-configuration-wishlist-widget` and `spryker/product-configuration-wishlists-rest-api` packages.
-The [B2B Demo Marketplace](https://github.com/spryker-shop/b2b-demo-marketplace) does not install them, so a project
-that needs wishlists adds and wires them.
-
 ## The configured line
+
+A configured line is any item that has a product configuration attached: a cart item, a shopping list item, a wishlist
+item or an order item.
 
 - **Product:** the concrete product that carries the configurator key in the product configuration data.
 - **Configuration:** Spryker itself never changes it and returns it as stored, on the cart, the shopping list, the wishlist and the order. With Stored
@@ -214,7 +212,7 @@ stateDiagram-v2
 The project builds and configures these pieces:
 
 - **`Is order valid?` (condition):** true when the last validation of the order succeeded.
-- **`CPQ Validate` (command):** revalidates all configured items of the order and stores the result. When the CPQ is
+- **`CPQ Validate` (command):** revalidates all configured order items and stores the result. When the CPQ is
   down, it does not fail, so the order always moves on to `cpq validated`. Log the failure for the Back Office team.
 - **`Is stuck longer than allowed?` (condition):** true when the order has spent longer than the project's limit in the
   subprocess, for example 30 minutes.
@@ -236,7 +234,7 @@ Spryker.
 [order amendment](/docs/pbc/all/order-management-system/latest/base-shop/order-amendment-feature-overview.html)**
 restore each configuration as incomplete and without a configuration price, so the buyer configures again. With
 On-demand validation, a project hydrator after the core hydrator confirms and prices the configuration, so the line
-stays orderable. For amendment, the project can keep the original order price per configured line instead. To change a
+stays orderable. For amendment, the project can keep the original price per configured order item instead. To change a
 configuration after the order, cancel the item and order it again.
 
 ## Calls and failures
@@ -327,7 +325,7 @@ Each step is a story; [Extension points](#extension-points) names its interface.
 3. Headless, instead of step 2: configuration routes or storefront resources, and the configuration UI. Split this
    step per screen of the UI.
 4. Display of the configuration per configurator key in cart, shopping list, wishlist, order and Back Office. With
-   wishlists, install and wire the wishlist packages first.
+   wishlists, install and wire the wishlist packages first; see [Extension points](#extension-points).
 5. Product data: configurator key and default configuration per product, and never out of stock with Configuration
    stock.
 6. With On-demand validation: revalidation before order placement, in checkout and in the Storefront API. Without
@@ -339,7 +337,7 @@ Add an alternative scenario when the project needs it:
 
 9. Revalidation at cart write, request for quote or reorder and amendment.
 10. Exclusion of configured lines from discounts.
-11. Price validity in the configuration, a price breakdown in totals, and the original price per configured line on
+11. Price validity in the configuration, a price breakdown in totals, and the original price per configured order item on
     amendment.
 12. CPQ quote: block, operations, acceptance, status, checkout guard, order reference and notifications.
 13. Orders placed during a CPQ outage.
@@ -350,6 +348,14 @@ Applies from Spryker release 202604.0. Verified against the B2B Demo Marketplace
 their packages. **Core** pieces ship with and are wired by the
 [Configurable Product feature](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html).
 **Project** pieces are built by the project on the named interface.
+
+The wishlist pieces are an exception to Core: they come with the
+[`spryker/product-configuration-wishlist`](https://github.com/spryker/product-configuration-wishlist),
+[`spryker-shop/product-configuration-wishlist-widget`](https://github.com/spryker-shop/product-configuration-wishlist-widget)
+and
+[`spryker/product-configuration-wishlists-rest-api`](https://github.com/spryker/product-configuration-wishlists-rest-api)
+packages. The [B2B Demo Marketplace](https://github.com/spryker-shop/b2b-demo-marketplace) does not install them, so a
+project that needs wishlists adds and wires them.
 
 <div class="width-100">
 
@@ -389,7 +395,7 @@ their packages. **Core** pieces ship with and are wired by the
 | Alternative outage scenario: growing interval in `on hold` | `TimeoutProcessorPluginInterface` → Zed `OmsDependencyProvider::getTimeoutProcessorPlugins()` | Project |
 | Reorder restores the configuration | `ProductConfigurationCartReorderItemHydratorPlugin` → Zed `CartReorderDependencyProvider::getCartReorderItemHydratorPlugins()` | Core |
 | Confirm and price on reorder and amendment, optional | `CartReorderItemHydratorPluginInterface` → Zed `CartReorderDependencyProvider::getCartReorderItemHydratorPlugins()`, after the core hydrator | Project |
-| Original price per configured line on amendment | `OriginalSalesOrderItemPriceGroupKeyExpanderPluginInterface` → Service `PriceProductSalesOrderAmendmentDependencyProvider::getOriginalSalesOrderItemPriceGroupKeyExpanderPlugins()` | Project |
+| Original price per configured order item on amendment | `OriginalSalesOrderItemPriceGroupKeyExpanderPluginInterface` → Service `PriceProductSalesOrderAmendmentDependencyProvider::getOriginalSalesOrderItemPriceGroupKeyExpanderPlugins()` | Project |
 | Glue cart items with a configuration | `CartItemProductConfigurationRestRequestValidatorPlugin`, `ProductConfigurationCartItemExpanderPlugin`, `ProductConfigurationCartItemMapperPlugin`, `ProductConfigurationRestCartItemsAttributesMapperPlugin` | Core |
 | Headless configuration, CPQ quote and proposal document entry points | Yves `RouteProviderPluginInterface` → `RouterDependencyProvider::getRouteProvider()`; storefront resources on [API Platform](/docs/integrations/spryker-api/api-platform/api-platform.html) | Project |
 | Health check | `HealthCheckPluginInterface` → Zed `HealthCheckDependencyProvider::getHealthCheckPlugins()` | Project |

@@ -27,7 +27,7 @@ it: cart, request for quote, checkout, order and reorder.
   product import, the configuration display, the revalidation, the order export, and, with the CPQ quote, the
   quote synchronization. See [What the project builds](#what-the-project-builds).
 - **Risks to plan for:**
-  - While the CPQ is down, revalidation and the CPQ quote status check stop orders with configured lines.
+  - While the CPQ is down, revalidation and the CPQ quote status check stop orders with configured cart items.
   - With Configuration stock, two buyers can order the last units of a configuration, until the CPQ side
     reserves the stock at order handoff.
   - With a CPQ licensed per call, or one that validates one line per call, cost and wait time grow with the

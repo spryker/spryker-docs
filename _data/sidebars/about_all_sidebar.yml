@@ -35,8 +35,6 @@ entries:
         nested:
         - title: Security release notes 202612.0
           url: /docs/about/all/releases/security-releases/security-release-notes-202612.0.html
-        - title: Security release notes 202611.0
-          url: /docs/about/all/releases/security-releases/security-release-notes-202611.0.html
         - title: Security release notes 202609.0
           url: /docs/about/all/releases/security-releases/security-release-notes-202609.0.html
         - title: Security release notes 202606.0

@@ -104,13 +104,13 @@ declare(strict_types = 1);
 
 namespace Pyz\Zed\AuthRestApi;
 
+use Pyz\Zed\MyIdentityProvider\Communication\Plugin\AuthRestApi\MyCustomerIdentityProviderAuthorizationStrategyPlugin;
+use Pyz\Zed\MyIdentityProvider\Communication\Plugin\AuthRestApi\MyCustomerIdentityProviderClientStrategyPlugin;
 use Pyz\Zed\MyIdentityProvider\Communication\Plugin\AuthRestApi\MyCustomerIdentityProviderPlugin;
-use Pyz\Zed\MyIdentityProvider\Communication\Plugin\AuthRestApi\MyIdentityProviderAuthorizationStrategyPlugin;
-use Pyz\Zed\MyIdentityProvider\Communication\Plugin\AuthRestApi\MyIdentityProviderClientStrategyPlugin;
 use Spryker\Zed\AuthRestApi\AuthRestApiDependencyProvider as SprykerAuthRestApiDependencyProvider;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuCustomerIdentityProviderAuthorizationStrategyPlugin;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuCustomerIdentityProviderClientStrategyPlugin;
 use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuCustomerIdentityProviderPlugin;
-use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuIdentityProviderAuthorizationStrategyPlugin;
-use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuIdentityProviderClientStrategyPlugin;
 
 class AuthRestApiDependencyProvider extends SprykerAuthRestApiDependencyProvider
 {
@@ -131,8 +131,8 @@ class AuthRestApiDependencyProvider extends SprykerAuthRestApiDependencyProvider
     protected function getIdentityProviderAuthorizationStrategyPlugins(): array
     {
         return [
-            new KnpuIdentityProviderAuthorizationStrategyPlugin(),
-            new MyIdentityProviderAuthorizationStrategyPlugin(),
+            new KnpuCustomerIdentityProviderAuthorizationStrategyPlugin(),
+            new MyCustomerIdentityProviderAuthorizationStrategyPlugin(),
         ];
     }
 
@@ -142,8 +142,8 @@ class AuthRestApiDependencyProvider extends SprykerAuthRestApiDependencyProvider
     protected function getIdentityProviderClientStrategyPlugins(): array
     {
         return [
-            new KnpuIdentityProviderClientStrategyPlugin(),
-            new MyIdentityProviderClientStrategyPlugin(),
+            new KnpuCustomerIdentityProviderClientStrategyPlugin(),
+            new MyCustomerIdentityProviderClientStrategyPlugin(),
         ];
     }
 }
@@ -158,9 +158,9 @@ The API sign-in adds no account rules of its own. It reuses the rules of browser
 
 ### Reject unverified email addresses
 
-On the first sign-in, Spryker links the identity to an existing account with the same email address. Spryker does not check the `email_verified` claim. If your identity provider can return email addresses that the person has not verified, add this check, so that nobody can take over an account by registering its email address at the identity provider.
+On the first sign-in, Spryker links the identity to an existing account with the same email address. If the identity provider sends the `email_verified` claim with a value other than `true` or the string `"true"`, the code exchange fails, and the access token request returns `401` with code `003`. If the identity provider does not send the claim, Spryker trusts the email.
 
-The strategy and restriction plugins receive a resource owner with `provider`, `id`, `email`, `firstName`, and `lastName` only. The other claims of the identity provider, including `email_verified`, are available only during the code exchange in step 3. Check the claim in your client strategy plugin, and return `isSuccessful=false` when the claim is not `true`.
+If your identity provider does not send `email_verified` but can return email addresses that the person has not verified, add your own check, so that nobody can take over an account by registering its email address at the identity provider. The strategy and restriction plugins receive a resource owner with `provider`, `id`, `email`, `firstName`, and `lastName` only. The other claims of the identity provider are available only during the code exchange in step 3. Check them in your client strategy plugin, and return `isSuccessful=false` when the email is not verified.
 
 ## Run actions after a customer signs in
 
@@ -260,7 +260,7 @@ The grant issues an access token for every resource owner that an authenticator 
 | SITUATION | EXTENSION POINT |
 |---|---|
 | Your project uses an OAuth library other than KnpU, or an identity provider that KnpU does not support. | Adapter interfaces of `AuthRestApiExtension` or `OauthBackendApiExtension` |
-| Your identity provider can return unverified email addresses. | `IdentityProviderClientStrategyPluginInterface` |
+| Your identity provider can return unverified email addresses and does not send the `email_verified` claim. | `IdentityProviderClientStrategyPluginInterface` |
 | Only existing customers can sign in, or new customers need company context on the first sign-in. | Customer OAuth stacks. See [Storefront account bootstrapping](/docs/pbc/all/oauth/latest/storefront-account-bootstrapping.html). |
 | Only existing Back Office users can sign in. | Your project's Back Office SSO setup. See [Just-in-Time Provisioning: Back Office](/docs/pbc/all/oauth/latest/federated-authentication.html#back-office). |
 | Specific customers or users must be blocked from sign-in. | `OauthCustomerRestrictionPluginInterface` or `OauthUserRestrictionPluginInterface` |

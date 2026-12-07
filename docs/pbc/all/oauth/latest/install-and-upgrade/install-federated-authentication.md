@@ -90,12 +90,16 @@ For other providers, see the [KnpU OAuth2 Client Bundle provider list](https://g
 
 Register your OAuth providers in the KnpU bundle configuration for each application. The `redirect_route` field must be the full callback URL — KnpU uses Symfony's router, and the OAuth callback routes are registered in the Symfony router rather than Spryker's own router. You can use any provider supported by `knpuniversity/oauth2-client-bundle`. For the full list of provider types and their specific fields, see the [KnpU OAuth2 Client Bundle provider documentation](https://github.com/knpuniversity/oauth2-client-bundle#configuration).
 
+Set `http_client_options.timeout`, as in the following examples. Otherwise, a slow IdP keeps each sign-in request waiting until the PHP time limit. For details, see [Add an OAuth provider](/docs/pbc/all/oauth/latest/install-and-upgrade/add-an-oauth-provider.html#step-3--register-the-knpu-client).
+
 ### Storefront
 
 **config/Yves/packages/knpu_oauth2_client.yaml**
 
 ```yaml
 knpu_oauth2_client:
+    http_client_options:
+        timeout: 10
     clients:
         sso_yves:
             type: keycloak
@@ -116,6 +120,8 @@ Set `OAUTH_REDIRECT_URI_YVES` to the full callback URL: `https://{YVES_HOST}/log
 
 ```yaml
 knpu_oauth2_client:
+    http_client_options:
+        timeout: 10
     clients:
         sso_zed:
             type: keycloak
@@ -136,6 +142,8 @@ Set `OAUTH_REDIRECT_URI_ZED` to the full callback URL: `https://{ZED_HOST}/secur
 
 ```yaml
 knpu_oauth2_client:
+    http_client_options:
+        timeout: 10
     clients:
         sso_merchant_portal:
             type: keycloak
@@ -589,6 +597,37 @@ class AclMerchantPortalDependencyProvider extends SprykerAclMerchantPortalDepend
         return [
             // ...
             new SecurityOauthKnpuMerchantUserAclEntityConfigurationExpanderPlugin(),
+        ];
+    }
+}
+```
+
+4. Register the router plugin that serves the SSO start route `/security-oauth-knpu/oauth-merchant-user-initiate` in the Merchant Portal. The Merchant Portal router does not load the controllers of the `SecurityOauthKnpu` module, so without this plugin the SSO login button leads to a 404 page.
+
+| PLUGIN | SPECIFICATION | NAMESPACE |
+|---|---|---|
+| OauthKnpuMerchantPortalRouterPlugin | Matches the Merchant Portal SSO start route and no other route. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\Router |
+
+**src/Pyz/Zed/Router/RouterDependencyProvider.php**
+
+```php
+<?php
+
+declare(strict_types = 1);
+
+namespace Pyz\Zed\Router;
+
+use Spryker\Zed\Router\Communication\Plugin\Router\MerchantPortalRouterPlugin;
+use Spryker\Zed\Router\RouterDependencyProvider as SprykerRouterDependencyProvider;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\Router\OauthKnpuMerchantPortalRouterPlugin;
+
+class RouterDependencyProvider extends SprykerRouterDependencyProvider
+{
+    protected function getMerchantPortalRouterPlugins(): array
+    {
+        return [
+            new MerchantPortalRouterPlugin(),
+            new OauthKnpuMerchantPortalRouterPlugin(),
         ];
     }
 }

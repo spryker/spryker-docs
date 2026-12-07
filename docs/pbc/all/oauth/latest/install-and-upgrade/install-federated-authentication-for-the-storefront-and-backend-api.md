@@ -116,6 +116,7 @@ The following rules apply to the KnpU clients of both APIs:
 - Do not use a `*_pkce` client type, and do not set the `pkceMethod` option. Otherwise, the provider replaces the code challenge of the frontend, and every sign-in fails.
 - For the `generic` client type with OpenID Connect, set `provider_options: { scopeSeparator: ' ' }`.
 - Use a separate client for each API and for each browser application.
+- Set `http_client_options.timeout`, as in the following examples. Otherwise, a slow IdP keeps each sign-in request waiting until the PHP time limit. For details, see [Add an OAuth provider](/docs/pbc/all/oauth/latest/install-and-upgrade/add-an-oauth-provider.html#step-3--register-the-knpu-client).
 
 ### 3.1) Storefront API
 
@@ -125,6 +126,8 @@ Make sure `KnpU\OAuth2ClientBundle\KnpUOAuth2ClientBundle` is registered in `con
 
 ```yaml
 knpu_oauth2_client:
+    http_client_options:
+        timeout: 10
     clients:
         # ...
         sso_api_keycloak:
@@ -163,6 +166,8 @@ Add the client:
 
 ```yaml
 knpu_oauth2_client:
+    http_client_options:
+        timeout: 10
     clients:
         sso_backend_api_keycloak:
             type: keycloak
@@ -273,8 +278,8 @@ class ConfigurationDependencyProvider extends SprykerConfigurationDependencyProv
 | PLUGIN | SPECIFICATION | NAMESPACE |
 |---|---|---|
 | KnpuCustomerIdentityProviderPlugin | Returns the IdPs of the Storefront API group in the current store. Leaves out IdPs without a KnpU client and IdPs whose client name is also in the Backend API group, and logs the misconfiguration. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi |
-| KnpuIdentityProviderAuthorizationStrategyPlugin | Builds the authorization URL of the IdP with a new `state` value and the code challenge of the frontend. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi |
-| KnpuIdentityProviderClientStrategyPlugin | Exchanges the authorization code with the code verifier and the redirect URI, and returns the resource owner. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi |
+| KnpuCustomerIdentityProviderAuthorizationStrategyPlugin | Builds the authorization URL of the IdP with a new `state` value and the code challenge of the frontend. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi |
+| KnpuCustomerIdentityProviderClientStrategyPlugin | Exchanges the authorization code with the code verifier and the redirect URI, and returns the resource owner. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi |
 
 **src/Pyz/Zed/AuthRestApi/AuthRestApiDependencyProvider.php**
 
@@ -286,9 +291,9 @@ declare(strict_types = 1);
 namespace Pyz\Zed\AuthRestApi;
 
 use Spryker\Zed\AuthRestApi\AuthRestApiDependencyProvider as SprykerAuthRestApiDependencyProvider;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuCustomerIdentityProviderAuthorizationStrategyPlugin;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuCustomerIdentityProviderClientStrategyPlugin;
 use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuCustomerIdentityProviderPlugin;
-use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuIdentityProviderAuthorizationStrategyPlugin;
-use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\AuthRestApi\KnpuIdentityProviderClientStrategyPlugin;
 
 class AuthRestApiDependencyProvider extends SprykerAuthRestApiDependencyProvider
 {
@@ -308,7 +313,7 @@ class AuthRestApiDependencyProvider extends SprykerAuthRestApiDependencyProvider
     protected function getIdentityProviderAuthorizationStrategyPlugins(): array
     {
         return [
-            new KnpuIdentityProviderAuthorizationStrategyPlugin(),
+            new KnpuCustomerIdentityProviderAuthorizationStrategyPlugin(),
         ];
     }
 
@@ -318,7 +323,7 @@ class AuthRestApiDependencyProvider extends SprykerAuthRestApiDependencyProvider
     protected function getIdentityProviderClientStrategyPlugins(): array
     {
         return [
-            new KnpuIdentityProviderClientStrategyPlugin(),
+            new KnpuCustomerIdentityProviderClientStrategyPlugin(),
         ];
     }
 }
@@ -573,13 +578,14 @@ $config[LogConstants::AUDIT_LOGGER_CONFIG_PLUGINS_GLUE_STOREFRONT] = [
 
 ## 7) Set up the client registrations at the identity provider
 
-Spryker exchanges the authorization code with the client secret and the code verifier, so the client registration at your IdP must accept both. For example, in Keycloak, set up a separate client for each API as follows:
+Spryker exchanges the authorization code with the client secret and the code verifier, so the client registration at your IdP must accept both and must require PKCE. For example, in Keycloak, set up a separate client for each API as follows:
 
 - **Client authentication**: on.
 - **Standard flow**: on.
 - **Proof Key for Code Exchange Code Challenge Method**: `S256`.
 - **Valid redirect URIs**: the same addresses as in **Redirect URIs** of the IdP in the Back Office.
 - The IdP must return the email of the person. Request the `email` scope.
+- Turn on **Email verified** for each user. Otherwise, Keycloak sends `email_verified: false`, and the sign-in fails.
 
 To run Keycloak locally, see [Set up Keycloak for local development](/docs/pbc/all/oauth/latest/install-and-upgrade/set-up-keycloak-for-local-development.html).
 
@@ -603,13 +609,14 @@ For each API you installed, complete a sign-in as described in [Glue API: Authen
 | `GET /identity-providers` returns an empty list, and an error is logged. | The client name of the IdP has no KnpU client in the YAML file of the API, or the client name is in both API groups. | Add the client to the YAML file of the API from [step 3](#3-configure-the-knpu-clients). Use one client name per API. |
 | `GET /identity-providers` returns an empty list, and an error about the configuration is logged. | The value of the API group in the Back Office is not a JSON list, or an entry has no client name. | Fix the IdP entries in the Back Office. |
 | The Storefront API lists only the global IdPs, and the IdPs of the store are missing. | `StoreScopeConfigurationValueRequestExpanderPlugin` is not registered. | Register the plugin as described in [5.1) Storefront API](#51-storefront-api). |
-| An IdP is listed, but the authorization request returns `404` with code `006`. | The KnpU adapter plugins are not registered. | Register all three KnpU plugins of the API. |
+| An IdP is listed, but the authorization request returns `404` with code `006`, or the access token request returns `401` with code `003`. The application log says that no authorization strategy plugin or no client strategy plugin is applicable. | The KnpU adapter plugins are not registered. | Register all three KnpU plugins of the API. |
 | The Storefront API answers `500` on all sign-in calls. | The backend gateway lacks `OauthKnpuClientRegistryApplicationPlugin`, or the backend gateway routes were not warmed up after the deployment. | Register the plugin, and run `console router:cache:warm-up:backend-gateway`. |
 | The Backend API answers `500` on all sign-in calls. | The Glue Backend application lacks `OauthKnpuClientRegistryApplicationPlugin`, or `KnpUOAuth2ClientBundle` is not registered in `config/GlueBackend/bundles.php`. | Register both. |
 | The container build fails after you add a client. | The Composer package of the client type is not installed. | Install the package of the client type. |
 | Every access token request returns `401` with code `003`. | The IdP rejects the code exchange: wrong client secret, a code that was issued for another redirect URI, or a wrong code verifier. Or the grant plugins of [step 5.3](#53-register-the-identity-provider-grant) are not registered. | Check the application log for the reason, and check the plugins of `OauthDependencyProvider`. |
 | The IdP rejects the code verifier. | A `*_pkce` client type or the `pkceMethod` option replaced the code challenge of the frontend. | Use the client type without the `_pkce` suffix, and remove `pkceMethod`. |
 | The access token request returns `401` with code `003` for one person only. | No account was resolved, the account is restricted, or the Back Office user is not active. | Check the account, the email claim of the IdP, and the OAuth plugins of `CustomerDependencyProvider` or `SecurityOauthUserDependencyProvider`. |
+| The access token request returns `401` with code `003` for one person only, and the application log says that the IdP marked the email as not verified. | The IdP sends the `email_verified` claim with a value other than `true`. | Verify the email of the person at the IdP. In Keycloak, turn on **Email verified** for the user. |
 | With a Keycloak running locally, every access token request returns `401` with code `003`, and the log reports a failed user info request. | Keycloak takes the issuer of a token from the host name of the sign-in. A token issued for another host name fails the user info request of Spryker. | Open the authorization URL at the same Keycloak host name that Zed or the Glue Backend application uses. |
 | Protected resources answer `403` with a token from an API sign-in. | The scope provider plugin of the API is not registered. | Register `CustomerIdentityProviderOauthScopeProviderPlugin` or `UserIdentityProviderOauthScopeProviderPlugin`. |
 | A sign-in call returns `401` with code `001`. | The request has an `Authorization` header with an expired token. | Send the sign-in calls without the `Authorization` header. |

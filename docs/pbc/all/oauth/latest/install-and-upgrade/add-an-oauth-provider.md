@@ -77,6 +77,8 @@ For example, a Keycloak client:
 
 ```yaml
 knpu_oauth2_client:
+    http_client_options:
+        timeout: 10
     clients:
         my_sso:
             type: keycloak
@@ -93,6 +95,10 @@ In the example, `my_sso` is the client name that you enter in the Back Office in
 The Storefront API and Backend API require a client type without built-in PKCE. Do not use a `*_pkce` type, such as `keycloak_pkce`, and do not set the `pkceMethod` option: the frontend creates the PKCE pair of an API sign-in, and a PKCE client type replaces its code challenge, so every sign-in fails.
 
 Each provider type has its own required fields. `auth_server_url` and `realm` are Keycloak-specific. For the `generic` type with OpenID Connect, set `provider_options: { scopeSeparator: ' ' }`, because OpenID Connect expects the scopes separated by spaces. Refer to the [KnpU provider documentation](https://github.com/knpuniversity/oauth2-client-bundle#configuration) for other provider types.
+
+Set a timeout for the requests to the IdP in each YAML file. KnpU sends the requests with Guzzle, which has no timeout by default. Without a timeout, a slow IdP keeps each sign-in request waiting until the PHP time limit, and many waiting requests can use all PHP workers. The `http_client_options.timeout` value is in seconds. It applies to all clients of the YAML file and limits the full request, including the connection.
+
+For other HTTP client options, such as a separate connection timeout, set `http_client` to the service ID of your own Guzzle client instead. KnpU does not accept `http_client` and `http_client_options` together. TLS certificate verification is always on: KnpU accepts the `verify` option only together with the `proxy` option.
 
 ---
 
@@ -139,7 +145,7 @@ Make sure the client registration of each KnpU client from step 3 is set up as f
 - **Client authentication**: on. Spryker sends the client secret when it exchanges the authorization code.
 - **Authorization code flow**: on. In Keycloak, this setting is called **Standard flow**.
 - **Valid redirect URIs**: for a browser application, its redirect URI from the prerequisites. For an API, the same addresses as in **Redirect URIs** of the provider in the Back Office.
-- **PKCE code challenge method** (Storefront API and Backend API only): `S256`. Spryker exchanges the authorization code with the code verifier of the frontend.
+- **PKCE** (Storefront API and Backend API only): required, with the `S256` code challenge method. Spryker exchanges the authorization code with the code verifier of the frontend.
 
 ---
 

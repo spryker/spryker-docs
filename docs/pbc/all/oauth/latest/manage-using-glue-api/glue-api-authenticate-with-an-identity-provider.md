@@ -229,7 +229,7 @@ Request sample: finish a sign-in
 
 | ATTRIBUTE | TYPE | REQUIRED | DESCRIPTION |
 |---|---|---|---|
-| code | String | &check; | Authorization code from the redirect. A code is valid for one request only. |
+| code | String | &check; | Authorization code from the redirect. A code is valid for one request only. Maximum 8192 characters. |
 | codeVerifier | String | &check; | Code verifier of the PKCE pair: 43 to 128 characters of `A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, and `~`. |
 | redirectUri | String | &check; | The same redirect URI as in the request that started the sign-in. Maximum 2048 characters. |
 
@@ -272,6 +272,6 @@ The response contains no refresh token. When the access token expires, start a n
 | 003 | 401 | The sign-in failed. For example, the IdP rejected the code or the code verifier, the code expired or was already used, the IdP returned no email, no account was resolved, or the account is restricted or not active. The reason is written to the application log. |
 | 006 | 404 | The IdP is not enabled for the API. In the Storefront API, the IdP is not enabled in the store of the request. |
 | 007 | 422 | The redirect URI is not an approved redirect URI of the IdP. |
-| 901 | 422 | The request is not valid. For example, a required attribute is missing, the code challenge or the code verifier has the wrong format, or the redirect URI is longer than 2048 characters. |
+| 901 | 422 | The request is not valid. For example, a required attribute is missing, the code challenge or the code verifier has the wrong format, the authorization code is longer than 8192 characters, or the redirect URI is longer than 2048 characters. |
 
 To view generic errors of the Storefront API, see [Reference information: GlueApplication errors](/docs/integrations/spryker-api/storefront-api/api-references/reference-information-storefront-application-errors.html).

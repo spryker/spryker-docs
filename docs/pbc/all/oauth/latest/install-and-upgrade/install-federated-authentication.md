@@ -1,7 +1,7 @@
 ---
 title: Install Federated Authentication via OAuth2/OIDC
 description: Integration guide for adding SSO to Spryker Storefront, Back-office, and Merchant Portal using KnpU OAuth2 Client Bundle.
-last_updated: Apr 21, 2026
+last_updated: Dec 7, 2026
 template: feature-integration-guide-template
 ---
 
@@ -642,6 +642,37 @@ class AclMerchantPortalDependencyProvider extends SprykerAclMerchantPortalDepend
 }
 ```
 
+4. Register the router plugin for the SSO start route. The Merchant Portal router serves only the controllers of Merchant Portal modules, so it does not serve the SSO start route `/security-oauth-knpu/oauth-merchant-user-initiate`. Without this plugin, the SSO login button opens a 404 page.
+
+| PLUGIN | SPECIFICATION | NAMESPACE |
+|---|---|---|
+| OauthKnpuMerchantPortalRouterPlugin | Serves the Merchant Portal SSO start route and no other route. | Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\Router |
+
+**src/Pyz/Zed/Router/RouterDependencyProvider.php**
+
+```php
+<?php
+
+declare(strict_types = 1);
+
+namespace Pyz\Zed\Router;
+
+use Spryker\Zed\Router\Communication\Plugin\Router\MerchantPortalRouterPlugin;
+use Spryker\Zed\Router\RouterDependencyProvider as SprykerRouterDependencyProvider;
+use Spryker\Zed\SecurityOauthKnpu\Communication\Plugin\Router\OauthKnpuMerchantPortalRouterPlugin;
+
+class RouterDependencyProvider extends SprykerRouterDependencyProvider
+{
+    protected function getMerchantPortalRouterPlugins(): array
+    {
+        return [
+            new MerchantPortalRouterPlugin(),
+            new OauthKnpuMerchantPortalRouterPlugin(),
+        ];
+    }
+}
+```
+
 {% info_block warningBox "Verification" %}
 
 1. Go to the Merchant Portal login page.
@@ -650,8 +681,3 @@ class AclMerchantPortalDependencyProvider extends SprykerAclMerchantPortalDepend
 4. Make sure the merchant user is logged in and redirected to the Merchant Portal dashboard.
 
 {% endinfo_block %}
-
-## Next steps
-
-- [Add an OAuth provider](/docs/pbc/all/oauth/latest/install-and-upgrade/add-an-oauth-provider.html) — wire additional IdP clients per application.
-- [Set up Keycloak for local development](/docs/pbc/all/oauth/latest/install-and-upgrade/set-up-keycloak-for-local-development.html) — run a local Keycloak instance to test SSO without an external IdP.

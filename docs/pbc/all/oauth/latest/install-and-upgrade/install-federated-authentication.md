@@ -681,8 +681,3 @@ class RouterDependencyProvider extends SprykerRouterDependencyProvider
 4. Make sure the merchant user is logged in and redirected to the Merchant Portal dashboard.
 
 {% endinfo_block %}
-
-## Next steps
-
-- [Add an OAuth provider](/docs/pbc/all/oauth/latest/install-and-upgrade/add-an-oauth-provider.html) — wire additional IdP clients per application.
-- [Set up Keycloak for local development](/docs/pbc/all/oauth/latest/install-and-upgrade/set-up-keycloak-for-local-development.html) — run a local Keycloak instance to test SSO without an external IdP.

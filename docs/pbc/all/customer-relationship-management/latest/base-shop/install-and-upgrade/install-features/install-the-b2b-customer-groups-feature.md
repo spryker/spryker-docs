@@ -722,9 +722,7 @@ Without further setup, a buyer gets only the product lists of the customer group
 
 ### 1) Update the required modules
 
-The `ProductList` module collects the product lists of a customer from a plugin stack, so that customer groups and merchant relationships can both add lists. Product lists per customer group require `spryker-feature/customer-experience-management` 3.0.0 or later.
-
-Version 3.0.0 is a major release: it requires the `spryker/product-list`, `spryker/product-list-extension`, and `spryker/product-list-gui-extension` modules and adds the `spy_customer_group_to_product_list` table. If your project uses version 2.x, `composer update` does not move it to 3.0.0, because your `composer.json` constrains the package to `^2`. Require the new major version together with the product list modules:
+The `ProductList` module collects the product lists of a customer from a plugin stack, so that customer groups and merchant relationships can both add lists. Install the required modules:
 
 ```bash
 composer require "spryker-feature/customer-experience-management:^3.0.0" "spryker/product-list:^1.11.0" "spryker/product-list-extension:^1.2.0" --update-with-dependencies

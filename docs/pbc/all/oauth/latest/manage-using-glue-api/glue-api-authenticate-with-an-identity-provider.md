@@ -1,7 +1,7 @@
 ---
 title: "Glue API: Authenticate with an identity provider"
 description: Learn how a frontend signs in customers through the Storefront API, and Back Office users and merchant users through the Backend API, with an external identity provider.
-last_updated: Dec 7, 2026
+last_updated: Dec 8, 2026
 template: glue-api-storefront-guide-template
 related:
   - title: Federated Authentication (SSO) for the Storefront API and Backend API
@@ -269,7 +269,7 @@ The response contains no refresh token. When the access token expires, start a n
 | CODE | STATUS | REASON |
 |---|---|---|
 | 001 | 401 | The request contains an `Authorization` header with an invalid or expired token. Send the request without this header. |
-| 003 | 401 | The sign-in failed. For example, the IdP rejected the code or the code verifier, the code expired or was already used, the IdP returned no email, no account was resolved, or the account is restricted or not active. The reason is written to the application log. |
+| 003 | 401 | The sign-in failed. For example, the IdP rejected the code or the code verifier, the code expired or was already used, the IdP returned no email and no account is linked to the IdP identity yet, no account was resolved, or the account is restricted or not active. The reason is written to the application log. |
 | 006 | 404 | The IdP is not enabled for the API. In the Storefront API, the IdP is not enabled in the store of the request. |
 | 007 | 422 | The redirect URI is not an approved redirect URI of the IdP. |
 | 901 | 422 | The request is not valid. For example, a required attribute is missing, the code challenge or the code verifier has the wrong format, the authorization code is longer than 8192 characters, or the redirect URI is longer than 2048 characters. |

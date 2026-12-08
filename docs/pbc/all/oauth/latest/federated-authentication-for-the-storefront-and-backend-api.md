@@ -2,7 +2,7 @@
 title: Federated Authentication (SSO) for the Storefront API and Backend API
 description: Learn how headless frontends sign in customers, Back Office users, and merchant users through the Storefront API and Backend API with an external identity provider.
 template: concept-topic-template
-last_updated: Dec 7, 2026
+last_updated: Dec 8, 2026
 related:
   - title: Install Federated Authentication (SSO) for the Storefront API and Backend API
     link: docs/pbc/all/oauth/latest/install-and-upgrade/install-federated-authentication-for-the-storefront-and-backend-api.html
@@ -64,7 +64,7 @@ The API sign-in adds no account rules of its own. It matches a person to an acco
 - **Customers** are matched as in Storefront SSO: by the stored identity, then by email. A customer account is created only if your project's Storefront SSO setup creates accounts. For details, see [How Login Works](/docs/pbc/all/oauth/latest/federated-authentication.html#how-login-works) and [Storefront account bootstrapping](/docs/pbc/all/oauth/latest/storefront-account-bootstrapping.html).
 - **Back Office users and merchant users** are matched as in Back Office SSO. The just-in-time (JIT) creation of a Back Office user follows your project's Back Office SSO setup. For details, see [Just-in-Time Provisioning: Back Office](/docs/pbc/all/oauth/latest/federated-authentication.html#back-office). A merchant user must already exist: the sign-in never creates a merchant user. Only active users get an access token.
 
-The email of the person comes only from the email field of the IdP or from the `email` or `mail` claim. Spryker never uses the `preferred_username` claim as the email: according to [OpenID Connect Core 1.0, section 5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability), this claim is not unique and can change, so a person could set it to the email of another person. An IdP that returns no email fails the API sign-in. Request the `email` scope from your IdP.
+The email of the person comes only from the email field of the IdP or from the `email` or `mail` claim. Spryker never uses the `preferred_username` claim as the email: according to [OpenID Connect Core 1.0, section 5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability), this claim is not unique and can change, so a person could set it to the email of another person. An IdP that returns no email fails the sign-in of a person who has no stored identity for this IdP yet, because Spryker then cannot match the account. Spryker stores the identity at the first successful sign-in with the IdP. Request the `email` scope from your IdP.
 
 ## Access tokens
 

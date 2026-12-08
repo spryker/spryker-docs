@@ -14,7 +14,7 @@ related:
     link: docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html
 ---
 
-The Agentic Commerce feature lets an AI assistant work in your shop for a buyer. The buyer connects the assistant to the shop and gives it limited access. The assistant can then look up products and prices, read the buyer's carts, and give the buyer a link that opens a cart in the shop. The buyer always keeps control. The buyer decides what the assistant may do, can stop the access at any time, and finishes the purchase in the shop.
+The Agentic Commerce feature lets an AI assistant work in your shop for a buyer. The buyer connects the assistant to the shop and gives it limited access. The assistant can then look up products and prices, read the buyer's carts, add products to a cart or remove them, and give the buyer a link that opens a cart in the shop. The buyer always keeps control. The buyer decides what the assistant may do, can stop the access at any time, and finishes the purchase in the shop.
 
 {% info_block warningBox "Early access" %}
 
@@ -26,7 +26,7 @@ The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-comm
 
 ## What the assistant can do
 
-With the current release, a buyer can ask the assistant questions about price and availability. The assistant answers with the prices and the availability that apply to this buyer. Then the buyer can ask the assistant for a link that opens a cart in the shop. The buyer opens the link, checks the cart, and orders in the shop as usual.
+With the current release, a buyer can ask the assistant questions about price and availability. The assistant answers with the prices and the availability that apply to this buyer. The buyer can ask the assistant to put products into a cart. Then the buyer can ask the assistant for a link that opens the cart in the shop. The buyer opens the link, checks the cart, and orders in the shop as usual.
 
 The assistant never places an order for the buyer in this release.
 
@@ -70,7 +70,7 @@ A scope is one permission, written as `area:action`. A token has only the scopes
 | `catalog:read` | Search and read products, prices, and availability. |
 | `company:read` | Read the company, the business unit, and its addresses of the company user. |
 | `cart:read` | Read carts and orders. |
-| `cart:write` | Get a link that opens a cart in the shop. |
+| `cart:write` | Add products to a cart or remove them, and get a link that opens a cart in the shop. |
 | `agentic-commerce:principal-read` | Read who the token acts for: the consent, the client, the principal, and the scopes. |
 
 ## MCP tools
@@ -83,6 +83,7 @@ The tools are on the MCP endpoint `/mcp` of Glue Storefront. Only a token of the
 | `get_product` | `catalog:read` | Returns one abstract product with its prices and its availability. |
 | `get_company_context` | `company:read` | Returns the company, the business unit, and its addresses of the company user. |
 | `get_cart` | `cart:read` | Returns one cart with its lines, or all carts of the principal. |
+| `update_cart` | `cart:write` | Adds products to a cart, removes products from it, or both, and returns the new cart. The assistant first reads the cart with `get_cart` and passes the `etag` of the cart. When the cart changed in the meantime, the tool changes nothing and returns the current cart. |
 | `get_order` | `cart:read` | Returns one order with its lines and totals. |
 | `get_cart_handoff_link` | `cart:write` | Returns a link that opens a cart in the shop, and the time when the link ends. |
 
@@ -107,7 +108,6 @@ The cart hand-off moves the buyer from the assistant to the shop. The assistant 
 The following parts are not available in the current release. Do not plan on them yet:
 
 - The assistant cannot place orders for the buyer. The buyer finishes the purchase in the shop.
-- The assistant has no tool to add or change products in a cart. It can read carts and give a hand-off link for an existing cart.
 - The assistant has no tools for shopping lists, reorders, quote requests, or quote approval.
 - The Back Office has no pages to see or manage clients and consents.
 - The project has no console commands to register, block, or unblock a client, and no switch to turn the feature off for all clients. A client registers itself.

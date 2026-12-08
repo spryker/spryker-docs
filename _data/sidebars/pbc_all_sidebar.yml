@@ -1145,6 +1145,8 @@ entries:
                     url: /docs/pbc/all/customer-relationship-management/base-shop/import-and-export-data/file-details-customer-group-to-company-business-unit.csv.html
                   - title: customer_group_to_customer.csv
                     url: /docs/pbc/all/customer-relationship-management/base-shop/import-and-export-data/file-details-customer-group-to-customer.csv.html
+                  - title: customer_group_to_product_list.csv
+                    url: /docs/pbc/all/customer-relationship-management/base-shop/import-and-export-data/file-details-customer-group-to-product-list.csv.html
                   - title: Import file details - customer.csv
                     url: /docs/pbc/all/customer-relationship-management/base-shop/import-file-details-customer.csv.html
 

@@ -1,7 +1,7 @@
 ---
 title: Manage customer groups
 description: Learn how to create, edit and manage customer groups in the Spryker Back Office.
-last_updated: Oct 19, 2026
+last_updated: Dec 8, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/managing-customer-groups
 originalArticleId: 3540b410-11bf-4d1f-a9f6-306009db8740
@@ -23,6 +23,8 @@ This article describes how to create customer groups in the Back Office. By defa
 
 With the [B2B Customer Groups feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature.html), a customer group can also hold companies and business units. Discount conditions evaluate only the customers of a group, so company and business unit memberships do not affect discounts. For how these memberships behave, see [Customer Groups overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html#company-and-business-unit-memberships).
 
+The B2B Customer Groups feature also lets you assign product lists to a customer group, so that every buyer of the group sees only the allowed products. For how these product lists apply, see [Product lists of a customer group](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html#product-lists-of-a-customer-group).
+
 ## Prerequisites
 
 To start working with customer groups, go to **Customers&nbsp;<span aria-label="and then">></span> Customer Groups**.
@@ -40,10 +42,12 @@ Review the [reference information](#reference-information-manage-customer-groups
     The selected companies are listed on the **Companies to be assigned** subtab.
 7. Optional: To add business units to the group, click the **Business Units** tab. On the **Available business units** subtab, select the checkboxes next to the business units you want to add.
     The selected business units are listed on the **Business units to be assigned** subtab.
-8. Click **Save**.
+8. Optional: To assign product lists to the group, click the **Manage Relations** tab. In the **Product Lists** section, on the **Available product lists** subtab, select the checkboxes next to the product lists you want to assign.
+    The selected product lists are listed on the **Product lists to be assigned** subtab.
+9. Click **Save**.
     This opens the **Customer Groups** page with a success message displayed. The group is displayed in the list.
 
-The **Companies** and **Business Units** tabs are displayed only if the B2B Customer Groups feature is installed.
+The **Companies**, **Business Units**, and **Manage Relations** tabs are displayed only if the B2B Customer Groups feature is installed.
 
 ## Edit a customer group
 
@@ -61,18 +65,23 @@ The **Companies** and **Business Units** tabs are displayed only if the B2B Cust
 8. Optional: Click the **Business Units** tab and do any of the following:
     - To add business units, on the **Available business units** subtab, select the checkboxes next to the business units you want to add. The selected business units are listed on the **Business units to be assigned** subtab.
     - To remove business units, on the **Assigned business units** subtab, select the checkboxes next to the business units you want to remove. The selected business units are listed on the **Business units to be de-assigned** subtab.
-9. Click **Save**.
+9. Optional: Click the **Manage Relations** tab and, in the **Product Lists** section, do any of the following:
+    - To assign product lists, on the **Available product lists** subtab, select the checkboxes next to the product lists you want to assign. The selected product lists are listed on the **Product lists to be assigned** subtab.
+    - To remove product lists, on the **Assigned product lists** subtab, select the checkboxes next to the product lists you want to remove. The selected product lists are listed on the **Product lists to be de-assigned** subtab.
+10. Click **Save**.
     This opens the **View customer group** page with a success message displayed.
 
 Adding or removing a company does not add or remove its business units, and the other way around. To change both, select them on both tabs.
 
-If the save fails validation, for example, because another customer group already has the name, the page shows the error. The **Companies** and **Business Units** tabs keep your selections.
+Buyers who are already logged in get the changed product lists at their next login, company user switch, or checkout.
+
+If the save fails validation, for example, because another customer group already has the name, the page shows the error. The **Companies**, **Business Units**, and **Manage Relations** tabs keep your selections.
 
 ## View a customer group
 
 On the **Customer groups** page, click **View** next to the group you want to view.
 
-The **View customer group** page shows the **General Information** panel with the name and description of the group, and the **Customers** panel with its customers. With the B2B Customer Groups feature, the page also shows the **Companies** and **Business Units** panels. To open the edit page of a company or business unit, click **Edit** next to it.
+The **View customer group** page shows the **General Information** panel with the name and description of the group, and the **Customers** panel with its customers. With the B2B Customer Groups feature, the page also shows the **Companies**, **Business Units**, and **Product Lists** panels. To open the edit page of a company, business unit, or product list, click **Edit** next to it. The panels are expanded when the page opens. To collapse or expand a panel, click its title.
 
 ## Reference information: Manage customer groups
 
@@ -81,13 +90,14 @@ The **View customer group** page shows the **General Information** panel with th
 | NAME | Unique identifier of the group. You will use it to identify the group when adding a discount condition. |
 | DESCRIPTION | Description. |
 
-The tables on the **Companies** and **Business Units** tabs and panels have the following columns:
+The tables on the **Companies**, **Business Units**, and **Manage Relations** tabs and panels have the following columns:
 
 | TABLE | COLUMNS | SEARCH BY |
 |---|---|---|
 | Companies | **ID**, **Company**, **Customers** | Company name. |
 | Business units | **ID**, **Business unit**, **Company**, **Customers** | Business unit name and company name. |
+| Product lists | **ID**, **Title**, **Type** | Product list title. |
 
-You can sort the tables by every column except **Customers**. The **Customers** column counts the company users of a company, or the company users directly in a business unit, including inactive ones. It does not count the users of child business units.
+You can sort the tables by every column except **Customers**. The **Type** column shows whether a product list is a whitelist or a blacklist. The **Customers** column counts the company users of a company, or the company users directly in a business unit, including inactive ones. It does not count the users of child business units.
 
-You select companies and business units one at a time. A single save accepts up to 1,000 companies to be assigned and up to 1,000 companies to be de-assigned. The same limits apply to business units.
+You select companies and business units one at a time. A single save accepts up to 1,000 companies to be assigned and up to 1,000 companies to be de-assigned. The same limits apply to business units and product lists.

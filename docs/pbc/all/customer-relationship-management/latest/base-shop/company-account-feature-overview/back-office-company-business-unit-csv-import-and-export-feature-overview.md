@@ -1,7 +1,7 @@
 ---
 title: Back Office company business unit CSV import and export feature overview
 description: Import and export companies with their business unit trees, addresses, and address labels in bulk through the Back Office using CSV files with one row per business unit.
-last_updated: Dec 1, 2026
+last_updated: Dec 8, 2026
 template: concept-topic-template
 ---
 
@@ -23,7 +23,7 @@ For the import and export workflow, the template download, and the error handlin
 
 To check the expected file structure, download the template of the import job or export the existing business units. The exported file uses the same structure as the import file and lists parent business units before their children, so it imports back unchanged.
 
-Each CSV row describes one business unit. A row with a new *Company Code* creates the company, a row with a new *Business Unit Code* creates the business unit, and a row with an existing code updates it. Codes match regardless of case, as the unique indexes of the code columns do: a code that differs from a stored code, or from a code of an earlier row of the file, only in case is rejected, and the error names the spelling to use. For example, when the shop has the business unit `nordwind-hq`, a row with `NORDWIND-HQ` is rejected and does not create a second business unit.
+Each CSV row describes one business unit. A row with a new *Company Code* creates the company, a row with a new *Business Unit Code* creates the business unit, and a row with an existing code updates it. Codes match regardless of case: a code that differs from a stored code, or from a code of an earlier row of the file, only in case is rejected, and the error names the spelling to use. For example, when the shop has the business unit `nordwind-hq`, a row with `NORDWIND-HQ` is rejected and does not create a second business unit.
 
 An empty cell clears the value of an optional field. A required field cannot be emptied: the row is rejected, as the Back Office rejects the form. To keep the current value of a field, remove its column from the file. When the same company appears in several rows of a file, every row is applied in file order and the last row wins, so every row of a company repeats its status and active flag.
 
@@ -53,7 +53,7 @@ A row links every address of its address groups to the business unit. The import
 
 The following file creates a company with a headquarters and a sales business unit that shares the Berlin address of the headquarters:
 
-| COMPANY CODE | COMPANY NAME | COMPANY STATUS | COMPANY IS ACTIVE | BUSINESS UNIT CODE | BUSINESS UNIT NAME | PARENT BUSINESS UNIT CODE | ADDRESS CODE (1) | ADDRESS COUNTRY (1) | ADDRESS STREET (1) | ADDRESS ZIP CODE (1) | ADDRESS CITY (1) | ADDRESS LABELS (1) |
+| COMPANY CODE | COMPANY NAME | COMPANY STATUS | ACTIVE | BUSINESS UNIT CODE | BUSINESS UNIT NAME | PARENT BUSINESS UNIT CODE | ADDRESS CODE (1) | ADDRESS COUNTRY (1) | ADDRESS STREET (1) | ADDRESS ZIP CODE (1) | ADDRESS CITY (1) | ADDRESS LABELS (1) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | nordwind | Nordwind GmbH | approved | yes | nordwind-hq | Nordwind Headquarters | | nordwind-berlin | DE | Torstraße 1 | 10119 | Berlin | billing |
 | nordwind | Nordwind GmbH | approved | yes | nordwind-sales | Nordwind Sales | nordwind-hq | nordwind-berlin | | | | | billing |
@@ -74,7 +74,7 @@ A rejected row gets one error per problem, all with its row number, and is count
 - a new address misses its country, street, zip code, or city, an existing address gets one of them emptied, the country is unknown, or a value is too long.
 - the labels of an address name a label that does not exist.
 
-The header of the file is validated once before the first batch, as for every Data Exchange job type: a missing *Company Code* or *Business Unit Code* column rejects the whole file with one error in the run details.
+The header of the file is validated once before the first batch, as for every Data Exchange job type: a missing *Company Code* or *Business Unit Code* column rejects the whole file, with one error per header problem in the run details.
 
 ## Import steps
 

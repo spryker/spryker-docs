@@ -1,7 +1,7 @@
 ---
 title: Install the Back Office Glossary CSV Import and Export feature
 description: Learn how to install the Back Office Glossary CSV Import and Export feature into your Spryker project.
-last_updated: Nov 25, 2026
+last_updated: Dec 8, 2026
 template: feature-integration-guide-template
 ---
 
@@ -106,7 +106,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
 }
 ```
 
-If the Data Exchange Jobs feature is installed with its installer plugin, `console setup:init-db` creates an import job for the new type; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#5-register-the-installer-plugin). In a project that seeds its import jobs from `import_job.csv`, add a row with the `glossary-csv-import` type.
+To ship an import job of the new type with the project, add a row with the `glossary-csv-import` type to `data/import/common/common/import_job.csv` and run `console data:import:import-job`. See [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#5-import-data).
 
 {% info_block warningBox "Verification" %}
 

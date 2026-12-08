@@ -1,7 +1,7 @@
 ---
 title: Back Office product CSV import and export feature overview
 description: Import and export product data in bulk through the Back Office using CSV files with schema-driven column mapping.
-last_updated: Dec 1, 2026
+last_updated: Dec 8, 2026
 template: concept-topic-template
 ---
 
@@ -18,15 +18,15 @@ For both schemas, the following data is imported and exported:
 | Abstract and concrete products | Yes | Yes | Core product data, approval status, active state |
 | Localized names and descriptions | Yes | Yes | Per locale |
 | Localized attributes | Yes | Yes | Per locale, key=value pairs separated by semicolons. A pair without `=` rejects the row. |
-| Store assignments | Yes | Yes | Semicolon-separated names of existing stores |
-| Categories | Yes | Yes | Category keys. Category names are not accepted. |
+| Store assignments | Yes | Yes | Semicolon-separated names of existing stores. A filled cell replaces the stores of the abstract product: stores missing from the cell are unassigned. |
+| Categories | Yes | Yes | Semicolon-separated category keys. Category names are not accepted. A filled cell replaces the categories of the abstract product; the categories it keeps keep their sort order. |
 | Tax sets | Yes | Yes | Tax set name |
 | URLs | Yes | Yes | Per locale |
-| Prices | Yes | Yes | Per price mode, store, currency, and dimension (gross/net). A whole number in the minor currency unit, for example `1299` for 12.99. |
+| Prices | Yes | Yes | Per price mode, store, currency, and dimension (gross/net), in the price format of the job. See [Price format](#price-format). |
 | Stock | Yes | Yes | Per warehouse: `0`, a whole number above 0, or `NOOS` (Never Out Of Stock) |
 | Shipment types | Yes | Yes | Shipment type keys |
 | Product images | Yes | Yes | The `default` image set per locale and sort order, for both abstract and concrete products. Image sets with another name are neither imported nor exported. |
-| Merchant assignments | Yes | Yes | Merchant reference. Merchant names are not accepted. |
+| Merchant assignments | Yes | Yes | Merchant reference. Merchant names are not accepted. A filled cell replaces the merchant of the abstract product. |
 
 ## Import file structure
 
@@ -69,15 +69,51 @@ Because the row type determines which data is imported, some columns are only pr
 
 ## Empty cells
 
-A column missing from the file keeps the current values. An empty cell of a column in the file updates the value:
+A column missing from the file keeps the current values and assignments. A missing column of a required value is the exception: it reads as an empty cell, so in *products-csv-import* a file without the *Stores*, *Approval Status*, or *Tax Set Name* column rejects every abstract product row, and a file without the *Product Status* column rejects every concrete product row. An empty cell of a column in the file updates the value:
 
 | COLUMNS | EMPTY CELL |
 | --- | --- |
+| *Categories* | Removes every category assignment of the abstract product. |
+| *Merchant* | Removes the merchant assignment of the abstract product. |
+| *Stores* | Not allowed in an abstract product row: a product can't lose all its stores, so the row is rejected. |
 | *Stock ({warehouse})* | Sets the quantity of the warehouse to `0` and turns *Never Out Of Stock* off. No stock entry is created for a warehouse the product has none in. |
 | *Price (…)* | Clears that amount of the price, as the Back Office does. The price entry of the store and currency stays. No price is created when the gross and the net cell are both empty. The columns of a price type apply only to the price of that type: the empty *Price (Original-…)* cells of a product without an original price leave its default price unchanged. |
 | *Shipment Types* | Removes every shipment type of the concrete product. A filled cell replaces the shipment types of the product, as the Back Office does. When a concrete product appears in several rows of a file, the last row wins. |
 | *URL ({locale})* | Not allowed: a URL cannot be removed, so the row is rejected. To keep the URL, remove the column from the file. A product without any URL and without the URL column gets a URL generated from its name. |
 | *Image {size} ({locale}-{sort_order})* | When both sizes of a sort order are empty, the image of that sort order is deleted from the `default` image set of the locale. A filled cell adds or replaces the image of its sort order, the images of sort orders missing from the file stay. A new product without images is not an error. |
+
+When the same abstract SKU appears in several rows of a batch, the last row wins.
+
+## Price format
+
+Price files use different number formats depending on where they come from: a spreadsheet in a German locale writes `1250,50`, an ERP export might write `125050`. Every product import job has the **Prices&nbsp;> Price format** option, which tells the import how the prices of the files of this job are written. You set it in the **Options** tab when you create the job; it can't be changed afterward. The job stores it as `{"prices":{"price_format":"<value>"}}`.
+
+| OPTION | VALUE | EXAMPLE |
+| --- | --- | --- |
+| Decimal point | `.` | `1250.50`. The default for new jobs created in the Back Office. |
+| Decimal comma | `,` | `1250,50` |
+| Cents, no separator | `none` | `125050` |
+
+A job without a price format, created before the option existed or seeded with an empty configuration, reads prices in cents: digits only. A value such as `12.5` or `12.99` rejects the row.
+
+With a decimal format, an amount with more fraction digits than its currency has, for example 2 for EUR, 0 for JPY, or 3 for KWD, is rounded half up to the fraction digits of the currency, without a notice. Only the first dropped digit decides:
+
+| PRICE FORMAT | CURRENCY | VALUE IN THE FILE | IMPORTED AS |
+| --- | --- | --- | --- |
+| Decimal point | EUR | `2.3456` | `2.35` |
+| Decimal comma | EUR | `1250,505` | `1250,51` |
+| Decimal point | JPY | `1250.5` | `1251` |
+| Decimal point | EUR | `1.334` | `1.33` |
+| Decimal point | EUR | `1.335` | `1.34` |
+| Decimal point | EUR | `1.3349` | `1.33` |
+
+The digit from which the import rounds up is configurable; see [Install the Back Office Product CSV Import and Export feature](/docs/pbc/all/product-experience-management/latest/install/install-the-back-office-product-csv-import-and-export-feature.html). The *Cents, no separator* format is never rounded.
+
+Whitespace around an amount is removed. In every format, the row is rejected when an amount has a thousands separator, is negative, contains a space, or exceeds the range of the price column after rounding. The format of every price cell is validated before any product data of the row is written.
+
+A price column whose store or currency doesn't exist in the shop rejects the whole file before any row is read, for example: `'Price (Default-XX-EUR-Gross)' is not a valid column name: 'XX' is not a known store.`
+
+The export writes prices in the price format of the job, and in cents for a job without a price format, so an exported file can be imported again into the same job.
 
 ## Product statuses
 
@@ -111,9 +147,9 @@ The *Abstract SKU* column is required: a file without it is rejected before any 
 | A store does not exist, or the stores are separated by another character than the semicolon. | The 'Stores' value 'DE,AT' is not valid. Store names should be separated by semicolon ";", for example "DE;AT" |
 | An attribute is not a key=value pair. | The 'Attributes (en_US)' value 'color:Black' is not valid. Attributes should be separated by semicolon ";" and have key=value format. For example: touchscreen=Yes;color=Black |
 | A merchant is given by name or does not exist. | The 'Merchant' 'Sony Experts' does not exist in the system. Provide a valid merchant reference, merchant names are not supported. |
-| A category is given by name or does not exist. | The 'Categories' 'Cameras' does not exist in the system. Provide a valid category key. Category names are not supported. |
+| A category is given by name or does not exist. The row is rejected, so no data of the product changes. | The 'Categories' 'Cameras' does not exist in the system. Provide a valid category key. Category names are not supported. |
 | Another page of the shop already has the URL. | Value '/en/canon-ixus-160-1' in 'URL (en_US)' already exists. Provide a unique value and retry. |
-| A price is not a whole number. | The 'Price (Default-DE-EUR-Gross)' value '12.99' is not valid. Prices should be provided in the minor currency unit as a whole number, for example 1299 for 12.99. |
+| A price doesn't match the [price format](#price-format) of the job. | The 'Price (Default-DE-EUR-Gross)' value '12.99' is not valid. Prices should be provided Cents, no separator (125050) format.<br>The 'Price (Default-DE-EUR-Gross)' value '1.250,50' is not valid. Prices should be provided Decimal point (1250.50) format. |
 | A stock value is not 0, a whole number above 0, or NOOS. | The 'Stock (Warehouse1)' value 'ten' is not valid. Valid values are 0, an integer above 0 or NOOS (Never out of stock) |
 
 A SKU that appears twice in the file is not reported, the later row updates the product again.
@@ -131,14 +167,14 @@ The schema has the same columns as *products-csv-import*. Because the row descri
 | *Approval Status* | Required. The approval status of the abstract product. |
 | *Product Status* | Required. The status of the concrete product. |
 
-The following file creates one simple product and updates the price and the stock of another one:
+The following file, imported into a job with the *Decimal point* price format, creates one simple product and updates the price of another one:
 
 | ABSTRACT SKU | CONCRETE SKU | APPROVAL STATUS | PRODUCT STATUS | STORES | TAX SET NAME | PRICE (DEFAULT-DE-EUR-GROSS) |
 | --- | --- | --- | --- | --- | --- | --- |
-| simple-001 | simple-001-1 | approved | active | DE;AT | Standard Taxes | 2490 |
-| simple-002 | simple-002-1 | approved | active | DE | Standard Taxes | 1990 |
+| simple-001 | simple-001-1 | approved | active | DE;AT | Standard Taxes | 24.90 |
+| simple-002 | simple-002-1 | approved | active | DE | Standard Taxes | 19.90 |
 
-*Abstract SKU*, *Concrete SKU*, *Approval Status*, and *Product Status* are required columns: a file without one of them is rejected before any row is read. A row with an empty *Abstract SKU* or an empty *Concrete SKU* is skipped and reported as an error. Every other value is validated by the same rules as in *products-csv-import*. Because a row describes the abstract and the concrete product at once, an attribute or a price error is listed twice for the row.
+*Abstract SKU*, *Concrete SKU*, *Approval Status*, and *Product Status* are required columns: a file without one of them is rejected before any row is read. A row with an empty *Abstract SKU* or an empty *Concrete SKU* is skipped and reported as an error. Every other value is validated by the same rules as in *products-csv-import*. Although a row describes the abstract and the concrete product at once, each error is listed once for the row.
 
 The export of the *simple-product-csv-import* type contains only the abstract products with exactly one concrete product, one row per product, with *Approval Status* taken from the abstract product and *Product Status* from the concrete product. Abstract products with several concrete products are left out; export them with the *products-csv-import* type.
 

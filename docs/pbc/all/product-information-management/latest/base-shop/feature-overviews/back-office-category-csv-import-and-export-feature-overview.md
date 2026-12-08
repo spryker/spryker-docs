@@ -1,7 +1,7 @@
 ---
 title: Back Office category CSV import and export feature overview
 description: Import and export the category tree in bulk through the Back Office using CSV files with one row per category, including stores, localized names, meta data, and images.
-last_updated: Dec 1, 2026
+last_updated: Dec 8, 2026
 template: concept-topic-template
 ---
 
@@ -41,7 +41,7 @@ An empty cell clears the value of an optional field. A required field cannot be 
 | *Sort Order* | A whole number: the order of the category under its parent. Cannot be empty. To keep the current value, remove the column from the file. |
 | *Name ({locale})* | Required in every locale of the shop for a new category, and cannot be emptied for an existing one. Another category on the same level must not have the same name in any locale. |
 | *Meta Title ({locale})*, *Meta Description ({locale})*, *Meta Keywords ({locale})* | Optional. An empty cell clears the value. |
-| *Image Small ({image_locale}-{sort_order})*, *Image Large ({image_locale}-{sort_order})* | Optional, absolute `http` or `https` URLs. Each sort order is one image of the `default` image set of the locale. The images of a locale named in the row replace that locale's `default` set as a whole. The locale `Default` fills the `default` set of every locale whose image cells are empty. When every image cell of a locale is empty and the `Default` cells too, the `default` set of the locale is emptied. Without image columns for a locale, its images are kept. |
+| *Image Small ({image_locale}-{sort_order})*, *Image Large ({image_locale}-{sort_order})* | Optional, absolute `http` or `https` URLs. Each sort order is one image of the `default` image set of the locale. The images of a locale named in the row replace that locale's `default` set as a whole. The locale `Default` fills the `default` set of every locale whose image cells are empty. When every image cell of a locale is empty and the `Default` cells too, the `default` set of the locale is emptied. Without image columns for a locale, its images are kept, unless the row has filled *Default* image cells: they replace the `default` set of that locale as well. |
 
 </div>
 
@@ -49,7 +49,7 @@ When the same code appears in several rows of a file, every row is applied in fi
 
 The following file creates a small tree under an existing category and assigns `watches` to a second parent:
 
-| CATEGORY CODE | PARENT CATEGORY CODE | ADDITIONAL PARENT CATEGORY CODES | STORES | IS ACTIVE | IS IN MENU | SORT ORDER | NAME (DE-DE) | NAME (EN-US) |
+| CATEGORY CODE | PARENT CATEGORY CODE | ADDITIONAL PARENT CATEGORY CODES | STORES | ACTIVE | IN MENU | SORT ORDER | NAME (DE-DE) | NAME (EN-US) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | outdoor | demoshop | | DE;AT | yes | yes | 50 | Outdoor | Outdoor |
 | tents | outdoor | | DE;AT | yes | yes | 10 | Zelte | Tents |
@@ -68,13 +68,14 @@ A rejected row gets one error per problem, all with its row number, and is count
 - a flag is empty or not `yes` or `no`, or the sort order is empty or not a whole number;
 - a new category has no name in one of the locales, or the name of an existing category is emptied;
 - another category on the same level, in the shop or earlier in the file, already has the name;
-- an image URL is not an absolute `http` or `https` URL.
+- an image URL is not an absolute `http` or `https` URL;
+- the URL generated from the name is already used by another page.
 
-The header of the file is validated once before the first batch, as for every Data Exchange job type: a missing *Category Code* column, a column that names a locale the shop does not have (for example *Name (EN)*) or an image column without an image number rejects the whole file with one error in the run details.
+The header of the file is validated once before the first batch, as for every Data Exchange job type: a missing *Category Code* column, a column that names a locale the shop does not have (for example *Name (EN)*) or an image column without an image number rejects the whole file, with one error per header problem in the run details.
 
 ## Import steps
 
-The job type runs three steps per batch of rows. The validation step applies the rules above and keeps the rejected rows from the other steps. The write step writes every remaining row in one database transaction, directly and without the category facade, like the category data import of a deployment: the category with its localized attributes, the store assignments, the main node and the nodes under the additional parents with the closure table, and the URLs of the node and of its subtree in every locale. The image step then writes the `default` image sets of the rows that have image columns, for the whole batch, as the product image steps do. The Back Office plugins of the category form do not run: the store assignments of the children are not changed with the parent. A changed URL leaves a permanent redirect from the old one, as in the Back Office. The steps collect the Publish and Synchronize events of the written categories, their ancestors and descendants, of a new root category, and of the URLs; the engine triggers them after the batch, so the Storefront receives the categories while the run is still going.
+The job type runs three steps per batch of rows. The validation step applies the rules above and keeps the rejected rows from the other steps. The write step rejects a row whose URL is already used by another page. It writes each remaining row in its own database transaction, directly and without the category facade, like the category data import of a deployment: the category with its localized attributes, the store assignments, the main node and the nodes under the additional parents with the closure table, and the URLs of the node and of its subtree in every locale. The image step then writes the `default` image sets of the rows that have image columns, for the whole batch, as the product image steps do. The Back Office plugins of the category form do not run: the store assignments of the children are not changed with the parent. A changed URL leaves a permanent redirect from the old one, as in the Back Office. The steps collect the Publish and Synchronize events of the written categories, their ancestors and descendants, of a new root category, of the URLs, of the category images, and of the products assigned to a moved subtree; the engine triggers them after the batch, so the Storefront receives the categories while the run is still going.
 
 ## Export
 

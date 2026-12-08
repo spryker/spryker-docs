@@ -27,11 +27,11 @@ the project builds the configuration UI on the CPQ API. The Embedded and Headles
 |---|---|---|---|
 | Product page | Shows the catalog price and the display data of the default configuration, or of the buyer's configured product after the buyer configures | Configure button posts to the gateway | A project route or resource opens the project UI |
 | Start configuration | Context: customer reference, store, locale, currency, price mode; the project adds company and business unit | Server-to-server request for a redirect URL, then redirect | Start call per product |
-| Finish configuration | The configured product carries the configurator key, configuration, display data, completeness, prices and available quantity | Signed post back; Spryker checks the checksum, the timestamp and the mandatory fields, then keeps the configured product in the session | Commit and price call; the project builds the configured product from the result |
+| Finish configuration | The configured product carries the configurator key, configuration, display data, completeness, prices and available quantity | Signed post back; Spryker checks the checksum, the timestamp and the mandatory fields, then keeps the configured product in the session for the product page, or writes it into the cart, shopping-list or wishlist item | Commit and price call; the project builds the configured product from the result |
 | Add to cart | The hash of the configured product separates lines; the price comes from the configured product | Configured product taken from the session | Project code adds the configured product through the Cart client, `CartClientInterface::addItems()` |
 | Change a configured product | The new configured product replaces the old one; the quantity is lowered to the available quantity | Reconfigure through the gateway | Project UI restores the start state |
 | Shopping list and wishlist | The configured product is stored with the item and is not refreshed when the list opens; with On-demand validation, the revalidation before the order checks the price again | Reconfigure through the gateway | Project UI |
-| Request for quote | Spryker implementation by default rejects incomplete configurations; the agent changes price and quantity | No difference | No difference |
+| Request for quote | Spryker implementation by default rejects incomplete configurations at creation and at each update; the agent changes price and quantity | No difference | No difference |
 | Checkout | Spryker implementation by default blocks incomplete lines; with On-demand validation, the project revalidates before the order | No difference | No difference |
 | Order | The order item keeps the configurator key, configuration and display data | No difference | No difference |
 | Reorder and amendment | The configuration is restored as incomplete and without a configuration price | Reconfigure through the gateway | Project UI |
@@ -50,7 +50,7 @@ order item can carry a configured product.
   key.
 - **Line identity:** the group key gets the hash of the configured product, so two configurations of one product stay two lines.
   When the CPQ price does not depend on some data of the configured product, for example the quantity, exclude that data from the hash
-  through `ProductConfigurationConfig::getConfigurationFieldsNotAllowedForEncoding()`. A change of that data then keeps
+  through the Service `ProductConfigurationConfig::getConfigurationFieldsNotAllowedForEncoding()`. A change of that data then keeps
   the line and its price, and Spryker does not call the CPQ again. The B2B Demo Marketplace excludes the quantity.
 - **Price:** the configured product holds prices per currency and price mode, with optional volume prices. Price decision
   plugins pick the price for the current currency and price mode. A source price on the item overrides it.
@@ -121,14 +121,14 @@ on the order item.
 ## Quoting
 
 **[Spryker request for quote](/docs/pbc/all/request-for-quote/latest/request-for-quote.html).** The request is created
-from a cart, and each version stores a copy of the cart. Spryker implementation by default rejects incomplete configurations 
-at creation by the
-buyer and by the agent. An agent changes the price and the quantity; a configuration change goes back to the buyer's
+from a cart, and each version stores a copy of the cart. Spryker implementation by default rejects incomplete configurations
+at creation and at each update, by the buyer and by the agent. An agent changes the price and the quantity; a configuration change goes back to the buyer's
 cart. Acceptance turns the version into a locked cart that keeps the source prices.
 
 **CPQ quote.** Spryker ships none of the CPQ quote path. The project builds these pieces:
 
-1. **Block Spryker request for quote** for carts with a configured product.
+1. **Block Spryker request for quote** for carts with a configured product: a Client quote check for the buyer, and
+   Zed validators for the server side and for the agent.
 2. **Quote operations:** project routes or storefront resources let the buyer request and read CPQ quotes, including
    quotes that a sales representative releases in the CPQ.
 3. **Acceptance:** the project reads the quote, creates or fills a cart with the quoted lines and their source prices,
@@ -144,7 +144,10 @@ cart. Acceptance turns the version into a locked cart that keeps the source pric
 ## Revalidation and outage
 
 **Default, with On-demand validation: one revalidation before order placement.** A checkout pre-condition sends all configured products of the cart to
-the CPQ in one call. For orders placed through the Storefront API, a checkout data validator runs the same check. When
+the CPQ in one call. The pre-condition runs for orders from the storefront and from the Storefront API. For the
+Storefront API, a checkout data validator can run the same check earlier and return it as a validation error. The
+pre-condition can then reuse its answer; otherwise, the order makes two CPQ calls. Order amendment runs separate plugin stacks, so
+register the plugins in the amendment stacks too; see [Extension points](#extension-points). When
 the CPQ reports a changed price, missing stock or an invalid configuration, the check blocks the order and returns the
 new value or a message to reconfigure. A checkout pre-condition does not save the cart, so the new price enters the
 cart in one of two ways: the buyer configures the line again, or the cart reload runs the item expander of the cart
@@ -284,13 +287,14 @@ Report every failure with its error class, operation, configurator key, configur
 
 - **Signing key.** The adapter holds the same key and initialization vector as Spryker. Set both per environment; the
   B2B Demo Marketplace values are for development only. Spryker rejects a signed response older than 60 seconds
-  (`ProductConfigurationConfig::PRODUCT_CONFIGURATOR_RESPONSE_MAX_VALID_SECONDS`).
+  (Client `ProductConfigurationConfig::getProductConfiguratorResponseMaxValidSeconds()`).
 - **Gateway request.** Authenticate the request to the adapter. By default, add a token through a request expander,
   because outbound IP addresses on Spryker PaaS can be shared or change.
 - **Posted configured products.** The
   [Storefront API](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-glue-api/install-the-product-configuration-glue-api.html)
   accepts the configured product on cart, wishlist and shopping-list items as posted, including completeness, prices and
-  available quantity. Spryker checks only that the configurator key matches the product. The revalidation before the
+  available quantity. For a new cart item, Spryker checks only that the configurator key matches the product. For
+  shopping-list and wishlist items, Spryker checks only that the product has a configuration. The revalidation before the
   order catches a changed price, unless a posted price validity makes it skip the call; see [Pricing](#pricing). Without On-demand validation, the project rejects items with a configured product posted through the
   Storefront API in a REST request validator on the cart-item, wishlist-item and shopping-list-item resources. A cart
   pre-check cannot tell where an item comes from, so it would also block the gateway and the project's own Headless
@@ -343,7 +347,8 @@ Each step is a story; [Extension points](#extension-points) names its interface.
    [Extension points](#extension-points).
 5. Product data: configurator key and default configuration per product, and never out of stock with Configuration
    stock.
-6. With On-demand validation: revalidation before order placement, in checkout and in the Storefront API. Without
+6. With On-demand validation: revalidation before order placement, in the checkout pre-condition stacks for orders and
+   for order amendments; optionally, an earlier check in the Storefront API. Without
    it: the rejection of items with a configured product posted through the Storefront API.
 7. Order export with the configuration, retried by a timeout, with an error state after the last attempt.
 8. Health check, logging and alerts.
@@ -387,20 +392,20 @@ project that needs wishlists adds and wires them.
 | Gateway round trip for product page, cart, shopping list and wishlist | `ProductConfiguratorRequestStrategyPluginInterface`, `ProductConfiguratorResponseStrategyPluginInterface` → Yves `ProductConfiguratorGatewayPageDependencyProvider` | Spryker Core |
 | Configured product from the session on add to cart | `ProductConfigurationCartChangeRequestExpanderPlugin` → Client `CartDependencyProvider::getAddItemsRequestExpanderPlugins()` | Spryker Core |
 | Line separation | `ProductConfigurationGroupKeyItemExpanderPlugin` → Zed `CartDependencyProvider::getExpanderPlugins()` | Spryker Core |
-| Quantity per configuration in the availability check | `ProductConfigurationCartItemQuantityCounterStrategyPlugin` → Zed `AvailabilityCartConnectorDependencyProvider` | Spryker Core |
+| Quantity per configuration in the availability check and for volume prices | `ProductConfigurationCartItemQuantityCounterStrategyPlugin` → Zed `AvailabilityDependencyProvider`, `AvailabilityCartConnectorDependencyProvider`, `PriceCartConnectorDependencyProvider` | Spryker Core |
 | Price from the configured product | `ProductConfigurationPriceProductExpanderPlugin` → Zed `PriceCartConnectorDependencyProvider::getPriceProductExpanderPlugins()`; `ProductConfigurationPriceProductFilterPlugin`, `ProductConfigurationVolumePriceProductFilterPlugin` → Service `PriceProductDependencyProvider::getPriceProductDecisionPlugins()` | Spryker Core |
 | Negotiated price over the configuration price | Item source price applied by `CartItemPricePlugin`; cleared on unlock by `SanitizeSourcePricesQuoteLockPreResetPlugin` → Zed `CartDependencyProvider::getQuoteLockPreResetPlugins()` | Spryker Core |
-| Completeness at checkout | `ProductConfigurationCheckoutPreConditionPlugin` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()` | Spryker Core |
-| Revalidation before order placement | `CheckoutPreConditionPluginInterface` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()`; `CheckoutDataValidatorPluginInterface` → Zed `CheckoutRestApiDependencyProvider::getCheckoutDataValidatorPlugins()` | Project |
-| Revalidation at cart write, optional | `CartPreCheckPluginInterface` → Zed `CartDependencyProvider::getCartPreCheckPlugins()`, rejects an invalid line; `ItemExpanderPluginInterface` → `getExpanderPlugins()`, after the group key expander, writes the CPQ price | Project |
+| Completeness at checkout | `ProductConfigurationCheckoutPreConditionPlugin` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()`, `::getCheckoutPreConditionsForOrderAmendment()` | Spryker Core |
+| Revalidation before order placement | `CheckoutPreConditionPluginInterface` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()`, and for amendment `::getCheckoutPreConditionsForOrderAmendment()` and `::getCheckoutPreConditionsForOrderAmendmentAsync()`; optional `CheckoutDataValidatorPluginInterface` → Zed `CheckoutRestApiDependencyProvider::getCheckoutDataValidatorPlugins()`, `::getCheckoutDataValidatorPluginsForOrderAmendment()` | Project |
+| Revalidation at cart write, optional | `CartPreCheckPluginInterface` → Zed `CartDependencyProvider::getCartPreCheckPlugins()`, rejects an invalid line; `ItemExpanderPluginInterface` → `getExpanderPlugins()`, after the group key expander, writes the CPQ price; for amendment, also the `ForOrderAmendment` and `ForOrderAmendmentAsync` variants of both methods | Project |
 | Completeness at request for quote | `ProductConfigurationQuoteRequestQuoteCheckPlugin`, `ProductConfigurationQuoteRequestValidatorPlugin`, `ProductConfigurationQuoteRequestUserValidatorPlugin` → Client and Zed `QuoteRequestDependencyProvider` | Spryker Core |
 | Revalidation at request for quote, optional | `QuoteRequestValidatorPluginInterface`, `QuoteRequestUserValidatorPluginInterface` → Zed `QuoteRequestDependencyProvider` | Project |
 | Exclude items with a configured product from discounts | `DiscountableItemFilterPluginInterface` → Zed `DiscountDependencyProvider::getDiscountableItemFilterPlugins()` | Project |
 | Price breakdown in totals | `CalculationPluginInterface` → Zed `CalculationDependencyProvider::getQuoteCalculatorPluginStack()`, `::getOrderCalculatorPluginStack()` | Project |
-| Block Spryker request for quote (CPQ quote) | `QuoteRequestPreCreateCheckPluginInterface` → Zed `QuoteRequestDependencyProvider::getQuoteRequestPreCreateCheckPlugins()` | Project |
-| Cart from an accepted CPQ quote | `PersistentCartFacadeInterface::createQuote()`, `QuoteFacadeInterface::lockQuote()` | Spryker Core, called by project code |
+| Block Spryker request for quote (CPQ quote) | Buyer: `QuoteRequestQuoteCheckPluginInterface` → Client `QuoteRequestDependencyProvider::getQuoteRequestQuoteCheckPlugins()`, which also hides the request-for-quote button; server side: `QuoteRequestValidatorPluginInterface`, and for the agent `QuoteRequestUserValidatorPluginInterface` → Zed `QuoteRequestDependencyProvider` | Project |
+| Cart from an accepted CPQ quote | `QuoteFacadeInterface::lockQuote()`, which only sets the flag, then `PersistentCartFacadeInterface::createQuote()`; the flag is saved when `QuoteTransfer::IS_LOCKED` is in `QuoteConfig::getQuoteFieldsAllowedForSaving()`, as in the B2B Demo Marketplace | Spryker Core, called by project code |
 | Quote reference, status and validity on the cart | `QuoteExpanderPluginInterface` → Zed `QuoteDependencyProvider::getQuoteExpanderPlugins()` | Project |
-| Quote guard at checkout | `CheckoutPreConditionPluginInterface` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()` | Project |
+| Quote guard at checkout | `CheckoutPreConditionPluginInterface` → Zed `CheckoutDependencyProvider::getCheckoutPreConditions()`, and the order amendment stacks as for the revalidation | Project |
 | Quote reference on the order | `OrderExpanderPreSavePluginInterface` → Zed `SalesDependencyProvider::getOrderExpanderPreSavePlugins()` | Project |
 | Quote status pushed by the CPQ | Backend API route provider → `GlueBackendApiApplicationDependencyProvider::getRouteProviderPlugins()` | Project |
 | Quote notifications | `MailTypeBuilderPluginInterface` → Zed `MailDependencyProvider::getMailTypeBuilderPlugins()` | Project |

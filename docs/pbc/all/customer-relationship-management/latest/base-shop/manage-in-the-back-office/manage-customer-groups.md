@@ -116,4 +116,16 @@ The tables on the **Companies**, **Business Units**, and **Manage Relations** ta
 
 You can sort the tables by every column except **Customers**. The **Type** column shows whether a product list is a whitelist or a blacklist. The **Customers** column counts the company users of a company, or the company users directly in a business unit, including inactive ones. It does not count the users of child business units.
 
-You select companies and business units one at a time. A single save accepts up to 1,000 companies to be assigned and up to 1,000 companies to be de-assigned. The same limits apply to business units and product lists.
+You select companies, business units, and product lists one at a time. A single save accepts up to 1,000 companies to be assigned and up to 1,000 companies to be de-assigned. The same limits apply to business units and product lists.
+
+The **Product Lists** section of the **Manage Relations** tab rejects the save with one of the following errors when the selection is not valid, for example, because another user changed the assignments of the group after you opened the page:
+
+| ERROR | CAUSE |
+|---|---|
+| `Unknown product list IDs: {IDs}.` | A selected product list no longer exists, for example, because it was deleted after you opened the page. |
+| `Product list IDs selected to be both assigned and de-assigned: {IDs}.` | The same product list is selected to be assigned and to be de-assigned. |
+| `Product list IDs already assigned to the customer group: {IDs}.` | A product list selected to be assigned is already assigned to the group. |
+| `Product list IDs not assigned to the customer group: {IDs}.` | A product list selected to be de-assigned is not assigned to the group. |
+| `At most {limit} entries can be selected at a time.` | More than 1,000 product lists are selected to be assigned or to be de-assigned. |
+
+To fix the error, reload the edit page and select the product lists again.

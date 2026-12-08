@@ -191,6 +191,8 @@ The selections are saved together with the customer group. The page that shows a
 
 On the edit page of a product list, the **Used By** tab lists the customer groups that the product list is assigned to. A product list that is assigned to a customer group cannot be deleted. Remove it from the customer groups first.
 
+Deleting a customer group removes its product list assignments. The product lists themselves are kept, and their other assignments, for example, to merchant relationships, are not affected.
+
 For instructions, see [Manage customer groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups.html).
 
 ### Import the product lists of customer groups
@@ -203,7 +205,7 @@ The feature has the following functional constraints:
 
 - Company and business unit memberships affect only the `customer-group` discount condition and the product lists of a customer group, and only if a developer has enabled them. They do not affect prices, content, or any other rule that targets a customer group.
 - The product lists of customer groups cannot be managed through the Backend API.
-- In the Back Office tables, you select companies and business units one at a time. There is no option to select all rows.
+- In the Back Office tables, you select companies, business units, and product lists one at a time. There is no option to select all rows.
 - A Backend API request that replaces the members of a customer group accepts up to 1,000 companies or business units. To change a larger set, add and remove members individually.
 - A customer group whose name contains a single quote (`'`) or a double quote (`"`) cannot be used in a discount condition with any operator. A customer group whose name contains a semicolon (`;`) cannot be used with the **In** and **Not in** operators, because they split the value at semicolons. **Equal** and **Not equal** compare the whole name, so they work with a semicolon. In these cases, saving the discount fails with `Could not find "{part_of_the_name}"`. To use such a group in a discount, rename it.
 

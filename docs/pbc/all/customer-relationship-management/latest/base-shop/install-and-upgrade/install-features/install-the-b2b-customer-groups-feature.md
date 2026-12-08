@@ -32,6 +32,7 @@ Install the required features:
 | Spryker Core | {{page.release_tag}} | [Install the Spryker Core feature](/docs/pbc/all/miscellaneous/latest/install-and-upgrade/install-features/install-the-spryker-core-feature.html) |
 | Customer Account Management | {{page.release_tag}} | [Install the Customer Account Management feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-customer-account-management-feature.html) |
 | Company Account | {{page.release_tag}} | [Install the Company Account feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html) |
+| Product Lists | {{page.release_tag}} | [Install the Product Lists feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-lists-feature.html). The feature package depends on the `ProductList` module and creates a table that refers to product lists, even if you do not [install product lists per customer group](#install-product-lists-per-customer-group). |
 | API Platform | — | [Enable API Platform](/docs/integrations/spryker-api/api-platform/enablement.html). Required only for the Backend API resources in [Set up the Backend API](#set-up-the-backend-api). |
 
 ## Install feature core
@@ -53,12 +54,15 @@ Make sure the following modules have been installed:
 | CustomerExperienceManagement | vendor/spryker-feature/customer-experience-management |
 | CustomerGroup | vendor/spryker/customer-group |
 | CustomerGroupExtension | vendor/spryker/customer-group-extension |
+| ProductList | vendor/spryker/product-list |
+| ProductListExtension | vendor/spryker/product-list-extension |
+| ProductListGuiExtension | vendor/spryker/product-list-gui-extension |
 
 {% endinfo_block %}
 
 ### 2) Set up the database schema and transfer objects
 
-The feature stores the memberships in two new tables. For the data importers, it also declares the `key` columns of `spy_company` and `spy_company_business_unit`, which the company and business unit data importers already add in most projects, and a unique key on the business unit key.
+The feature stores the memberships in two new tables, and the product lists of customer groups in a third one. The third table is used only after you [install product lists per customer group](#install-product-lists-per-customer-group). For the data importers, it also declares the `key` columns of `spy_company` and `spy_company_business_unit`, which the company and business unit data importers already add in most projects, and a unique key on the business unit key.
 
 {% info_block warningBox "Check business unit keys for duplicates" %}
 
@@ -85,6 +89,7 @@ Make sure the following changes have been applied in the database:
 | --- | --- | --- |
 | spy_customer_group_to_company | table | created |
 | spy_customer_group_to_company_business_unit | table | created |
+| spy_customer_group_to_product_list | table | created |
 | index-spy_company_user-fk_company | index | created |
 | index-spy_company_user-fk_company_business_unit | index | created |
 | spy_company.key | column | created if it did not exist |
@@ -729,9 +734,9 @@ Make sure the following plugin interface exists: `vendor/spryker/product-list-ex
 
 {% endinfo_block %}
 
-### 2) Set up the database schema and transfer objects for product lists
+### 2) Generate transfer objects for product lists
 
-The assignments are stored in a new table. Apply the database schema changes and generate the transfer objects:
+The `spy_customer_group_to_product_list` table that stores the assignments is created when you [set up the database schema](#set-up-the-database-schema-and-transfer-objects) of the feature core. If you updated the modules in the previous step, apply the schema and generate the transfer objects again:
 
 ```bash
 docker/sdk console propel:install
@@ -740,11 +745,7 @@ docker/sdk console transfer:generate
 
 {% info_block warningBox "Verification" %}
 
-Make sure the following changes have been applied in the database:
-
-| DATABASE ENTITY | TYPE | EVENT |
-| --- | --- | --- |
-| spy_customer_group_to_product_list | table | created |
+Make sure the `spy_customer_group_to_product_list` table exists in the database.
 
 Make sure the following changes have been applied in transfer objects:
 

@@ -6,6 +6,8 @@ entries:
   - title: Developer getting started guide
     url: /docs/dg/dev/development-getting-started-guide.html
     nested:
+      - title: AI-ready quality gates
+        url: /docs/dg/dev/ai-ready-quality-gates.html
       - title: Development tools
         url: /docs/dg/dev/development-tools.html
         nested:
@@ -134,6 +136,8 @@ entries:
         nested:
           - title: Installation
             url: /docs/dg/dev/ai/ai-dev/ai-dev-installation.html
+          - title: AI-ready quality gates
+            url: /docs/dg/dev/ai-ready-quality-gates.html
           - title: Workflows, Skills, and Agents
             url: /docs/dg/dev/ai/ai-dev/ai-dev-workflows-skills-and-agents.html
             nested:
@@ -624,6 +628,8 @@ entries:
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves.html
       - title: Frontend builder for Yves v2
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves-v2.html
+      - title: Partial rendering of async answers in Yves
+        url: /docs/dg/dev/frontend-development/yves/partial-rendering-of-async-answers.html
       - title: Custom twig functions for Yves
         url: /docs/dg/dev/frontend-development/yves/custom-twig-functions-for-yves.html
       - title: Multi-theme

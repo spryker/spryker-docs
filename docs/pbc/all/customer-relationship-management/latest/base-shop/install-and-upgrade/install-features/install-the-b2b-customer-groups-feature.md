@@ -722,10 +722,18 @@ Without further setup, a buyer gets only the product lists of the customer group
 
 ### 1) Update the required modules
 
-The `ProductList` module collects the product lists of a customer from a plugin stack, so that customer groups and merchant relationships can both add lists. Update the modules that provide the stack and its plugins:
+The `ProductList` module collects the product lists of a customer from a plugin stack, so that customer groups and merchant relationships can both add lists. Product lists per customer group require `spryker-feature/customer-experience-management` 3.0.0 or later.
+
+Version 3.0.0 is a major release: it requires the `spryker/product-list`, `spryker/product-list-extension`, and `spryker/product-list-gui-extension` modules and adds the `spy_customer_group_to_product_list` table. If your project uses version 2.x, `composer update` does not move it to 3.0.0, because your `composer.json` constrains the package to `^2`. Require the new major version together with the product list modules:
 
 ```bash
-composer update spryker/product-list spryker/product-list-extension spryker/merchant-relationship-product-list spryker-feature/customer-experience-management --with-dependencies
+composer require "spryker-feature/customer-experience-management:^3.0.0" "spryker/product-list:^1.11.0" "spryker/product-list-extension:^1.2.0" --update-with-dependencies
+```
+
+If your project uses merchant relationships, also update `spryker/merchant-relationship-product-list` to the version that provides `MerchantRelationshipCustomerProductListCollectionExpanderPlugin`:
+
+```bash
+composer update spryker/merchant-relationship-product-list --with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -760,7 +768,7 @@ Make sure the following changes have been applied in transfer objects:
 
 #### Collect the product lists of a customer
 
-To add the product lists of customer groups to a customer, the customer transfer must be expanded by a plugin that collects the lists of every source. Replace `Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\Customer\ProductListCustomerTransferExpanderPlugin`, which is deprecated, with the following plugin, at the same position:
+To add the product lists of customer groups to a customer, the customer transfer must be expanded by a plugin that collects the lists of every source. Register the following plugin. If your project registers `Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\Customer\ProductListCustomerTransferExpanderPlugin`, which is deprecated, replace it with this plugin at the same position:
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
@@ -805,11 +813,11 @@ The new plugin rebuilds the product list collection for every customer, includin
 
 {% endinfo_block %}
 
-Register the plugins that add the product lists of merchant relationships and customer groups, and the plugin that prevents deleting a product list that is assigned to a customer group:
+Register the plugins that add the product lists of customer groups and merchant relationships, and the plugin that prevents deleting a product list that is assigned to a customer group. `MerchantRelationshipCustomerProductListCollectionExpanderPlugin` is needed only if your project uses merchant relationships and has the `MerchantRelationshipProductList` module installed. Otherwise, leave it out, as the plugin class does not exist without the module.
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| MerchantRelationshipCustomerProductListCollectionExpanderPlugin | Adds the product lists of the merchant relationships of the business unit of the customer's company user. | None | Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\ProductList |
+| MerchantRelationshipCustomerProductListCollectionExpanderPlugin | Optional. Adds the product lists of the merchant relationships of the business unit of the customer's company user. | The `MerchantRelationshipProductList` module is installed. | Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\ProductList |
 | CustomerGroupCustomerProductListCollectionExpanderPlugin | Adds the product lists of the customer groups of the customer: the groups the customer is assigned to directly and the groups provided by `CustomerGroupProviderPluginInterface` plugins. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductList |
 | CustomerGroupProductListDeletePreCheckPlugin | Refuses to delete a product list that is assigned to a customer group. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductList |
 
@@ -833,7 +841,7 @@ class ProductListDependencyProvider extends SprykerProductListDependencyProvider
     protected function getCustomerProductListCollectionExpanderPlugins(): array
     {
         return [
-            new MerchantRelationshipCustomerProductListCollectionExpanderPlugin(),
+            new MerchantRelationshipCustomerProductListCollectionExpanderPlugin(), // Only if your project uses merchant relationships.
             new CustomerGroupCustomerProductListCollectionExpanderPlugin(),
         ];
     }

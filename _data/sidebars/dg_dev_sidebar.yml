@@ -6,6 +6,8 @@ entries:
   - title: Developer getting started guide
     url: /docs/dg/dev/development-getting-started-guide.html
     nested:
+      - title: AI-ready quality gates
+        url: /docs/dg/dev/ai-ready-quality-gates.html
       - title: Development tools
         url: /docs/dg/dev/development-tools.html
         nested:
@@ -94,6 +96,15 @@ entries:
                 url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/install-storefront-assistant.html
               - title: Storefront Assistant agents
                 url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents.html
+              - title: Document semantic search
+                url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search.html
+                nested:
+                  - title: Install document semantic search
+                    url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/install-storefront-assistant-document-semantic-search.html
+                  - title: Add a knowledge document source
+                    url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/add-a-knowledge-document-source.html
+                  - title: Use another knowledge store provider
+                    url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/use-another-knowledge-store-provider.html
               - title: Add a custom Storefront Assistant agent
                 url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/add-custom-storefront-assistant-agent.html
           - title: Search by Image
@@ -111,13 +122,22 @@ entries:
             nested:
               - title: Install Smart CMS Content Assistant
                 url: /docs/dg/dev/ai/ai-commerce/content-assistant/install-smart-cms-content-assistant.html
-          - title: Commerce MCP Server
+          - title: Storefront MCP server
+            url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html
+            nested:
+              - title: Install the Storefront MCP server
+                url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html
+              - title: Add tools to the Storefront MCP server
+                url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html
+          - title: Commerce MCP Server (outdated)
             url: /docs/dg/dev/ai/ai-commerce/commerce-mcp-server/commerce-mcp-server.html
       - title: AI Dev SDK
         url: /docs/dg/dev/ai/ai-dev/ai-dev.html
         nested:
           - title: Installation
             url: /docs/dg/dev/ai/ai-dev/ai-dev-installation.html
+          - title: AI-ready quality gates
+            url: /docs/dg/dev/ai-ready-quality-gates.html
           - title: Workflows, Skills, and Agents
             url: /docs/dg/dev/ai/ai-dev/ai-dev-workflows-skills-and-agents.html
             nested:
@@ -129,6 +149,8 @@ entries:
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-customization-workflow.html
               - title: Bugfix Workflow
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-bugfix-workflow.html
+              - title: Feature Install Workflow
+                url: /docs/dg/dev/ai/ai-dev/ai-dev-feature-install-workflow.html
               - title: Upgrade Workflow
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow.html
               - title: Profiler Workflow
@@ -606,6 +628,8 @@ entries:
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves.html
       - title: Frontend builder for Yves v2
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves-v2.html
+      - title: Partial rendering of async answers in Yves
+        url: /docs/dg/dev/frontend-development/yves/partial-rendering-of-async-answers.html
       - title: Custom twig functions for Yves
         url: /docs/dg/dev/frontend-development/yves/custom-twig-functions-for-yves.html
       - title: Multi-theme
@@ -1016,6 +1040,8 @@ entries:
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-php-84.html
     - title: Upgrade to PHP 8.5
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-php-85.html
+    - title: Migrate to supported Spryker PHP Docker images
+      url: /docs/dg/dev/upgrade-and-migrate/migrate-to-supported-spryker-php-docker-images.html
     - title: Upgrade to PHPUnit 11
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-phpunit-11.html
     - title: Upgrade to Symfony 6

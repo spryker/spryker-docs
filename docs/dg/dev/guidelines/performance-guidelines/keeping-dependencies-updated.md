@@ -1,7 +1,7 @@
 ---
 title: Keeping dependencies updated for performance
 description: Guidelines for keeping Spryker module dependencies up to date to maintain optimal performance and security.
-last_updated: Oct 22, 2026
+last_updated: Dec 3, 2026
 template: concept-topic-template
 related:
   - title: General performance guidelines
@@ -187,12 +187,44 @@ composer update spryker/rabbit-mq:"^2.25.0" spryker/availability-storage:"^2.11.
 - [spryker/url-storage:^1.23.0](https://github.com/spryker/url-storage/releases/tag/1.23.0)
 - [spryker/synchronization-behavior:^1.14.0](https://github.com/spryker/synchronization-behavior/releases/tag/1.14.0)
 
+### Publish and synchronization (large categories and product offers)
+
+A category event republishes the products of the category and of all its child categories. For the root category of a large catalog, this can be the whole catalog in one queue task, which can exhaust the worker memory. These versions split such events into chunks and stop product offer publishers from loading all product offers.
+
+To update all required modules at once:
+
+```bash
+composer update spryker/product-page-search:"^3.51.0" spryker/product-category-storage:"^2.15.0" spryker/propel-orm:"^1.27.0" spryker/product-offer-shipment-type:"^1.4.1" spryker/product-offer-shipment-type-storage:"^1.2.3" spryker/product-offer-service-point:"^1.3.2" spryker/product-offer-service-point-storage:"^1.2.3"
+```
+
+- [spryker/product-page-search:"^3.51.0"](https://github.com/spryker/product-page-search/releases/tag/3.51.0)
+  - When a category event affects more than 1,000 product abstracts, it publishes them as product abstract publish events in chunks instead of in one queue task. To change the limits, override `ProductPageSearchConfig::getCategoryProductAbstractPublishThreshold()` and `ProductPageSearchConfig::getCategoryProductAbstractPublishEventChunkSize()`.
+- [spryker/product-category-storage:"^2.15.0"](https://github.com/spryker/product-category-storage/releases/tag/2.15.0)
+  - Applies the same limit to product category storage publishing. To change the limits, override `ProductCategoryStorageConfig::getCategoryProductAbstractPublishThreshold()` and `ProductCategoryStorageConfig::getCategoryProductAbstractPublishEventChunkSize()`.
+- [spryker/propel-orm:"^1.27.0"](https://github.com/spryker/propel-orm/releases/tag/1.27.0)
+  - `OptimizedSimpleArrayFormatter` supports select queries with one column. Required by the two modules above for faster category-to-product lookups.
+- [spryker/product-offer-shipment-type:"^1.4.1"](https://github.com/spryker/product-offer-shipment-type/releases/tag/1.4.1) and [spryker/product-offer-service-point:"^1.3.2"](https://github.com/spryker/product-offer-service-point/releases/tag/1.3.2)
+  - Product offer shipment type and service point publishing no longer loads all product offers when a batch of product offers has no shipment types or services.
+- [spryker/product-offer-shipment-type-storage:"^1.2.3"](https://github.com/spryker/product-offer-shipment-type-storage/releases/tag/1.2.3) and [spryker/product-offer-service-point-storage:"^1.2.3"](https://github.com/spryker/product-offer-service-point-storage/releases/tag/1.2.3)
+  - When product offers are published in several batches, all batches keep their storage entries. Before, the entries of some batches were deleted as stale.
+
 ### Data import (memory usage)
 
 - [spryker/acl-entity:"^1.17.0"](https://github.com/spryker/acl-entity/releases/tag/1.17.0)
 - [spryker/data-import:"^1.33.0"](https://github.com/spryker/data-import/releases/tag/1.33.0)
 - [spryker/merchant-relationship-product-list-data-import:"^0.1.3"](https://github.com/spryker/merchant-relationship-product-list-data-import/releases/tag/0.1.3)
 - [spryker/price-product-merchant-relationship-data-import:"^0.2.5"](https://github.com/spryker/price-product-merchant-relationship-data-import/releases/tag/0.2.5)
+
+### Data import (speed and data consistency)
+
+- [spryker/data-import:"^1.36.0"](https://github.com/spryker/data-import/releases/tag/1.36.0)
+  - Sends publish events only after the transaction that wrote the rows is committed, so queue workers no longer skip entities that were imported in bulks.
+- [spryker/price-product-data-import:"^0.1.15"](https://github.com/spryker/price-product-data-import/releases/tag/0.1.15)
+  - Commits the price import every 1,000 rows instead of after every row, and reads each price type once per import run.
+- [spryker/merchant-product-data-import:"^0.6.1"](https://github.com/spryker/merchant-product-data-import/releases/tag/0.6.1)
+  - Reads the store-to-warehouse mapping once per import run instead of for every stock row. Import speed no longer drops as the number of warehouses grows.
+
+If your project has a copy of the demo shop `ProductStockPropelDataSetWriter`, apply the same store-to-warehouse mapping cache to it. For an example, see [b2b-demo-marketplace#1556](https://github.com/spryker-shop/b2b-demo-marketplace/pull/1556).
 
 ### Dynamic entity performance improvements
 

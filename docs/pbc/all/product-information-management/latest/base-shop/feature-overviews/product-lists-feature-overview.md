@@ -26,7 +26,7 @@ The *Product Lists* feature lets you configure product availability for specific
 You can apply a product list to buyers in the following ways:
 
 - Assign it to a merchant relationship. The product list applies to the business units of the relationship.
-- Assign it to a customer group. With the B2B Customer Groups feature, the product list applies to every customer, company, and business unit of the group. For details, see [Product lists of a customer group](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html#product-lists-of-a-customer-group).
+- Assign it to a customer group. With the B2B Customer Groups feature, the product list applies to the customers of the group and, if enabled, to the company users of its companies and business units. For details, see [Product lists of a customer group](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html#product-lists-of-a-customer-group).
 
 A buyer gets the product lists from all of these sources together. When a buyer has at least one whitelist, the buyer sees only the products of all their whitelists combined.
 

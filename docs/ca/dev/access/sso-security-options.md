@@ -1,8 +1,11 @@
 ---
-title: SSO Security Options
+title: SSO security options
 description: Single sign on offers an extended list of options for securing the access
 template: howto-guide-template
-last_updated: Jul 10, 2026
+last_updated: Nov 30, 2026
+related:
+  - title: User management (SSO)
+    link: docs/ca/dev/cloud-hub/sso-user-management.html
 ---
 
 {% info_block infoBox %}
@@ -82,7 +85,3 @@ You will simply confirm your identity using your device (such as fingerprint, fa
 1. Open the login page.
 2. Click **Sign in with Passkey**.
 3. Your browser will prompt you to verify your identity using your authenticator (for example, fingerprint, face recognition, or security key).
-
-## Related topics
-
-- [User Management SSO](/docs/ca/dev/cloud-hub/sso-user-management.html)

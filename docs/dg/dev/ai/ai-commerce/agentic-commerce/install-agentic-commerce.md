@@ -1093,6 +1093,8 @@ claude mcp add --transport http mysprykershop https://glue-storefront.mysprykers
 
 6. Ask the assistant to show the cart. Check that it calls `get_cart` and shows the cart you created in step 1. The assistant can only read the carts of the customer it acts for.
 
+   Ask the assistant to add a second product to the cart. Check that it calls `update_cart` and that the cart in the shop now has the product.
+
 7. Ask the assistant for a link to open the cart. Check that it calls `get_cart_handoff_link` and gives a link in the form `https://www.mysprykershop.com/agentic-commerce/cart-handoff/<token>`.
 
 8. Open the link in the browser. If you are not signed in, the shop asks you to sign in and then opens the cart. Check that the shop shows the cart. The link works only one time and ends after 15 minutes. Open it a second time, and the shop shows the message that the cart cannot be opened.

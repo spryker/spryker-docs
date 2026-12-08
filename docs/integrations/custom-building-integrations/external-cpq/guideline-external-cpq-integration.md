@@ -1,7 +1,7 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - see which system owns configuration, price, stock and quotes, choose the configurator and quote patterns, and learn the rules that always hold.
-last_updated: Dec 7, 2026
+last_updated: Dec 8, 2026
 template: concept-topic-template
 ---
 
@@ -163,7 +163,7 @@ flowchart LR
     UI --> E
     UI -->|Signed result via browser| Y
     Y -->|Add or replace line| Z
-    Z -.->|Validate, price and check stock| E
+    Z -->|Validate, price and check stock<br/>with On-demand validation| E
 {% endcomment %}
 ![Embedded configurator pattern: the storefront configurator gateway requests a redirect URL from the CPQ adapter, redirects the buyer to the configurator UI, receives the signed result through the browser, and adds or replaces the line in Zed, which can validate, price and check stock with the CPQ engine](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-embedded-configurator.svg)
 
@@ -173,8 +173,6 @@ The storefront or the Storefront API calls the CPQ server-side for each selectio
 the browser. On commit, Spryker adds the configuration to the cart line. From there, the line behaves like an embedded
 one. When the CPQ provides a Configurator UI and the configuration must call the CPQ from the browser, for example
 for the CPQ's own visualization, use embedded, even when a reason for headless applies.
-
-In both diagrams, dotted arrows run only with On-demand validation.
 
 {% comment %}
 Diagram source (Mermaid). The SVG is hosted on S3.
@@ -189,11 +187,13 @@ flowchart LR
     end
     E[CPQ API]
     Buyer -->|Configure| F
-    F -->|Configuration calls per selection| E
+    F -->|Selection| E
+    E -->|Valid options, completeness, price, stock| F
     F -->|Add configured product| Z
-    Z -.->|Validate, price, check stock| E
+    Z -->|Validate, price, check stock<br/>with On-demand validation| E
+    E -->|Validity, current price, stock<br/>with On-demand validation| Z
 {% endcomment %}
-![Headless CPQ pattern: the buyer configures through Yves or the Storefront API, which call the CPQ API server-side for each selection and read price and stock, then add the configured product to the cart in Zed; Zed can validate, price and check stock with the CPQ API](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless.svg)
+![Headless CPQ pattern: the buyer configures through Yves or the Storefront API, which send each selection to the CPQ API server-side and get back the valid options, the completeness, the price and the stock, then add the configured product to the cart in Zed; Zed can validate, price and check stock with the CPQ API and gets back the validity, the current price and the stock](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless.svg)
 
 ### Choose the configurator pattern
 
@@ -219,6 +219,36 @@ configurator serves it.
 The second decision is **where the quote is negotiated**. Both patterns end in a locked cart that checkout places as an
 order. The buyer cannot change the lines or prices of a locked cart.
 
+### Spryker request for quote
+
+{% comment %}
+Diagram source (Mermaid). The SVG is hosted on S3.
+After editing, update the handwritten SVG to match this source,
+then re-upload it under the same file name.
+
+flowchart LR
+    Buyer((Buyer))
+    subgraph K[Spryker]
+        C[Cart with<br/>configured products]
+        R[Request for quote<br/>agent negotiates]
+        L[Locked cart]
+        O[Checkout and order]
+    end
+    Buyer --> C
+    C -->|Request| R
+    R -->|Configuration change| C
+    R -->|Accept| L
+    L --> O
+{% endcomment %}
+![Spryker request for quote: the buyer sends a request for quote from the cart, an agent negotiates in Spryker, a change to a configuration goes back to the cart, and acceptance turns the request into a locked cart that checkout places as an order](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-spryker-rfq.svg)
+
+The buyer sends a request from the cart. A Spryker agent, a sales representative of
+the shop who acts on the buyer's behalf in the storefront, changes the price and the quantity; a change to a
+configuration goes back to the buyer's cart. Acceptance turns the request into a locked cart with the negotiated
+prices.
+
+### CPQ quote
+
 {% comment %}
 Diagram source (Mermaid). The SVG is hosted on S3.
 After editing, update the handwritten SVG to match this source,
@@ -229,7 +259,6 @@ flowchart LR
     Sales((Sales))
     subgraph K[Spryker]
         C[Cart with<br/>configured products]
-        R[Request for quote<br/>agent negotiates]
         L[Locked cart]
         O[Checkout and order]
     end
@@ -237,22 +266,15 @@ flowchart LR
         CQ[CPQ quote<br/>sales negotiates]
     end
     Buyer --> C
-    C -->|Spryker request for quote| R
-    R -->|Accept| L
-    C -.->|CPQ quote| CQ
-    Sales -.->|Creates and releases quote| CQ
-    CQ -.->|Accept: read quote| L
+    C -->|Request CPQ quote| CQ
+    Sales -->|Creates and releases quote| CQ
+    CQ -->|Accept: read quote| L
     L --> O
-    O -.->|Check quote status| CQ
+    O -->|Check quote status| CQ
 {% endcomment %}
-![Quote patterns: with Spryker request for quote, an agent negotiates in Spryker and acceptance turns the request into a locked cart; with CPQ quote, the quote starts from the cart or a sales representative creates it in the CPQ, sales negotiates there, and on acceptance Spryker reads the quote into a locked cart; checkout places the order and checks the CPQ quote status](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-patterns.svg)
+![CPQ quote: the quote starts from the cart or a sales representative creates it in the CPQ, sales negotiates there, on acceptance Spryker reads the quote into a locked cart, and checkout places the order and checks the CPQ quote status](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-cpq-quote.svg)
 
-**Spryker request for quote.** The buyer sends a request from the cart. A Spryker agent, a sales representative of
-the shop who acts on the buyer's behalf in the storefront, changes the price and the quantity; a change to a
-configuration goes back to the buyer's cart. Acceptance turns the request into a locked cart with the negotiated
-prices.
-
-**CPQ quote.** Sales negotiates in the CPQ, with its approval workflow and proposal documents. The quote starts in one
+Sales negotiates in the CPQ, with its approval workflow and proposal documents. The quote starts in one
 of two ways:
 
 - From the buyer's cart.

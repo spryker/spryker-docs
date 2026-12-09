@@ -1007,35 +1007,16 @@ Get an access token for a company user with customer item numbers. Make sure the
 
 ### 13) Set up the Back Office management pages
 
-Shop operators maintain customer item numbers in the Back Office when running an import is not worth it: correcting a single number a buyer reported, adding a number for a buyer who does not maintain it themselves, or checking which number a company currently uses for a product. The list, create, and edit pages ship with the `ProductExperienceManagement` module, but the Back Office menu is defined per project, so the module's pages stay unreachable until you add a navigation item for them.
+Shop operators can manage customer item numbers directly in the Back Office when a bulk import is unnecessary. For example, they can correct a number reported by a buyer, add a number for a buyer who does not maintain their own numbers, or check which number a company currently uses for a product. The list, create, and edit pages ship with the `ProductExperienceManagement` module, together with the navigation item that makes them reachable. The module's `Communication/navigation.xml` declares **Catalog&nbsp;<span aria-label="and then">></span> Customer Item Numbers** and, below it, the invisible entries for the create and edit pages that the breadcrumbs and page titles use. Zed collects `navigation.xml` from every installed module, so you do not add an entry for these pages to `config/Zed/navigation.xml`.
 
-1. Add the navigation item to `config/Zed/navigation.xml`, inside the `<pages>` element of `<catalog>`:
-
-**config/Zed/navigation.xml**
-
-```xml
-<catalog>
-    <pages>
-        <customer-item-number>
-            <label>Customer Item Numbers</label>
-            <title>Customer Item Numbers</title>
-            <bundle>product-experience-management</bundle>
-            <controller>customer-item-number</controller>
-            <action>index</action>
-            <visible>1</visible>
-        </customer-item-number>
-    </pages>
-</catalog>
-```
-
-2. Rebuild the navigation cache:
+1. Rebuild the navigation cache so the menu picks up the new item:
 
 ```bash
 console navigation:cache:remove
 console navigation:build-cache
 ```
 
-3. Build the Back Office assets:
+2. Build the Back Office assets:
 
 ```bash
 console frontend:zed:build
@@ -1068,7 +1049,20 @@ The pages rely on the following packages:
 
 The first three are `require` dependencies of `spryker-feature/product-experience-management`, so `composer require` installs them with the feature. Install `spryker/product-management` separately if you want the product link to resolve.
 
-To restrict the pages to specific Back Office roles, add an ACL rule for the `product-experience-management` bundle and the `customer-item-number` controller. For details, see [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
+To restrict the pages to specific Back Office roles, add ACL rules for every controller the pages call. One rule covers the pages themselves, but the autocompletes of the create page and of the list filters are served by other controllers, in two other bundles. A role that has only the first rule opens the pages and then gets empty suggestion lists, which makes the create page impossible to complete, because **COMPANY** and **PRODUCT** are required.
+
+<div class="width-100">
+
+| BUNDLE | CONTROLLER | SERVES |
+| --- | --- | --- |
+| `product-experience-management` | `customer-item-number` | The list, the create and edit pages, and the activate and deactivate actions. |
+| `product-experience-management` | `suggest` | The product autocomplete of the create page, and the customer autocomplete at the `customer` owner level. |
+| `company-gui` | `suggest` | The company autocomplete of the create page and of the list filter. |
+| `company-business-unit-gui` | `suggest` | The business unit autocomplete of the create page and of the list filter, at the `company_business_unit` owner level. |
+
+</div>
+
+For details, see [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
 
 The labels, buttons, and messages of the pages come from the Zed translation files of the module, which `console translator:generate-cache` in step 4 already picks up. No glossary entries are needed for the Back Office.
 

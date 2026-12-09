@@ -84,7 +84,7 @@ Shop operators maintain the numbers of any owner in the Back Office, under **Cat
 - Change the number or the status of an existing entry.
 - Activate or deactivate an entry without deleting it.
 
-The owner and the product of a stored entry cannot be changed, because together they identify it. To move a number to another owner or product, deactivate the entry and add a new one. Every change made here sets the source to `back_office` and records the name of the Back Office user who made it.
+The owner and the product of a stored entry cannot be changed, because together they identify it. To move a number to another owner or product, deactivate the entry and add a new one. Every change made in the Back Office sets the source to `back_office` and records the name of the user who made the change.
 
 For details, see [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html).
 
@@ -114,7 +114,7 @@ Guests and customers without a company user get the usual responses and no `cust
 
 ## Import customer item numbers
 
-A shop operator loads customer item numbers in bulk with the `customer-item-number` data importer. The first column identifies the owner, and its content depends on the owner level:
+A shop operator imports customer item numbers in bulk using the `customer-item-number` data importer. The first column identifies the owner, and its content depends on the owner level:
 
 | OWNER LEVEL | `owner` COLUMN | ADDITIONAL COLUMN |
 | --- | --- | --- |

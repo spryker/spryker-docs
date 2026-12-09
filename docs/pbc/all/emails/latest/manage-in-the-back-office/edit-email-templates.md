@@ -61,7 +61,7 @@ The email's page shows who receives the email and which versions exist, so check
 
 ### Reference information: Review an email
 
-![An email's page in the Back Office, with its recipient and sending status at the top and the Versions tab listing a draft and a published version](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/email-page.png)
+![The page of the Customer registration mail in the Back Office, with its recipient, BCC recipient group and sending status at the top and the Versions tab listing a published version for English and a draft for German](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/email-page.png)
 
 The following table describes the tabs of the email's page:
 

@@ -1,7 +1,7 @@
 ---
 title: Emails
 description: Manage Newsletters and email notifications with the Spryker Email module within your Spryker projects.
-last_updated: Jul 22, 2021
+last_updated: Dec 9, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/mailing-notifications-feature-overview
 originalArticleId: 12c026d5-7e62-4361-9f6c-02423aae791c
@@ -38,6 +38,10 @@ The following links provide additional information about the Mail module, plugin
 - `MailTypePlugin` creation and registration—[HowTo: Create and register a `MailTypePlugin`](/docs/pbc/all/emails/latest/howto-create-and-register-a-mailtypeplugin.html)
 - `MailProviderPlugin` general overview and the registration procedure—[HowTo: Create and register a mail provider](/docs/pbc/all/emails/latest/howto-create-and-register-a-mail-provider.html)
 - The tutorial that helps understand the procedure for sending an email—[Tutorial: Sending a mail](/docs/pbc/all/emails/latest/tutorial-sending-an-email.html).
+
+## Email Template Management
+
+Email Template Management lets Back Office users change the transactional emails your shop sends, per store and language, without a deployment: in a code editor or in a visual drag-and-drop builder, with a preview and a test send. For details, see [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview.html).
 
 
 ## Related Developer documents

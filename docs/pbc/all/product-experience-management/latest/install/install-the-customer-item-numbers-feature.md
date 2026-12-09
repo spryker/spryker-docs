@@ -1,7 +1,7 @@
 ---
 title: Install the Customer Item Numbers feature
 description: Learn how to install the Customer Item Numbers feature, which lets B2B buyers find, order, and track products with their own item numbers.
-last_updated: Dec 3, 2026
+last_updated: Dec 9, 2026
 template: feature-integration-guide-template
 ---
 
@@ -1004,6 +1004,75 @@ Get an access token for a company user with customer item numbers. Make sure the
 - The same requests without an access token return no `customerItemNumber` value.
 
 {% endinfo_block %}
+
+### 13) Set up the Back Office management pages
+
+Shop operators maintain customer item numbers in the Back Office when running an import is not worth it: correcting a single number a buyer reported, adding a number for a buyer who does not maintain it themselves, or checking which number a company currently uses for a product. The list, create, and edit pages ship with the `ProductExperienceManagement` module, but the Back Office menu is defined per project, so the module's pages stay unreachable until you add a navigation item for them.
+
+1. Add the navigation item to `config/Zed/navigation.xml`, inside the `<pages>` element of `<catalog>`:
+
+**config/Zed/navigation.xml**
+
+```xml
+<catalog>
+    <pages>
+        <customer-item-number>
+            <label>Customer Item Numbers</label>
+            <title>Customer Item Numbers</title>
+            <bundle>product-experience-management</bundle>
+            <controller>customer-item-number</controller>
+            <action>index</action>
+            <visible>1</visible>
+        </customer-item-number>
+    </pages>
+</catalog>
+```
+
+2. Rebuild the navigation cache:
+
+```bash
+console navigation:cache:remove
+console navigation:build-cache
+```
+
+3. Build the Back Office assets:
+
+```bash
+console frontend:zed:build
+```
+
+{% info_block warningBox "Verification" %}
+
+In the Back Office, go to **Catalog&nbsp;> Customer Item Numbers**. Make sure the following works:
+
+- The list opens and shows the imported numbers from step 7.
+- The owner columns match your owner level: `Company` only for `company`, `Company` and `Business unit` for `company_business_unit`, and `Company` and `Customer` for `customer`.
+- **Add item number** opens the create page, and the **COMPANY** and **PRODUCT** fields return suggestions after you type two characters.
+- **Edit** in a row opens the edit page with the owner and the product shown as text.
+- On the create page, selecting an owner and a product that already have a number shows a green line naming that number, before anything is typed into the item number field. Entering a different number extends the line with what saving would change it to. At the `company_business_unit` and `customer` owner levels, the line appears only once the business unit or the customer is selected too.
+
+{% endinfo_block %}
+
+The pages rely on the following packages:
+
+<div class="width-100">
+
+| PACKAGE | PURPOSE |
+| --- | --- |
+| `spryker/company-gui` | Provides the company autocomplete of the create page and the filter, and the company page the list links to. |
+| `spryker/company-business-unit-gui` | Provides the business unit autocomplete and the business unit page, used at the `company_business_unit` owner level. |
+| `spryker/gui` | Provides the table and the form theme the pages are built with. |
+| `spryker/product-management` | Optional, and not installed with the feature: it is a `suggest` of `spryker-feature/product-experience-management`, not a `require`. Without it, the product SKU in the list is still a link, but the product variant page it points to does not exist. |
+
+</div>
+
+The first three are `require` dependencies of `spryker-feature/product-experience-management`, so `composer require` installs them with the feature. Install `spryker/product-management` separately if you want the product link to resolve.
+
+To restrict the pages to specific Back Office roles, add an ACL rule for the `product-experience-management` bundle and the `customer-item-number` controller. For details, see [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
+
+The labels, buttons, and messages of the pages come from the Zed translation files of the module, which `console translator:generate-cache` in step 4 already picks up. No glossary entries are needed for the Back Office.
+
+For how to work with the pages, see [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html).
 
 ## Install feature frontend
 

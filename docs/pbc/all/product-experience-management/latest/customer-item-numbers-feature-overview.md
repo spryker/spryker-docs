@@ -78,7 +78,7 @@ The permission applies to the whole list of the owner. For example, at the compa
 
 ## Manage customer item numbers in the Back Office
 
-Shop operators maintain the numbers of any owner in the Back Office, under **Catalog&nbsp;> Customer Item Numbers**. The page lists every number of the configured owner level with its product, status, source, and last change, and it can be filtered by company, status, and source. From the list, an operator can do the following:
+Shop operators maintain the numbers of any owner in the Back Office, under **Catalog&nbsp;> Customer Item Numbers**. The page lists every number of the configured owner level with its product, status, source, and last change, and it can be filtered by company, business unit (at the `company_business_unit` owner level), status, and source. From the list, an operator can do the following:
 
 - Add a number for an owner and a product.
 - Change the number or the status of an existing entry.

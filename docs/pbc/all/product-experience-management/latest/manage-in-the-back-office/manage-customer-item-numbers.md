@@ -20,7 +20,7 @@ To start working with customer item numbers, go to **Catalog&nbsp;> Customer Ite
 
 Review the following prerequisites before you start. You can also refer to them as you work through the procedures.
 
-- Your Back Office user needs access to the `product-experience-management` bundle. If you cannot open the page, ask an administrator to add the rule to your role. For details, see [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
+- Your Back Office user needs access to the `product-experience-management` bundle for the pages, and to `company-gui` and `company-business-unit-gui` for the owner suggestions. Without the latter two, the suggestion lists stay empty and the create page cannot be completed. Ask an administrator to add the rules to your role: see [Set up the Back Office management pages](/docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature.html#set-up-the-back-office-management-pages) and [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
 - Review [who shares a list of customer item numbers](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#who-shares-a-list-of-customer-item-numbers) to understand how ownership works. Your shop's *owner level*—company, company business unit, or customer—determines which owner columns appear in the list and which owner fields you must complete. The level is set once during installation and is the same for all lists.
 - Each owner can hold a limited number of customer item numbers. Once the owner reaches it, saving another number fails with `You can save max. <limit> item numbers.`. For details, see [Configure the limit per owner in the Back Office](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#configure-the-limit-per-owner-in-the-back-office).
 
@@ -113,9 +113,9 @@ At the `company_business_unit` and `customer` owner levels, the line names the c
 | COMPANY | Company the number belongs to. Required at all owner levels. |
 | BUSINESS UNIT | Business unit the number belongs to. Required at the `company_business_unit` owner level, and not shown at the other levels. |
 | CUSTOMER | Customer the number belongs to. Required at the `customer` owner level, and not shown at the other levels. A customer who belongs to several business units of the company is offered once. |
-| CUSTOMER ITEM NUMBER | The number the buyer uses for the product. The value can contain up to 255 characters, including letters, digits, spaces, and the following special characters: `- _ . / # + : ( )`. Leading and trailing spaces are removed. Each owner must use a unique customer item number for each product. The uniqueness check is case-insensitive. |
+| CUSTOMER ITEM NUMBER | The number the buyer uses for the product. The value can contain up to 255 characters, including letters, digits, spaces, and the following special characters: `- _ . / # + : ( )`. Leading and trailing spaces are removed. An owner can use a number for only one active product. The check is case-insensitive. |
 | PRODUCT | Concrete product the number points to. Enter at least two characters of a product name or SKU to get suggestions. |
-| STATUS | `Active`: the number is used in the Storefront immediately. `Inactive`: the number is stored but not used. The default value is `Active`. |
+| STATUS | `Active`: the number is used in the Storefront, in search, and in quick order. `Inactive`: the number is stored but not used. The default value is `Active`. |
 
 </div>
 
@@ -134,8 +134,10 @@ The validation rules are the same as on the **Add item number** page. See [Refer
 
 ## Activate or deactivate a customer item number
 
-When you deactivate a customer item number, it is no longer available in the Storefront, catalog search, or quick order. However, the entry remains in the list, allowing you to activate it again later. When a buyer deletes a customer item number in the Storefront, the entry also remains in the list with the status `Inactive`.
+When you deactivate a customer item number, it is no longer available in the Storefront, catalog search, or quick order. However, the entry remains in the list, allowing you to activate it again later. When a buyer deletes a customer item number in the Storefront, the entry also remains in the list with the status `Inactive`, with **Source** `Storefront` and the buyer's name in **Updated by**.
 
-To change the status of a number, click **Activate** or **Deactivate** in its row. Both actions apply immediately, without a confirmation step. The **Source** and **Updated by** values of the entry are set to `Back Office` and your name.
+To change the status of a number, click **Activate** or **Deactivate** in its row. Neither action asks for confirmation. The **Source** and **Updated by** values of the entry are set to `Back Office` and your name. The list shows the new status at once, but the Storefront, search, and quick order follow it only after the publish and synchronization processes finish, which usually takes a few minutes.
+
+You cannot activate a number while the same owner uses it actively on another product. The entry stays inactive, and the page shows `This item number is already used for another product.`. Deactivate the other entry first.
 
 An inactive number does not block the same number on another product of the same owner. Numbers already stored on placed orders are not affected: an order keeps the number that was valid when it was placed.

@@ -1030,7 +1030,7 @@ In the Back Office, go to **Catalog&nbsp;> Customer Item Numbers**. Make sure th
 - The owner columns match your owner level: `Company` only for `company`, `Company` and `Business unit` for `company_business_unit`, and `Company` and `Customer` for `customer`.
 - **Add item number** opens the create page, and the **COMPANY** and **PRODUCT** fields return suggestions after you type two characters.
 - **Edit** in a row opens the edit page with the owner and the product shown as text.
-- On the create page, selecting an owner and a product that already have a number shows a green line naming that number, before anything is typed into the item number field. Entering a different number extends the line with what saving would change it to. At the `company_business_unit` and `customer` owner levels, the line appears only once the business unit or the customer is selected too.
+- On the create page, selecting an owner and a product that already have a number shows a warning that names that number, before anything is typed into the item number field. Entering a different number extends the warning with what saving would change it to. At the `company_business_unit` and `customer` owner levels, the warning appears only once the business unit or the customer is selected too.
 
 {% endinfo_block %}
 
@@ -1042,12 +1042,11 @@ The pages rely on the following packages:
 | --- | --- |
 | `spryker/company-gui` | Provides the company autocomplete of the create page and the filter, and the company page the list links to. |
 | `spryker/company-business-unit-gui` | Provides the business unit autocomplete and the business unit page, used at the `company_business_unit` owner level. |
-| `spryker/gui` | Provides the table and the form theme the pages are built with. |
-| `spryker/product-management` | Optional, and not installed with the feature: it is a `suggest` of `spryker-feature/product-experience-management`, not a `require`. Without it, the product SKU in the list is still a link, but the product variant page it points to does not exist. |
+| `spryker/product-management` | Optional, and not installed with the feature. Without it, the product SKU in the list is still a link, but the product variant page it points to does not exist. |
 
 </div>
 
-The first three are `require` dependencies of `spryker-feature/product-experience-management`, so `composer require` installs them with the feature. Install `spryker/product-management` separately if you want the product link to resolve.
+Install `spryker/product-management` separately if you want the product link to resolve.
 
 To restrict the pages to specific Back Office roles, add ACL rules for every controller the pages call. One rule covers the pages themselves, but the autocompletes of the create page and of the list filters are served by other controllers, in two other bundles. A role that has only the first rule opens the pages and then gets empty suggestion lists, which makes the create page impossible to complete, because **COMPANY** and **PRODUCT** are required.
 
@@ -1064,7 +1063,7 @@ To restrict the pages to specific Back Office roles, add ACL rules for every con
 
 For details, see [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
 
-The labels, buttons, and messages of the pages come from the Zed translation files of the module, which `console translator:generate-cache` in step 4 already picks up. No glossary entries are needed for the Back Office.
+The labels, buttons, and messages of the pages come from the Zed translation files of the module, not from the glossary. They still need `console translator:generate-cache` from step 4, which builds the translation cache they are read from.
 
 For how to work with the pages, see [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html).
 

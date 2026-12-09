@@ -1,7 +1,7 @@
 ---
 title: Resource relationships
 description: Configure and use relationships in API Platform to include related resources.
-last_updated: Jul 31, 2026
+last_updated: Dec 9, 2026
 template: concept-topic-template
 related:
   - title: API Platform
@@ -292,6 +292,7 @@ Glue resolvers may inject Client interfaces (`*ClientInterface`) only. They must
 
 - **Class is not autoloadable.** `RelationshipConfigurationPass` writes a container log warning and silently drops the relationship. Run `composer dump-autoload` and check that the PSR-4 namespace matches the file path.
 - **Class does not implement the interface.** The dispatcher returns an empty list with no error. Confirm the class implements `RelationshipResolverInterface` (or `PerItemRelationshipResolverInterface`).
+- **Resolver returns data the user must not read.** The framework does not apply the `security` expression of the target resource to the result of a resolver. Restrict the result inside the resolver. See [Security](#security).
 - **Resolver throws.** The exception is not caught by the dispatcher — wrap external calls inside the resolver and return `[]` on expected absence rather than letting the exception bubble through.
 
 For tests, treat the resolver as a regular autowired service: unit-test by constructing it directly with stubs, or integration-test the full include path through Codeception API tests. See [Test API Platform resources](/docs/integrations/spryker-api/api-platform/testing.html).
@@ -400,15 +401,44 @@ GET /customers/customer--35?include=addresses
 
 Entries in `included` are sorted by the `includedSortPriority` of each resource type — higher priority appears later, and entries with the same priority are sorted alphabetically by `type`. The default priority is `0`. To override it for a project resource, see [Sort priority for included resources](/docs/integrations/spryker-api/api-platform/resource-schemas.html#sort-priority-for-included-resources).
 
+## Security
+
+An included resource is loaded without a request to its own route, so API Platform does not evaluate its `security` expression. What protects the included data depends on how the include is declared.
+
+**Includes with `uriVariableMappings`.** Before the child provider is called, the framework evaluates the `security` expression of the read operation of the target resource, for each parent resource. When access is denied, the relationship is left out of `relationships` and `included`, and the response for the parent stays unchanged. For example, a guest who is not allowed to read prices gets the product without `concrete-product-prices`:
+
+```bash
+GET /concrete-products/066_23294028?include=concrete-product-prices,concrete-product-availabilities
+```
+
+The response contains `concrete-product-availabilities` only. A direct request to `/concrete-products/066_23294028/concrete-product-prices` returns `403`.
+
+Set `uriTemplate` on the include to the route of the target resource the include corresponds to. The framework uses it to select the operation whose `security` is evaluated. For the selection rules and the expression variables, see [Security of included resources](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#security-of-included-resources).
+
+**Includes with `resolverClass`.** The framework does not check access. The resolver must return only the resources that the current user is allowed to read. Do not rely on the `security` expression of the target resource, and do not rely on the parent being visible to the user: a parent collection can contain items of other users, such as the company users of the same company.
+
+```php
+protected function isAuthenticatedCustomer(?string $customerReference): bool
+{
+    if ($customerReference === null || !$this->hasRequest() || !$this->hasCustomer()) {
+        return false;
+    }
+
+    return $this->getCustomer()->getCustomerReference() === $customerReference;
+}
+```
+
+When you add an include to a resource, request it as a guest and as a user who does not own the data, and compare the result with a direct request to the route of the included resource.
+
 ## How it works
 
 1. **RelationshipProviderDecorator** wraps all providers automatically.
 2. Parses `?include=` parameter from request.
 3. **ApiPlatformRelationshipResolver** loads relationships via container configuration.
-4. **Dispatch:** for relationships configured with `resolverClass`, the resolver is fetched from the container and `resolve()` (or `resolvePerItem()`) is called with the parent resources and request context. Otherwise URI variables are mapped from the parent and passed to the child provider.
+4. **Dispatch:** for relationships configured with `resolverClass`, the resolver is fetched from the container and `resolve()` (or `resolvePerItem()`) is called with the parent resources and request context. Otherwise URI variables are mapped from the parent, the `security` expression of the target operation is evaluated, and, when access is granted, the URI variables are passed to the child provider.
 5. **JsonApiRelationshipNormalizer** builds the JSON:API response with `relationships` and `included` sections.
 
-Providers require no code changes — the system works automatically through decoration.
+Providers require no code changes — the system works automatically through decoration. A provider is called for an include without the `security` check of API Platform, which is why the framework evaluates the expression itself. See [Security](#security).
 
 ## Performance
 

@@ -1,7 +1,7 @@
 ---
 title: Customer Item Numbers feature overview
 description: Let B2B buyers find, order, and track products with their own item numbers next to the seller SKU.
-last_updated: Dec 3, 2026
+last_updated: Dec 9, 2026
 template: concept-topic-template
 ---
 
@@ -76,6 +76,18 @@ After a save or a delete, a message informs the user that the change is applied 
 
 The permission applies to the whole list of the owner. For example, at the company level, an administrator who changes a number changes it for every company user of the company. By default, the permission is assigned to the Admin role of new companies.
 
+## Manage customer item numbers in the Back Office
+
+Shop operators maintain the numbers of any owner in the Back Office, under **Catalog&nbsp;> Customer Item Numbers**. The page lists every number of the configured owner level with its product, status, source, and last change, and it can be filtered by company, business unit (at the `company_business_unit` owner level), status, and source. From the list, an operator can do the following:
+
+- Add a number for an owner and a product.
+- Change the number or the status of an existing entry.
+- Activate or deactivate an entry without deleting it.
+
+The owner and the product of a stored entry cannot be changed, because together they identify it. To move a number to another owner or product, deactivate the entry and add a new one. Every change made in the Back Office sets the source to `back_office` and records the name of the user who made the change.
+
+For details, see [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html).
+
 ## Customer item numbers in orders
 
 When a buyer places an order, the shop stores the customer item number of each order item that is valid at that moment. The stored number does not change later, even when the mapping changes or the order is amended.
@@ -102,7 +114,7 @@ Guests and customers without a company user get the usual responses and no `cust
 
 ## Import customer item numbers
 
-A shop operator loads customer item numbers from the ERP system with the `customer-item-number` data importer. The first column identifies the owner, and its content depends on the owner level:
+A shop operator imports customer item numbers in bulk using the `customer-item-number` data importer. The first column identifies the owner, and its content depends on the owner level:
 
 | OWNER LEVEL | `owner` COLUMN | ADDITIONAL COLUMN |
 | --- | --- | --- |

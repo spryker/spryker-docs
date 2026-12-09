@@ -12,7 +12,7 @@ related:
 
 This document describes how to manage [customer item numbers](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html) in the Back Office.
 
-Customer item numbers also reach the shop in two other ways: a shop operator loads them in bulk with the `customer-item-number` data importer, and company users create, correct, and remove their own numbers on the product details page, one product at a time. The Back Office provides a single list of customer item numbers across all owners. Use it to look up the number a company currently uses for a product, correct an incorrectly imported number, or maintain numbers for buyers who do not manage them themselves. A change you make here applies to the whole list of the owner, so every company user who shares that list sees it.
+Customer item numbers also reach the shop in two other ways: a shop operator [loads them in bulk](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#import-customer-item-numbers) with the `customer-item-number` data importer, and company users create, correct, and remove their own numbers on the product details page, one product at a time. The Back Office provides a single list of customer item numbers across all owners. Use it to look up the number a company currently uses for a product, correct an incorrectly imported number, or maintain numbers for buyers who do not manage them themselves. A change you make here applies to the whole list of the owner, so every company user who shares that list sees it.
 
 To start working with customer item numbers, go to **Catalog&nbsp;> Customer Item Numbers**.
 
@@ -22,6 +22,7 @@ Review the following prerequisites before you start. You can also refer to them 
 
 - Your Back Office user needs access to the `product-experience-management` bundle. If you cannot open the page, ask an administrator to add the rule to your role. For details, see [Create user roles](/docs/pbc/all/user-management/latest/base-shop/manage-in-the-back-office/manage-user-roles/create-user-roles.html).
 - Review [who shares a list of customer item numbers](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#who-shares-a-list-of-customer-item-numbers) to understand how ownership works. Your shop's *owner level*—company, company business unit, or customer—determines which owner columns appear in the list and which owner fields you must complete. The level is set once during installation and is the same for all lists.
+- Each owner can hold a limited number of customer item numbers. Once the owner reaches it, saving another number fails with `You can save max. <limit> item numbers.`. For details, see [Configure the limit per owner in the Back Office](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#configure-the-limit-per-owner-in-the-back-office).
 
 {% info_block infoBox "Owner level in this document" %}
 
@@ -138,8 +139,3 @@ When you deactivate a customer item number, it is no longer available in the Sto
 To change the status of a number, click **Activate** or **Deactivate** in its row. Both actions apply immediately, without a confirmation step. The **Source** and **Updated by** values of the entry are set to `Back Office` and your name.
 
 An inactive number does not block the same number on another product of the same owner. Numbers already stored on placed orders are not affected: an order keeps the number that was valid when it was placed.
-
-## Next steps
-
-- [Configure the maximum number of customer item numbers per owner](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#configure-the-limit-per-owner-in-the-back-office)
-- [Import customer item numbers](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html#import-customer-item-numbers)

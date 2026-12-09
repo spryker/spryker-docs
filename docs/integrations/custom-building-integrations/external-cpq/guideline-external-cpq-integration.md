@@ -1,11 +1,14 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - see which system owns configuration, price, stock and quotes, choose the configurator and quote patterns, and learn the rules that always hold.
-last_updated: Dec 8, 2026
+last_updated: Dec 9, 2026
 template: concept-topic-template
 ---
 
-This guideline shows how to connect an external CPQ to Spryker, where the CPQ keeps the configuration rules and usually the price, while Spryker runs the cart, checkout, and order. It walks through the two key decisions - who renders the configuration UI, and where the quote is negotiated - and helps with the parts that need the least build in Spryker, and the risks to plan for.
+This guideline shows how to connect an external CPQ to Spryker. The CPQ keeps the configuration rules and usually the
+price, and Spryker runs the cart, checkout and order. The guideline walks through the two key decisions: who renders
+the configuration UI, and where the quote is negotiated. For each decision, it names the option that needs the least
+build in Spryker, and the risks to plan for.
 
 ## At a glance
 
@@ -130,15 +133,6 @@ The first decision is **who renders the configuration UI**. Each configurator pa
 
 ### Embedded
 
-The configurator gateway is the Spryker storefront component that sends the buyer to the configurator and receives
-the result. The buyer configures in the CPQ's configurator UI, and the configurator posts a signed, time-stamped result back
-through the browser. Spryker stores the result where the journey started: the product page, a cart line, a wishlist
-item or a shopping-list item. The
-[configuration process flow](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configuration-process-flow-of-configurable-product.html)
-describes the contract that the adapter implements. **Default:** the CPQ vendor or its partner builds and runs the
-adapter on the CPQ side, which needs no build in Spryker. The project builds and runs it when the vendor offers none, on a host of its own; Spryker PaaS can host it next to the
-shop.
-
 {% comment %}
 Diagram source (Mermaid). The SVG is hosted on S3.
 After editing, update the handwritten SVG to match this source,
@@ -167,12 +161,16 @@ flowchart LR
 {% endcomment %}
 ![Embedded configurator pattern: the storefront configurator gateway requests a redirect URL from the CPQ adapter, redirects the buyer to the configurator UI, receives the signed result through the browser, and adds or replaces the line in Zed, which can validate, price and check stock with the CPQ engine](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-embedded-configurator.svg)
 
-### Headless
+The configurator gateway is the Spryker storefront component that sends the buyer to the configurator and receives
+the result. The buyer configures in the CPQ's configurator UI, and the configurator posts a signed, time-stamped result back
+through the browser. Spryker stores the result where the journey started: the product page, a cart line, a wishlist
+item or a shopping-list item. The
+[configuration process flow](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configuration-process-flow-of-configurable-product.html)
+describes the contract that the adapter implements. **Default:** the CPQ vendor or its partner builds and runs the
+adapter on the CPQ side, which needs no build in Spryker. The project builds and runs it when the vendor offers none, on a host of its own; Spryker PaaS can host it next to the
+shop.
 
-The storefront or the Storefront API calls the CPQ server-side for each selection, so the CPQ credentials never reach
-the browser. On commit, Spryker adds the configuration to the cart line. From there, the line behaves like an embedded
-one. When the CPQ provides a Configurator UI and the configuration must call the CPQ from the browser, for example
-for the CPQ's own visualization, use embedded, even when a reason for headless applies.
+### Headless
 
 {% comment %}
 Diagram source (Mermaid). The SVG is hosted on S3.
@@ -194,6 +192,11 @@ flowchart LR
     E -->|Validity, current price, stock<br/>with On-demand validation| Z
 {% endcomment %}
 ![Headless CPQ pattern: the buyer configures through Yves or the Storefront API, which send each selection to the CPQ API server-side and get back the valid options, the completeness, the price and the stock, then add the configured product to the cart in Zed; Zed can validate, price and check stock with the CPQ API and gets back the validity, the current price and the stock](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless.svg)
+
+The storefront or the Storefront API calls the CPQ server-side for each selection, so the CPQ credentials never reach
+the browser. On commit, Spryker adds the configuration to the cart line. From there, the line behaves like an embedded
+one. When the CPQ provides a Configurator UI and the configuration must call the CPQ from the browser, for example
+for the CPQ's own visualization, use embedded, even when a reason for headless applies.
 
 ### Choose the configurator pattern
 

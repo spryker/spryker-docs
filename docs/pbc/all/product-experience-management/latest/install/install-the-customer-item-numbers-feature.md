@@ -1154,11 +1154,11 @@ In the search suggestions, hide the leading line break:
 }
 ```
 
-On the cart page, render the molecule in an element with the `{{ config.name }}__meta-item` class, so that it follows the meta line of the cart item. On the other pages, wrap it in an element of your own, for example `<div class="{{ config.name }}__customer-item-number">`, and add the styles to the component that contains it.
+On the cart page, render the molecule in an element with the `{% raw %}{{ config.name }}{% endraw %}__meta-item` class, so that it follows the meta line of the cart item. On the other pages, wrap it in an element of your own, for example `{% raw %}<div class="{{ config.name }}__customer-item-number">{% endraw %}`, and add the styles to the component that contains it.
 
 #### Pages that render items with an embed
 
-The checkout shipment and summary steps render each item through `{% embed molecule('product-card-item') %}`. Because the embed uses `only`, the molecule cannot read the variables of the page. Read the numbers of all items of the page once, pass the number of the item in the `embed` hash, and render the molecule inside the block that renders the item name:
+The checkout shipment and summary steps render each item through `{% raw %}{% embed molecule('product-card-item') %}{% endraw %}`. Because the embed uses `only`, the molecule cannot read the variables of the page. Read the numbers of all items of the page once, pass the number of the item in the `embed` hash, and render the molecule inside the block that renders the item name:
 
 ```twig
 {% raw %}

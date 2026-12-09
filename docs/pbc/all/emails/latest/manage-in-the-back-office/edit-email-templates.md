@@ -290,8 +290,3 @@ When you save in the HTML editor, the email is checked and every problem is show
 If a published version cannot be rendered when an email is sent, the recipient receives the default email and the problem is logged. An automated email is never dropped because of a content problem.
 
 The visual builder runs its own checks. For details, see [Design emails in the visual builder](/docs/pbc/all/emails/latest/manage-in-the-back-office/design-emails-in-the-visual-builder.html#save-the-design).
-
-## Next steps
-
-- [Design emails in the visual builder](/docs/pbc/all/emails/latest/manage-in-the-back-office/design-emails-in-the-visual-builder.html)
-- [Manage recipient groups](/docs/pbc/all/emails/latest/manage-in-the-back-office/manage-recipient-groups.html)

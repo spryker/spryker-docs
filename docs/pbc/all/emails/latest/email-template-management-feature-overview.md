@@ -179,12 +179,3 @@ Your project can change the values marked "by default". See [Extend the visual e
 ## Projects that keep email content in CMS blocks
 
 The feature ships no migration, because none is needed. A shipped template that renders a CMS block keeps rendering it, and a published version takes precedence over it. In the builder, **Start from the current template** reads the CMS block of such a template in every locale and turns it into a design.
-
-## Next steps
-
-- [Install the Email Template Management feature](/docs/pbc/all/emails/latest/install-the-email-template-management-feature.html)
-- [Edit email templates](/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html)
-- [Design emails in the visual builder](/docs/pbc/all/emails/latest/manage-in-the-back-office/design-emails-in-the-visual-builder.html)
-- [Manage recipient groups](/docs/pbc/all/emails/latest/manage-in-the-back-office/manage-recipient-groups.html)
-- [Extend Email Template Management](/docs/pbc/all/emails/latest/extend-email-template-management.html)
-- [Extend the visual email builder](/docs/pbc/all/emails/latest/extend-the-visual-email-builder.html)

@@ -8,6 +8,8 @@ related:
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html
   - title: Edit email templates
     link: docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html
+  - title: Manage recipient groups
+    link: docs/pbc/all/emails/latest/manage-in-the-back-office/manage-recipient-groups.html
 ---
 
 This document describes how to design a version of an [automated email](/docs/pbc/all/emails/latest/email-template-management-feature-overview.html) in the visual builder. In the builder, you build the body and subject of the email from rows and blocks, translate its texts, and preview it without writing template code.
@@ -282,8 +284,3 @@ The following table describes the common reasons a save is refused:
 | `The design has {count} blocks; at most 100 are allowed.` | Remove blocks, or move shared content into a CMS block. |
 | A syntax error, or a function, filter, or test that is not allowed, in a **Twig code** block | Fix or remove the code in the named block. A function that is not allowed is refused even inside a condition that is never true. |
 | `Your session has ended. Sign in again in another browser tab, then save again here.` | Sign in to the Back Office in another tab, then save again in the builder. Your design is kept. |
-
-## Next steps
-
-- [Edit email templates](/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html)
-- [Manage recipient groups](/docs/pbc/all/emails/latest/manage-in-the-back-office/manage-recipient-groups.html)

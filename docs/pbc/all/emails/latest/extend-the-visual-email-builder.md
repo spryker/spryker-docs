@@ -300,7 +300,7 @@ The converter applies the following rules:
   "rows": [
     { "id": "r1", "columns": [
       { "id": "c1", "blocks": [ { "id": "b1", "type": "text", "properties": { "align": "left" } } ] },
-      { "id": "c2", "blocks": [ { "id": "b2", "type": "image", "properties": { "src": "https://example.com/a.png", "width": "300" } } ] }
+      { "id": "c2", "blocks": [ { "id": "b2", "type": "image", "properties": { "src": "https://cdn.example.com/images/spring-sale-banner", "width": "300" } } ] }
     ] }
   ]
 }
@@ -406,8 +406,3 @@ $mailTemplateEditorTransfer = $mailManagementFacade->getMailTemplateEditor(
 The `MailTemplateEditorTransfer` returns the starting version in `mailTemplateVersion`, with `isSeededFromDefault` and `isShippedSubject`. `design.localeNames` always holds the grid locales of the scope. For a version with a design, `design` also holds the `document`, the `schemaVersion` and the `translations` of those locales; otherwise `document` is `null`. An unknown mail type returns an error. A version ID of another mail type returns the same error as an ID that does not exist. The read therefore reveals nothing about the designs of other mail types.
 
 The builder holds no copy of a server rule. `BuilderController::indexAction()` renders one JSON bootstrap element built by `MailTemplateBuilderBootstrapReader`. It carries the block definitions, the style definitions, the variables, the design, the CMS block names, the rich-text and link-scheme allowlists, and the limits. Change a rule on the server, for example in `MailManagementConfig`, and the builder follows it on the next page load.
-
-## Next steps
-
-- [Design emails in the visual builder](/docs/pbc/all/emails/latest/manage-in-the-back-office/design-emails-in-the-visual-builder.html)
-- [Extend Email Template Management](/docs/pbc/all/emails/latest/extend-email-template-management.html)

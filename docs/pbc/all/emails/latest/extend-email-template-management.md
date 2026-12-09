@@ -10,6 +10,8 @@ related:
     link: docs/pbc/all/emails/latest/install-the-email-template-management-feature.html
   - title: Extend the visual email builder
     link: docs/pbc/all/emails/latest/extend-the-visual-email-builder.html
+  - title: Edit email templates
+    link: docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html
 ---
 
 <style>
@@ -411,8 +413,3 @@ A transactional email is never lost because content authoring went wrong. The fo
 | A store or locale is deleted. | The database cascades the versions of that store or locale and their design rows. Their `mail_template.design.*` glossary keys remain as orphans. |
 
 For the save-time behavior of designed versions, see [Validation](/docs/pbc/all/emails/latest/extend-the-visual-email-builder.html#validation).
-
-## Next steps
-
-- [Extend the visual email builder](/docs/pbc/all/emails/latest/extend-the-visual-email-builder.html)
-- [Edit email templates](/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html)

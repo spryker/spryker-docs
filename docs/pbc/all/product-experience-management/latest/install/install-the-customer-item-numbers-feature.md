@@ -1016,18 +1016,18 @@ If your project overrides one of the following templates, add the include to you
 | MODULE | TEMPLATE | PAGE |
 | --- | --- | --- |
 | ProductDetailPage | `molecules/product-configurator/product-configurator.twig` | Product details page |
-| CatalogPage | `molecules/suggestion-product/suggestion-product.twig` | Search suggestions |
-| QuickOrderPage | `molecules/quick-order-row-partial/quick-order-row-partial.twig` | Quick order row |
+| CatalogPage | `molecules/suggestion-product/suggestion-product.twig` | Search suggestions. See [Font size and colour](#font-size-and-colour). |
+| QuickOrderPage | `molecules/quick-order-row-partial/quick-order-row-partial.twig` | Quick order row. See [Quick order page](#quick-order-page). |
 | ProductSearchWidget | `molecules/products-list/products-list.twig` | Quick order and cart quick add autocomplete |
-| CartPage | `molecules/product-cart-item/product-cart-item.twig`, `molecules/product-cart-items-list/product-cart-items-list.twig`, `templates/page-layout-cart-preview/page-layout-cart-preview.twig` | Cart page and cart preview |
-| CheckoutPage | `views/shipment/shipment.twig`, `views/summary/summary.twig`, `molecules/summary-node/summary-node.twig` | Checkout shipment and summary steps |
+| CartPage | `molecules/product-cart-item/product-cart-item.twig`, `molecules/product-cart-items-list/product-cart-items-list.twig`, `templates/page-layout-cart-preview/page-layout-cart-preview.twig` | Cart page and cart preview. See [Cart page memoization](#cart-page-memoization). |
+| CheckoutPage | `views/shipment/shipment.twig`, `views/summary/summary.twig`, `molecules/summary-node/summary-node.twig` | Checkout shipment and summary steps. See [Pages that render items with an embed](#pages-that-render-items-with-an-embed). |
 | ProductPackagingUnitWidget | `molecules/summary-product-packaging-unit-node/summary-product-packaging-unit-node.twig`, `molecules/summary-product-packaging-unit-node-by-default/summary-product-packaging-unit-node-by-default.twig` | Checkout item rows |
 | ShoppingListPage | `molecules/shopping-list/shopping-list.twig`, `views/print-shopping-list/print-shopping-list.twig` | Shopping list and print view |
 | QuoteRequestPage | `organisms/product-and-shipment-view/product-and-shipment-view.twig` | Quote request details |
 | CustomerPage | `molecules/order-detail-table/order-detail-table.twig`, `molecules/order-table-products/order-table-products.twig` | Order details and order history |
 | SalesReturnPage | `molecules/return-product-item/return-product-item.twig` | Create return |
 
-The following examples show the three patterns that the core templates use.
+The following examples show the patterns that the core templates use. Font and colour, pages that render items with an `embed`, the cart page, and the quick order page need extra steps, which are described after the examples.
 
 On the product details page, render the widget under the SKU:
 
@@ -1065,6 +1065,125 @@ On order pages, show the number stored on the order item:
 } only %}
 {% endraw %}
 ```
+
+#### Font size and colour
+
+The `customer-item-number` molecule renders `<small class="text-secondary">`, so it is smaller than the text around it and does not follow the SKU line of the page. The `customer-item-number-suggestion-product` molecule starts with a `<br>`, which adds an empty line above the number in the search suggestions. To show the number in the same size and colour as the SKU, wrap the molecule in an element that has the typography of the SKU line, and let the `<small>` element inherit it:
+
+```scss
+&__customer-item-number {
+    // Use the typography and the colour of the SKU line of the page.
+    @include typography(label-sm);
+    color: var(--text-secondary);
+
+    small {
+        font: inherit;
+        color: inherit;
+    }
+}
+```
+
+In the search suggestions, hide the leading line break:
+
+```scss
+.customer-item-number-suggestion-product > span > br:first-child {
+    display: none;
+}
+```
+
+On the cart page, render the molecule in an element with the `{{ config.name }}__meta-item` class, so that it follows the meta line of the cart item. On the other pages, wrap it in an element of your own, for example `<div class="{{ config.name }}__customer-item-number">`, and add the styles to the component that contains it.
+
+#### Pages that render items with an embed
+
+The checkout shipment and summary steps render each item through `{% embed molecule('product-card-item') %}`. Because the embed uses `only`, the molecule cannot read the variables of the page. Read the numbers of all items of the page once, pass the number of the item in the `embed` hash, and render the molecule inside the block that renders the item name:
+
+```twig
+{% raw %}
+{% set pageCartItems = [] %}
+{% for shipmentGroup in data.shipmentGroups %}
+    {% set pageCartItems = pageCartItems | merge(shipmentGroup.cartItems) %}
+{% endfor %}
+
+{% set customerItemNumberWidget = findWidget('CustomerItemNumberBatchWidget', [pageCartItems]) %}
+{% set customerItemNumbers = customerItemNumberWidget ? customerItemNumberWidget.customerItemNumbers : [] %}
+
+{% for cartItem in shipmentGroup.items %}
+    {% embed molecule('product-card-item') with {
+        data: {
+            listItem: cartItem,
+        },
+        embed: {
+            customerItemNumber: customerItemNumbers[cartItem.id] | default(null),
+        },
+    } only %}
+        {% block title %}
+            {{ parent() }}
+
+            {% include molecule('customer-item-number', 'ProductExperienceManagement') ignore missing with {
+                data: {
+                    customerItemNumber: embed.customerItemNumber,
+                },
+            } only %}
+        {% endblock %}
+    {% endembed %}
+{% endfor %}
+{% endraw %}
+```
+
+Call the batch widget once with the items of all shipment groups. If you call it for each shipment group, the page sends one request for each group.
+
+#### Cart page memoization
+
+The `product-cart-items-list` molecule memoizes the rendered rows. A memoized row is reused as long as the values of its memo key are unchanged, so a change of a customer item number does not show up in a row that is already cached. Add the number of the item to the list of values the memo key is built from, and pass it to the item in both the widget and the no-widget branches:
+
+```twig
+{% raw %}
+{% set customerItemNumberWidget = findWidget('CustomerItemNumberBatchWidget', [data.cartItems]) %}
+{% set customerItemNumbers = customerItemNumberWidget ? customerItemNumberWidget.customerItemNumbers : [] %}
+
+{# Add the following value to the existing list of memo arguments of the row: #}
+customerItemNumbers[cartItem.id] | default(null),
+
+{# Pass the number to the product-cart-item molecule: #}
+customerItemNumber: customerItemNumbers[cartItem.id] | default(null),
+{% endraw %}
+```
+
+Inside an `embed` of the list, pass `customerItemNumbers` in the `embed` hash and read it as `embed.customerItemNumbers[cartItem.id]`.
+
+#### Quick order page
+
+The `quick-order-row-partial` molecule renders the number in its `productDetails` block. If your project overrides the styles of the quick order row, make sure that the block takes the full width of the row and does not change the height of the row. Otherwise, the product field is no longer on the same line as the merchant, quantity, and price columns. For example:
+
+**src/Pyz/Yves/QuickOrderPage/Theme/default/components/molecules/quick-order-row-partial/quick-order-row-partial.scss**
+
+```scss
+&__product-details {
+    flex: 0 0 100%;
+    padding: 0 rem(12) rem(6);
+}
+```
+
+**src/Pyz/Yves/QuickOrderPage/Theme/default/components/molecules/quick-order-row/quick-order-row.scss**
+
+```scss
+position: relative;
+
+&:has(.quick-order-row-partial__product-details) {
+    margin-bottom: rem(20);
+}
+
+.quick-order-row-partial__product-details {
+    position: absolute;
+    top: 100%;
+    left: rem(4);
+    flex: none;
+    padding: 0;
+    margin-top: rem(-6);
+}
+```
+
+Rebuild the Yves assets after you change the styles. See [Build the frontend](#3-build-the-frontend).
 
 ### 2) Show customer item numbers in the invoice and the order emails
 
@@ -1110,9 +1229,16 @@ console data:import cms-block
 
 ### 3) Build the frontend
 
-The `customer-item-number-form` molecule of the product details page has its own script. Build the Yves assets:
+The `customer-item-number-form` molecule of the product details page has its own script, and the template changes of the previous steps can include styles. Build the Yves assets:
 
 ```bash
+console frontend:yves:build
+```
+
+In an environment where the frontend dependencies are not installed yet, install them first:
+
+```bash
+console frontend:project:install-dependencies
 console frontend:yves:build
 ```
 

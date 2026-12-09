@@ -254,9 +254,10 @@ flowchart LR
 The buyer configures each product in the CPQ, and the cart stores the configuration result. With Configuration
 pricing and Configuration stock, the result carries the price and the stock of the configuration. The buyer then
 sends a request for quote from the cart. A Spryker agent negotiates the request in Spryker: the agent changes the
-price and the quantity, and the negotiated price overrides the configuration price. The agent cannot change a
-configuration. A configuration change goes back to the buyer's cart, and the buyer configures the product again in
-the CPQ. Acceptance turns the request into a locked cart with the negotiated prices.
+price and the quantity, and the negotiated price overrides the configuration price. A configuration change goes back
+to the buyer's cart, and the buyer may configure the product again in the CPQ. Acceptance turns the request into a
+locked cart with the negotiated prices. Checkout places the order from the locked cart. With On-demand validation,
+checkout first validates the configuration with the CPQ.
 
 ### CPQ quote
 

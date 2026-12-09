@@ -1001,6 +1001,7 @@ Get an access token for a company user with customer item numbers. Make sure the
 
 - `GET /concrete-products/011_30775359` returns `"customerItemNumber": "ACME-1001"` in the attributes.
 - `GET /catalog-search-suggestions?q=ACME-1001` returns the mapped product with `customerItemNumber`.
+- `GET /catalog-search?q=ACME&include=abstract-products,concrete-products` and `GET /catalog-search-suggestions?q=ACME&include=abstract-products,concrete-products` return the included `concrete-products` with `customerItemNumber` in the attributes. Include `abstract-products` as well, because `include=concrete-products` alone returns no concrete products.
 - The same requests without an access token return no `customerItemNumber` value.
 
 {% endinfo_block %}

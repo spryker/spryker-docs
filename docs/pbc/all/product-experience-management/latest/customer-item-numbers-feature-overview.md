@@ -107,8 +107,13 @@ The Back Office order pages do not show customer item numbers.
 
 The Storefront API returns and finds customer item numbers for the company user of the access token:
 
-- `GET /catalog-search` and `GET /catalog-search-suggestions` find products by customer item number. Suggested abstract products have the `customerItemNumber` attribute.
-- The `concrete-products` resource has the `customerItemNumber` attribute. The attribute is also set when concrete products are included in a response, for example from cart items or shopping list items.
+- `GET /catalog-search` and `GET /catalog-search-suggestions` find products by customer item number.
+- The `concrete-products` resource has the `customerItemNumber` attribute. The attribute is also set when concrete products are included in a response, for example from cart items or shopping list items. To get the numbers with a search, include the concrete products. Concrete products are related to abstract products, so include both:
+
+  - `GET /catalog-search?q=ACME&include=abstract-products,concrete-products`
+  - `GET /catalog-search-suggestions?q=ACME&include=abstract-products,concrete-products`
+
+  `include=concrete-products` alone returns no concrete products. A concrete product without a mapped number has an empty `customerItemNumber`, and requests without an access token of a company user return no number.
 
 Guests and customers without a company user get the usual responses and no `customerItemNumber` value.
 

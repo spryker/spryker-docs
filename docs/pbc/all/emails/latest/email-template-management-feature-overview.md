@@ -18,6 +18,12 @@ related:
     link: docs/pbc/all/emails/latest/extend-the-visual-email-builder.html
 ---
 
+{% info_block warningBox "Beta" %}
+
+Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
+
+{% endinfo_block %}
+
 The Email Template Management feature lets content managers change transactional emails in the Back Office, without a code change or a deployment. They edit the subject, the HTML body, and the plain-text body of an email, for one store, one locale, or both. Changes can be prepared as drafts and published when they are ready. The Twig templates that ship with the modules stay the default for every email and are never modified.
 
 The feature rests on one rule: the shipped template is the source of truth, and the database stores only deviations from it. A missing or broken deviation falls back to the shipped template, so the email is still sent. With the default configuration, an installed feature that nobody uses sends the same content as before.
@@ -25,6 +31,8 @@ The feature rests on one rule: the shipped template is the source of truth, and 
 ## Mail types
 
 A mail type is one transactional email, such as the order confirmation or the password reset. The module that sends it, or your project, declares the mail type in a declaration file. The `mail-management:scan` console command reads these declarations into a catalogue, which the Back Office lists under **Emails > Automated emails**.
+
+![The Automated emails page in the Back Office, listing every mail type with its scope, status and last change](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/email-template-management-feature-overview/automated-emails.png)
 
 A declaration names the audience of the email, the entities its templates render, its shipped templates, and its subject. Entities are the data an email carries, for example the customer or the order. The audience is **Customer**, **Back Office user**, or **Merchant user**, and it decides how versions are scoped, as described in [Which version a recipient receives](#which-version-a-recipient-receives).
 
@@ -70,6 +78,8 @@ The code editor shows the Back Office rich-text editor for the HTML body, a plai
 
 The visual builder lets an author compose an email from rows, columns, and blocks without writing template code. On save, the server compiles the design into the HTML body, the text body, and the subject of the version. The send path renders the compiled template and never reads the design, so a designed version behaves like a hand-written one when it is sent.
 
+![The visual builder with a heading, a text and a button block in the design and the rendered email in the preview pane](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/email-template-management-feature-overview/visual-builder.png)
+
 The builder ships eight block types: **Heading**, **Text**, **Image**, **Button**, **Divider**, **Spacer**, **CMS block**, and **Twig code**. The **Twig code** block is the escape hatch for loops and conditional content that no other block covers. Your project can add its own block types; see [Extend the visual email builder](/docs/pbc/all/emails/latest/extend-the-visual-email-builder.html).
 
 A template block places a Twig partial that the shipped templates already include, such as the order details of an order confirmation. Your project declares template blocks and lists the mail types each one is offered for, because only those mail types carry the data that the partial renders. A template block has no settings of its own. It renders your project's version of the partial, so a change to that partial updates every design that places the block. The declarations of the Spryker mail types define one template block, **Order details**, for the order confirmation email and the two order amendment emails.
@@ -108,7 +118,7 @@ Shipped templates render inside the layout of the mail type too, so the header a
 
 ## Preview and test send
 
-Preview renders an email for one store and locale, with the HTML and the plain-text versions side by side. It renders unsaved content, so authors check a change before they save it. Preview uses sample data by default. For customers and orders, an author can pick a real record instead, and the preview renders that record's values. The Customer and Sales modules provide these record pickers, and your project can add pickers for other entities.
+Preview renders an email for one store and locale, and the author switches between the HTML and the plain-text version. It renders unsaved content, so authors check a change before they save it. Preview uses sample data by default. For customers and orders, an author can pick a real record instead, and the preview renders that record's values. The Customer and Sales modules provide these record pickers, and your project can add pickers for other entities.
 
 When a version applies to all stores or all locales, the preview renders for a store and locale the author picks. The initial choice comes from **Configuration > Email Templates > Preview** in the Back Office.
 

@@ -14,6 +14,12 @@ related:
     link: docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html
 ---
 
+{% info_block warningBox "Beta" %}
+
+Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
+
+{% endinfo_block %}
+
 This document describes how to install the [Email Template Management feature](/docs/pbc/all/emails/latest/email-template-management-feature-overview.html). The feature lets Back Office users change transactional emails per store and language, in a code editor or in a visual builder, without a deployment. It sends every declared mail type from its published version or, when no version applies, from the shipped template.
 
 The feature is Back Office only. It adds no Storefront component, no Glue API resource, and no Publish and Synchronize resource, so this guide has no frontend section.
@@ -37,12 +43,16 @@ Follow the steps below to install the Email Template Management feature core. Th
 Install the required modules using Composer:
 
 ```bash
-composer require spryker/mail-management:"^1.0.0" spryker/mail-management-extension:"^1.0.0" --update-with-dependencies
+composer require spryker/mail-management:"^0.2.0" --update-with-dependencies
 ```
 
 `spryker/mail-management` raises the minimum versions of the modules it builds on, among them `spryker/mail` ^4.16.0, `spryker/mail-extension` ^1.1.0, `spryker/symfony-mailer` ^1.7.0, `spryker/twig` ^3.36.0, `spryker/gui` ^5.14.0, and `spryker/cms-block` ^3.13.0. The `--update-with-dependencies` option updates them. The editor uses only frontend libraries that `spryker/gui` already ships, so the feature adds no third-party package.
 
-The preview data provider plugins that you register in [Set up behavior](#4-set-up-behavior) ship with `spryker/customer` and `spryker/sales`. Update both modules to the versions that contain `CustomerMailTemplatePreviewDataProviderPlugin` and `OrderMailTemplatePreviewDataProviderPlugin`. Unverified: the minimum versions of `spryker/customer` and `spryker/sales` that contain these plugins; verify them against the release notes of both modules.
+The preview data provider plugins that you register in [Set up behavior](#4-set-up-behavior) ship with `spryker/customer` and `spryker/sales`. If your project does not have `CustomerMailTemplatePreviewDataProviderPlugin` and `OrderMailTemplatePreviewDataProviderPlugin` yet, update both modules:
+
+```bash
+composer update spryker/customer spryker/sales
+```
 
 {% info_block warningBox "Verification" %}
 

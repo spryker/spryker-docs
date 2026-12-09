@@ -36,6 +36,8 @@ To leave the builder, click **Back**. Unsaved changes, including the undo histor
 
 ### Reference information: Open the builder
 
+![The Customise in builder page, with the Blocks tab in the tools column, a heading, a text and a button block in the design, and the email preview on the right](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/design-emails-in-the-visual-builder/visual-builder.png)
+
 The **Customise in builder** page consists of the top bar, the tools column on the left, and the design in the middle.
 
 The following table describes the controls of the top bar:

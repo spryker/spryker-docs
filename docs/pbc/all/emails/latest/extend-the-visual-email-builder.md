@@ -22,6 +22,12 @@ related:
   }
 </style>
 
+{% info_block warningBox "Beta" %}
+
+Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
+
+{% endinfo_block %}
+
 The visual email builder is the block authoring mode of an email template version, next to the code editor. You extend it when your project needs a block that the shipped blocks do not cover, or when a module wants to offer one of its Twig partials as a block.
 
 A design is compiled into Twig when it is saved, and the send path renders only the compiled Twig. So the precedence, layouts, rendering contract and failure behavior described in [Extend Email Template Management](/docs/pbc/all/emails/latest/extend-email-template-management.html) apply to designed versions unchanged. This guide covers what happens before that point: block types, template blocks, conversion of existing templates, the design document, its texts and its validation.

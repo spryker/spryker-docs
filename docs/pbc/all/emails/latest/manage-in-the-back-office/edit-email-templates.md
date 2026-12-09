@@ -33,6 +33,8 @@ To open an email, click **Edit** next to it.
 
 ### Reference information: Find an email
 
+![The Automated emails page in the Back Office, with the store, locale, audience and sending status filters above the list of emails](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/automated-emails.png)
+
 The following table describes the filters and columns of the **List of emails** table:
 
 | ATTRIBUTE | DESCRIPTION |
@@ -59,6 +61,8 @@ The email's page shows who receives the email and which versions exist, so check
 
 ### Reference information: Review an email
 
+![An email's page in the Back Office, with its recipient and sending status at the top and the Versions tab listing a draft and a published version](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/email-page.png)
+
 The following table describes the tabs of the email's page:
 
 | TAB | DESCRIPTION |
@@ -83,6 +87,8 @@ A version is your copy of the email for one store and language. Creating it leav
 The version is created when you save it for the first time. Until then, nothing is stored.
 
 ### Reference information: Create a version
+
+![The Customise page of the Customer registration mail, with the Store, Language, Start from and Name fields and the Continue in HTML editor and Customise in builder buttons](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/create-version.png)
 
 | ATTRIBUTE | DESCRIPTION |
 | --- | --- |
@@ -113,6 +119,8 @@ The version is created when you save it for the first time. Until then, nothing 
 To leave the editor, click **Back**. Changes you have not saved are discarded.
 
 ### Reference information: Change the wording in the HTML editor
+
+![The HTML editor of the Customer registration mail, with the subject and the HTML body in source mode on the Content tab](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/html-editor.png)
 
 The following table describes the attributes you enter and select when editing a version in the HTML editor:
 
@@ -181,6 +189,8 @@ Preview and test sends let you check an email with realistic data before custome
     The message `The test mail was sent.` is displayed.
 
 ### Reference information: Preview an email and send a test
+
+![The Preview and test send page of the Customer registration mail, with the rendered email on the left and the Send a test pane on the right](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates/preview-and-test-send.png)
 
 | ATTRIBUTE | DESCRIPTION |
 | --- | --- |

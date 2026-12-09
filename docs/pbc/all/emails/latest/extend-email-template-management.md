@@ -20,6 +20,12 @@ related:
   }
 </style>
 
+{% info_block warningBox "Beta" %}
+
+Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
+
+{% endinfo_block %}
+
 Email Template Management lets Back Office users change transactional emails without a deployment. The Twig templates your modules ship stay the default and the fallback, and the database stores only the versions that deviate from them. You extend the feature when your project sends its own mail types, needs real records in the preview, brands its emails with a layout, or writes versions in code.
 
 This guide describes the send-time contract, the extension points of the `spryker/mail-management` and `spryker/mail-management-extension` modules, and the behavior you can rely on when something fails. For the concepts, see [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview.html). For block types and designs of the visual builder, see [Extend the visual email builder](/docs/pbc/all/emails/latest/extend-the-visual-email-builder.html).

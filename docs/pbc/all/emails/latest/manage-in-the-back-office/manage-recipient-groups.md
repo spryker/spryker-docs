@@ -49,6 +49,8 @@ To stop one email from sending copies to a group without deleting the group, rem
 
 ## Reference information: Manage recipient groups
 
+![The Recipient groups page in the Back Office, listing a group with its number of addresses and the emails that use it](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/emails/latest/manage-in-the-back-office/manage-recipient-groups/recipient-groups.png)
+
 The following table describes the columns of the **Recipient groups** table. You can search and sort the table by **Name**.
 
 | COLUMN | DESCRIPTION |

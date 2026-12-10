@@ -919,6 +919,8 @@ entries:
                         url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature.html
                       - title: Company Account
                         url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html
+                      - title: Back Office Company Business Unit CSV Import and Export
+                        url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-back-office-company-business-unit-csv-import-and-export-feature.html
                       - title: Company Account + Order Management
                         url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-company-account-order-management-feature.html
                       - title: Company Account + Merchant B2B Contract Requests
@@ -983,6 +985,8 @@ entries:
                 nested:
                   - title: Business on Behalf
                     url: /docs/pbc/all/customer-relationship-management/base-shop/company-account-feature-overview/business-on-behalf-overview.html
+                  - title: Back Office company business unit CSV import and export
+                    url: /docs/pbc/all/customer-relationship-management/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview.html
                   - title: Business Units
                     url: /docs/pbc/all/customer-relationship-management/base-shop/company-account-feature-overview/business-units-overview.html
                   - title: Company Accounts
@@ -1764,6 +1768,8 @@ entries:
 
       - title: Miscellaneous
         nested:
+          - title: Back Office Glossary CSV Import and Export
+            url: /docs/pbc/all/miscellaneous/back-office-glossary-csv-import-and-export-feature-overview.html
           - title: Spryker Core feature overview
             url: /docs/pbc/all/miscellaneous/spryker-core-feature-overview/spryker-core-feature-overview.html
             nested:
@@ -1786,6 +1792,8 @@ entries:
             nested:
               - title: Install features
                 nested:
+                  - title: Back Office Glossary CSV Import and Export
+                    url: /docs/pbc/all/miscellaneous/install-and-upgrade/install-features/install-the-back-office-glossary-csv-import-and-export-feature.html
                   - title: Permissions
                     url: /docs/pbc/all/miscellaneous/install-and-upgrade/install-features/install-the-permissions-feature.html
                   - title: Queue Data Import
@@ -3064,6 +3072,8 @@ entries:
 
                   - title: Alternative Products
                     url: /docs/pbc/all/product-information-management/base-shop/feature-overviews/alternative-products-feature-overview.html
+                  - title: Back Office Category CSV Import and Export
+                    url: /docs/pbc/all/product-information-management/base-shop/feature-overviews/back-office-category-csv-import-and-export-feature-overview.html
                   - title: Catalog feature overview
                     url: /docs/pbc/all/product-information-management/base-shop/feature-overviews/catalog-feature-overview.html
                   - title: Category Management
@@ -3115,6 +3125,8 @@ entries:
                         url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-approval-process-shipment-feature.html
                       - title: Category Filters
                         url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-category-filters-feature.html
+                      - title: Back Office Category CSV Import and Export
+                        url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-back-office-category-csv-import-and-export-feature.html
                       - title: Category Image
                         url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-category-image-feature.html
                       - title: Category Management

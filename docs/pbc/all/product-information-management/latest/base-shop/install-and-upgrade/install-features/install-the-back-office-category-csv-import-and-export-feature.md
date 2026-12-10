@@ -38,7 +38,29 @@ Make sure the following modules have been installed:
 
 {% endinfo_block %}
 
-### 2) Set up transfer objects
+### 2) Set up configuration
+
+The URLs the import generates for a category take their locale prefix from `ProductExperienceManagementConfig::isFullLocaleNamesInCategoryUrlEnabled()`, which mirrors `CategoryConfig::isFullLocaleNamesInUrlEnabled()` of the Back Office. The default is `false`, the prefix is the language code, for example `/de/`. If your project returns `true` from the `Category` method, return `true` from the `ProductExperienceManagement` method as well, so that the import and the Back Office generate the same URLs:
+
+**src/Pyz/Zed/ProductExperienceManagement/ProductExperienceManagementConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\ProductExperienceManagement;
+
+use SprykerFeature\Zed\ProductExperienceManagement\ProductExperienceManagementConfig as SprykerFeatureProductExperienceManagementConfig;
+
+class ProductExperienceManagementConfig extends SprykerFeatureProductExperienceManagementConfig
+{
+    public function isFullLocaleNamesInCategoryUrlEnabled(): bool
+    {
+        return true;
+    }
+}
+```
+
+### 3) Set up transfer objects
 
 Generate the transfer objects:
 
@@ -59,9 +81,9 @@ Make sure the following transfer objects exist:
 
 {% endinfo_block %}
 
-### 3) Register the category schema plugin
+### 4) Register the category schema plugin
 
-The engine learns about the *category-csv-import* job type from the schema plugin registered in the `DataExchange` dependency provider. Without this registration, the type is not offered when creating an import job and the export page does not list its jobs. Add the plugin next to the product schema plugins when the project uses them.
+The engine learns about the *category-csv-import* job type from the schema plugin registered in the `DataExchange` dependency provider. The registration in `getImportSchemaPlugins()` adds the type to the **Type** field of the job form. The registration in `getExportSchemaPlugins()` makes its jobs exportable; for a type without it, the export fails with `No export schema plugin found for job type "category-csv-import".` Add the plugin next to the product schema plugins when the project uses them.
 
 <div class="width-100">
 
@@ -105,7 +127,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
 }
 ```
 
-To ship an import job of the new type with the project, add a row with the `category-csv-import` type to `data/import/common/common/import_job.csv` and run `console data:import:import-job`. See [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#5-import-data).
+To ship an import job of the new type with the project, add a row with the `category-csv-import` type to `data/import/common/common/import_job.csv` and run `console data:import:import-job`. See [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#import-data).
 
 {% info_block warningBox "Verification" %}
 

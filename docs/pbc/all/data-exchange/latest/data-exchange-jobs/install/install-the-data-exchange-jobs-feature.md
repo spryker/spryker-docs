@@ -24,7 +24,7 @@ The Configuration feature is needed only to change the run retention and the err
 ### 1) Install the required modules
 
 ```bash
-composer require spryker/data-exchange:"{{page.release_tag}}" spryker/data-exchange-extension:"{{page.release_tag}}" --update-with-dependencies
+composer require spryker/data-exchange:"^0.8.0" spryker/data-exchange-extension:"^1.0.0" --update-with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -138,7 +138,7 @@ The following settings are defined in `Spryker\Zed\DataExchange\DataExchangeConf
 | `IMPORT_MAX_FILE_SIZE_MB` | `50` | Maximum size of an uploaded CSV file in megabytes. |
 | `IMPORT_JOB_RUNS_PER_INVOCATION` | `1` | Number of pending import job runs one `import:job:run` invocation processes, oldest first, before the process exits. The invocation stops earlier when no pending run is left. Must be `1` or greater; the command throws an exception otherwise. |
 | `IMPORT_JOB_RUN_ERROR_ROW_LIMIT` | `1000` | Maximum number of error rows stored per import job run. Rejected rows past the limit are counted in the failed line counter and in `number_of_omitted_error_rows` of the run but not stored; errors without a row number are always stored. Must be `1` or greater; a run fails with an exception otherwise. Back Office users can override the value in **Import Job Run Error Row Limit**. The value is read from the configuration, so after `configuration:sync` the schema default or the Back Office value applies, and the constant applies only until the sync. |
-| `IMPORT_ERROR_DISPLAY_THRESHOLD` | `10` | Maximum number of import errors displayed inline on the import job run detail page. When a run produces more errors than this threshold, the errors are offered as a downloadable summary instead. |
+| `IMPORT_ERROR_DISPLAY_THRESHOLD` | `10` | Maximum number of import errors displayed inline on the import job run detail page. When a run has more stored errors than this threshold, they are offered as a downloadable CSV file instead. |
 | `IMPORT_FILE_DOWNLOAD_CHUNK_SIZE` | `1048576` (1 MiB) | Number of bytes read from the import file system and sent to the browser in one step when a Back Office user downloads the original file of an import job run. A download needs about this much memory, whatever the size of the file. A value below `1` is treated as `1`. |
 | `getAllowedMimeTypesWithExtensions()` | `text/csv`, `text/plain` | MIME types accepted by the upload form. |
 | `IMPORT_JOB_RUN_LEASE_DURATION_IN_MINUTES` | `5` | How long a worker holds an import job run after claiming it. The lease is renewed after every batch; once it expires, another worker can reclaim the run. Must exceed the longest time between two renewals: the pre-processors plus the first batch, or any later batch. If one batch can take longer, raise the lease or lower `IMPORT_CSV_BATCH_SIZE`. |
@@ -424,7 +424,7 @@ Add the following entry to the Back Office navigation:
 Build the navigation cache:
 
 ```bash
-console navigation:cache:remove
+console navigation:build-cache
 ```
 
 {% info_block warningBox "Verification" %}
@@ -467,7 +467,7 @@ Execute the following and verify it completes without errors:
 console import:job:run
 ```
 
-The command prints `Processing next pending import job run...` before every attempt to claim a run, `No pending import job run left.` when the queue is empty, and `Done. Processed N import job run(s).`, and exits with code 0. It claims and processes up to `IMPORT_JOB_RUNS_PER_INVOCATION` claimable runs (default 1), oldest first; when no run is claimable, nothing is processed. After a run, the `claimed_by`, `lease_expires_at`, and `attempt_count` columns of the run are filled in `spy_import_job_run`.
+The command prints `Processing next pending import job run...` before every attempt to claim a run, `No pending import job run left.` when no run is claimable or another worker claimed the run first, and `Done. Processed N import job run(s).`, and exits with code 0. It claims and processes up to `IMPORT_JOB_RUNS_PER_INVOCATION` claimable runs (default 1), oldest first; when no run is claimable, nothing is processed. After a run, the `claimed_by`, `lease_expires_at`, and `attempt_count` columns of the run are filled in `spy_import_job_run`.
 
 Execute the following:
 
@@ -509,10 +509,10 @@ The bound exists because PHP releases the memory a run leaves behind only when t
 Verify that the scheduler configuration is loaded:
 
 ```bash
-console scheduler:setup
+console scheduler:list
 ```
 
-Check that `import-job-run` and `import-job-prune` appear in the list of scheduled jobs.
+Make sure that `import-job-run` and `import-job-prune` appear in the list of scheduled tasks.
 
 {% endinfo_block %}
 
@@ -532,7 +532,7 @@ Log in to the Back Office, open the page of an import job run, and make sure tha
 
 ### 9) Build the Back Office frontend
 
-The **Export** page ships a JavaScript entry point. Build the Back Office frontend to publish it:
+The **Create Import Job** page and the **Export** page ship frontend entry points, and the **Options** tab of the job form uses the tab script of `spryker/gui`. Build the Back Office frontend to publish them:
 
 ```bash
 console frontend:zed:build

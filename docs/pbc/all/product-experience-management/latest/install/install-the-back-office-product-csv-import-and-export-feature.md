@@ -93,7 +93,7 @@ class ProductExperienceManagementConfig extends SprykerProductExperienceManageme
 }
 ```
 
-The engine settings, such as the batch size, the maximum upload size, and the number of errors shown inline, are defined in `DataExchangeConfig`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#2-set-up-configuration).
+The engine settings, such as the batch size, the maximum upload size, and the number of errors shown inline, are defined in `DataExchangeConfig`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#set-up-configuration).
 
 ### 3) Set up transfer objects
 
@@ -163,7 +163,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
 }
 ```
 
-To ship a job per type with the project, add the jobs to `data/import/common/common/import_job.csv` with the configuration `{"prices":{"price_format":"."}}`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#5-import-data). A job seeded without a price format reads prices in cents.
+To ship a job per type with the project, add the jobs to `data/import/common/common/import_job.csv` with the configuration `{"prices":{"price_format":"."}}`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#import-data). A job seeded without a price format reads prices in cents.
 
 {% info_block warningBox "Verification" %}
 

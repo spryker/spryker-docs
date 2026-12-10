@@ -21,7 +21,7 @@ For the import and export workflow, the template download, and the error handlin
 
 ## Import file structure
 
-To check the expected file structure, download the template of the import job or export the existing business units. The exported file uses the same structure as the import file and lists parent business units before their children, so it imports back unchanged.
+To check the expected file structure, download the template of the import job or export the existing business units. The exported file uses the same structure as the import file and lists parent business units before their children, so it imports back unchanged, as long as every company, business unit, and address has a code.
 
 Each CSV row describes one business unit. A row with a new *Company Code* creates the company, a row with a new *Business Unit Code* creates the business unit, and a row with an existing code updates it. Codes match regardless of case: a code that differs from a stored code, or from a code of an earlier row of the file, only in case is rejected, and the error names the spelling to use. For example, when the shop has the business unit `nordwind-hq`, a row with `NORDWIND-HQ` is rejected and does not create a second business unit.
 
@@ -33,8 +33,8 @@ An empty cell clears the value of an optional field. A required field cannot be 
 | --- | --- |
 | *Company Code* | Required. Creates the company or updates it. |
 | *Company Name* | Required for a new company. At most 100 characters. |
-| *Company Status* | `pending`, `approved`, or `denied`. Cannot be empty. |
-| *Active* | `yes` or `no`. Cannot be empty. |
+| *Company Status* | `pending`, `approved`, or `denied`. Cannot be empty. A new company created from a file without the column gets `pending`. |
+| *Active* | `yes` or `no`. Cannot be empty. A new company created from a file without the column is inactive. |
 | *Business Unit Code* | Required. Creates the business unit or updates it. A business unit belongs to one company and cannot move to another one. |
 | *Business Unit Name* | Required for a new business unit. At most 100 characters. |
 | *Parent Business Unit Code* | A business unit of the same company that exists in the shop or in an earlier row of the file. An empty cell removes the parent. When the stored parent has no code, for example because it was created in the Back Office, an empty cell is rejected and the parent stays. To keep such a parent, remove the column from the file. |
@@ -45,7 +45,7 @@ An empty cell clears the value of an optional field. A required field cannot be 
 | *Address Code ({n})* | Required for every address group that has a value. An address belongs to one company. A code without the other address cells links an existing address of the company to the business unit. |
 | *Address Country ({n})*, *Address Street ({n})*, *Address Zip Code ({n})*, *Address City ({n})* | Required for a new address and cannot be emptied for an existing one. The country is an ISO-2 code, the zip code has at most 10 characters. |
 | *Address Number ({n})*, *Address Addition ({n})*, *Address Comment ({n})* | Optional. |
-| *Address Labels ({n})* | Optional. The names of existing address labels, separated by `;`. The labels of the file replace the labels of the address, and an empty cell removes them, as in the Back Office. |
+| *Address Labels ({n})* | Optional. The names of existing address labels, separated by `;`. The labels of the file replace the labels of the address, and an empty cell removes them, as in the Back Office. Labels and address values belong to the address: when several rows name the same address, the last row wins, so repeat the labels in every row that names a shared address. |
 
 </div>
 
@@ -53,10 +53,13 @@ A row links every address of its address groups to the business unit. The import
 
 The following file creates a company with a headquarters and a sales business unit that shares the Berlin address of the headquarters:
 
-| COMPANY CODE | COMPANY NAME | COMPANY STATUS | ACTIVE | BUSINESS UNIT CODE | BUSINESS UNIT NAME | PARENT BUSINESS UNIT CODE | ADDRESS CODE (1) | ADDRESS COUNTRY (1) | ADDRESS STREET (1) | ADDRESS ZIP CODE (1) | ADDRESS CITY (1) | ADDRESS LABELS (1) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| nordwind | Nordwind GmbH | approved | yes | nordwind-hq | Nordwind Headquarters | | nordwind-berlin | DE | Torstraße 1 | 10119 | Berlin | billing |
-| nordwind | Nordwind GmbH | approved | yes | nordwind-sales | Nordwind Sales | nordwind-hq | nordwind-berlin | | | | | billing |
+```csv
+Company Code,Company Name,Company Status,Active,Business Unit Code,Business Unit Name,Parent Business Unit Code,Address Code (1),Address Country (1),Address Street (1),Address Zip Code (1),Address City (1),Address Labels (1)
+nordwind,Nordwind GmbH,approved,yes,nordwind-hq,Nordwind Headquarters,,nordwind-berlin,DE,Torstraße 1,10119,Berlin,contact person
+nordwind,Nordwind GmbH,approved,yes,nordwind-sales,Nordwind Sales,nordwind-hq,nordwind-berlin,,,,,contact person
+```
+
+The label `contact person` exists in the demo data; the labels of your shop are listed under **Customers&nbsp;> Company Unit Address Labels**.
 
 ## Row and file errors
 
@@ -84,9 +87,9 @@ The Back Office plugins of the company form do not run: no default business unit
 
 ## Export
 
-The export writes one row per business unit of the shop, parents before their children, with the columns of the job's schema: the company of the business unit, the code of its parent, its contact data, and its addresses with their labels. The exported file can be imported again without errors and without changes.
+The export writes one row per business unit of the shop, parents before their children, with the columns of the job's schema: the company of the business unit, the code of its parent, its contact data, and its addresses with their labels. The exported file can be imported again without errors and without changes, as long as every company, business unit, and address has a code.
 
-The Back Office does not show or set the codes of companies, business units, and addresses. A business unit created in the Back Office or on the Storefront has no code, so it is exported with an empty *Business Unit Code*, and its children with an empty *Parent Business Unit Code*. When such a file is imported again, the rows of these business units and of the business units under them are rejected, and the other rows are imported.
+The Back Office does not show or set the codes of companies, business units, and addresses, so the ones created in the Back Office or on the Storefront are exported with empty codes. When such a file is imported again, the following rows are rejected, and the other rows are imported: every row of a company without a code, the row of a business unit without a code and the rows of its direct child business units, whose *Parent Business Unit Code* is empty, and every row that lists an address without a code. Entities are matched by code only: a code entered into an empty code cell creates a new company, business unit, or address instead of updating the existing one.
 
 {% info_block infoBox "Known limitation" %}
 

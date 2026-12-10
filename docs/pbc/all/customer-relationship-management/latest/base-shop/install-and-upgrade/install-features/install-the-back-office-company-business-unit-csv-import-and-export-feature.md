@@ -180,7 +180,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
 }
 ```
 
-To ship an import job of the new type with the project, add a row with the `company-business-unit-csv-import` type to `data/import/common/common/import_job.csv` and run `console data:import:import-job`. See [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#5-import-data).
+To ship an import job of the new type with the project, add a row with the `company-business-unit-csv-import` type to `data/import/common/common/import_job.csv` and run `console data:import:import-job`. See [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#import-data).
 
 {% info_block warningBox "Verification" %}
 

@@ -22,7 +22,7 @@ The schema plugin implements `ImportSchemaPluginInterface` from the `DataExchang
 | METHOD | RETURNS |
 | --- | --- |
 | `getType()` | The unique job type. Back Office users pick it in the **Type** field when creating an import job, and the engine uses it to find the plugin for a run. |
-| `getSchema()` | The columns of the file: for every column, the header as it appears in the file (`property_name_in_file`) and the system property name the import steps work with (`system_property_name`). The optional key `'is_required' => true` marks a column every file must have. A file without it is rejected before any row is read. |
+| `getSchema()` | The columns of the file: for every column, the header as it appears in the file (`property_name_in_file`) and the system property name the import steps work with (`system_property_name`). The optional key `'is_required' => true` marks a column every file must have. A file without it is rejected before any row is read. Use the key on a header without placeholders. It checks the header, not the cells: the step validates the value, as the email check in section 2 does. |
 | `getImportSteps()` | The import steps in processing order. |
 | `getPlaceholderProvider()` | The values of the placeholders used in the column headers; see [Placeholders in column headers](#placeholders-in-column-headers). |
 
@@ -139,7 +139,7 @@ An import step implements `ImportStepInterface`: `executeBatch()` receives every
 | `ImportStepErrorTransfer` (`csvRowNumber`, `errorMessage`) | Reports that a row failed. The engine stores the error with the row number and counts the row as failed. |
 | `ImportPublishEventTransfer` (`eventName`, `entityId`) | Asks the engine to trigger a publish event for an entity after the current batch has passed through every step. |
 
-`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number in the file, and each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none.
+`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number in the file, and each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none. Placeholder values in the system property names are lowercase, with `-` replaced by `_`: the header `Name (de_DE)` reaches the step as `name.de_de`.
 
 **src/Pyz/Zed/CustomerDataExchange/Business/ImportStep/CustomerCsvImportStep.php**
 
@@ -334,7 +334,7 @@ The values are stored on the job as `{stepKey: {configurationKey: value}}` and p
 | A job with the same reference exists. | An import job with the reference "%s" already exists. Choose a different name. |
 | The job type has no schema plugin, and the job has no column definition. | No schema found for job type "%s". |
 
-`%s` in a configuration message is `stepKey.configurationKey`, for example `prices.price_format`.
+In *Step "%s" has no configuration for this job type.* and *Configuration of step "%s" must be an object.*, `%s` is the step key, for example `prices`. In *Configuration "%s" does not exist for this job type.* and *Configuration "%s" is required.*, it's `stepKey.configurationKey`, for example `prices.price_format`. *Value "%s" is not allowed for configuration "%s".* names the rejected value first.
 
 ## 4. Register the schema plugin
 
@@ -360,6 +360,7 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     {
         return [
             new ProductCsvSchemaPlugin(),
+            // ... the other schema plugins of the project
             new CustomerCsvImportSchemaPlugin(),
         ];
     }
@@ -371,7 +372,8 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     {
         return [
             new ProductCsvSchemaPlugin(),
-            new CustomerCsvImportSchemaPlugin(),
+            // ... the other schema plugins of the project
+            new CustomerCsvImportSchemaPlugin(), // only when the plugin implements ExportSchemaPluginInterface, see section 3
         ];
     }
 }
@@ -379,11 +381,11 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
 
 Register the plugin in `getExportSchemaPlugins()` only if it implements `ExportSchemaPluginInterface` (section 3).
 
-The same dependency provider offers two optional hooks that run once per import run, before and after the rows are processed: `getImportPreProcessorPlugins()` with `ImportPreProcessorPluginInterface` and `getImportPostProcessorPlugins()` with `ImportPostProcessorPluginInterface`. Both receive the `ImportJobRunTransfer` of the run. Post-processors run only when the run finished, not when it failed with an exception or was taken over by another worker.
+The same dependency provider offers two optional hooks that run once per import run, before and after the rows are processed: `getImportPreProcessorPlugins()` with `ImportPreProcessorPluginInterface` and `getImportPostProcessorPlugins()` with `ImportPostProcessorPluginInterface`. Both receive the `ImportJobRunTransfer` of the run. Post-processors run only when the run finished, not when it failed with an exception or was taken over by another worker. The plugins run for the runs of every job type, and `ImportJobRunTransfer` doesn't carry the type: a plugin for one type reads the job by its `importJobReference` with `DataExchangeFacade::getImportJobCollection()` and returns early for the other types.
 
 ## 5. Verify the new type
 
-1. In the Back Office, go to **Import & Export&nbsp;> Import** and click **Create Import Job**. Make sure that **customers-csv-import** is offered in the **Type** field, and create a job with it. To ship the job with the project instead, add a row for it to `data/import/common/common/import_job.csv` and run `console data:import:import-job`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#5-import-data).
+1. In the Back Office, go to **Import & Export&nbsp;> Import** and click **Create Import Job**. Make sure that **customers-csv-import** is offered in the **Type** field, and create a job with it. To ship the job with the project instead, add a row for it to `data/import/common/common/import_job.csv` and run `console data:import:import-job`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#import-data).
 2. In the job row, click **Create Run**. Under *Step 1: Download Template*, click **Download CSV Template**. The file contains one header row with the columns of `getSchema()`.
 3. Fill in a few rows, upload the file under *Step 2: Upload Filled CSV* with **Upload & Queue Import**, and process the run:
 

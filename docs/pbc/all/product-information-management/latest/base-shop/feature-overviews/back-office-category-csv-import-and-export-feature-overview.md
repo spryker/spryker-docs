@@ -34,14 +34,14 @@ An empty cell clears the value of an optional field. A required field cannot be 
 | --- | --- |
 | *Category Code* | Required. Creates the category or updates it. |
 | *Parent Category Code* | The parent must exist in the shop or in an earlier row of the file. A shop has one root category: an empty cell is accepted only for the root category itself, or for a new category when the shop has no root yet. Every other category names its parent, for example the root category of the shop. A changed parent moves the category and its subtree, including their URLs. |
-| *Additional Parent Category Codes* | Optional, category codes separated by `;`. Every additional parent creates a second node of the category under that parent. An empty cell removes the additional parents of the category. |
+| *Additional Parent Category Codes* | Optional, category codes separated by `;`. Every additional parent creates a second node of the category under that parent. An empty cell removes the additional parents of the category. When an additional parent is removed, the categories placed under the removed node move under the former additional parent. |
 | *Stores* | Store names separated by `;`. A store must exist and the parent category must be assigned to it. An empty cell removes every store of the category, as in the Back Office, and a new category gets no stores. Without the column, a new category inherits the stores of the parent and an existing category keeps its stores. A filled cell sets the stores of this category only, the import does not propagate the change down the tree as the Back Office does: when you remove a store from a parent, or move a category under a parent with fewer stores, remove that store from the child categories in their own rows as well. |
 | *Template* | Required when the column is in the file. The name of a category template. Without the column, a new category gets *Catalog (default)*. |
-| *Active*, *In Menu*, *Clickable*, *Searchable* | `yes` or `no`. Cannot be empty: no value is assumed for an empty cell. To keep the current value, remove the column from the file. |
+| *Active*, *In Menu*, *Clickable*, *Searchable* | `yes` or `no`. Cannot be empty: no value is assumed for an empty cell. To keep the current value, remove the column from the file. A new category created from a file without the column gets `no`. |
 | *Sort Order* | A whole number: the order of the category under its parent. Cannot be empty. To keep the current value, remove the column from the file. |
 | *Name ({locale})* | Required in every locale of the shop for a new category, and cannot be emptied for an existing one. Another category on the same level must not have the same name in any locale. |
 | *Meta Title ({locale})*, *Meta Description ({locale})*, *Meta Keywords ({locale})* | Optional. An empty cell clears the value. |
-| *Image Small ({image_locale}-{sort_order})*, *Image Large ({image_locale}-{sort_order})* | Optional, absolute `http` or `https` URLs. Each sort order is one image of the `default` image set of the locale. The images of a locale named in the row replace that locale's `default` set as a whole. The locale `Default` fills the `default` set of every locale whose image cells are empty. When every image cell of a locale is empty and the `Default` cells too, the `default` set of the locale is emptied. Without image columns for a locale, its images are kept, unless the row has filled *Default* image cells: they replace the `default` set of that locale as well. |
+| *Image Small ({image_locale}-{sort_order})*, *Image Large ({image_locale}-{sort_order})* | Optional, absolute `http` or `https` URLs. Each sort order is one image of the `default` image set of the locale. The images of a locale named in the row replace that locale's `default` set as a whole. The locale `Default` fills the `default` set of every locale whose image cells are empty. When every image cell of a locale is empty and the `Default` cells too, the `default` set of the locale is emptied. Without image columns for a locale, its images are kept, unless the row has filled *Default* image cells: they replace the `default` set of that locale as well. When only one size of an image is filled, both sizes get its URL. |
 
 </div>
 
@@ -49,12 +49,13 @@ When the same code appears in several rows of a file, every row is applied in fi
 
 The following file creates a small tree under an existing category and assigns `watches` to a second parent:
 
-| CATEGORY CODE | PARENT CATEGORY CODE | ADDITIONAL PARENT CATEGORY CODES | STORES | ACTIVE | IN MENU | SORT ORDER | NAME (DE-DE) | NAME (EN-US) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| outdoor | demoshop | | DE;AT | yes | yes | 50 | Outdoor | Outdoor |
-| tents | outdoor | | DE;AT | yes | yes | 10 | Zelte | Tents |
-| campaigns | demoshop | | DE;AT | yes | no | 10 | Aktionen | Campaigns |
-| watches | outdoor | campaigns | DE;AT | yes | yes | 20 | Outdoor-Uhren | Outdoor watches |
+```csv
+Category Code,Parent Category Code,Additional Parent Category Codes,Stores,Active,In Menu,Clickable,Searchable,Sort Order,Name (DE-DE),Name (EN-US)
+outdoor,demoshop,,DE;AT,yes,yes,yes,yes,50,Outdoor,Outdoor
+tents,outdoor,,DE;AT,yes,yes,yes,yes,10,Zelte,Tents
+campaigns,demoshop,,DE;AT,yes,no,yes,yes,10,Aktionen,Campaigns
+watches,outdoor,campaigns,DE;AT,yes,yes,yes,yes,20,Outdoor-Uhren,Outdoor watches
+```
 
 ## Row and file errors
 
@@ -75,7 +76,7 @@ The header of the file is validated once before the first batch, as for every Da
 
 ## Import steps
 
-The job type runs three steps per batch of rows. The validation step applies the rules above and keeps the rejected rows from the other steps. The write step rejects a row whose URL is already used by another page. It writes each remaining row in its own database transaction, directly and without the category facade, like the category data import of a deployment: the category with its localized attributes, the store assignments, the main node and the nodes under the additional parents with the closure table, and the URLs of the node and of its subtree in every locale. The image step then writes the `default` image sets of the rows that have image columns, for the whole batch, as the product image steps do. The Back Office plugins of the category form do not run: the store assignments of the children are not changed with the parent. A changed URL leaves a permanent redirect from the old one, as in the Back Office. The steps collect the Publish and Synchronize events of the written categories, their ancestors and descendants, of a new root category, of the URLs, of the category images, and of the products assigned to a moved subtree; the engine triggers them after the batch, so the Storefront receives the categories while the run is still going.
+The job type runs three steps per batch of rows. The validation step applies the rules above and keeps the rejected rows from the other steps. The write step rejects a row whose URL is already used by another page. It writes each remaining row in its own database transaction, directly and without the category facade, like the category data import of a deployment: the category with its localized attributes, the store assignments, the main node and the nodes under the additional parents with the closure table, and the URLs of the node and of its subtree in every locale. The image step then writes the `default` image sets of the rows that have image columns, for the whole batch, as the product image steps do. The Back Office plugins of the category form do not run: the store assignments of the children are not changed with the parent. A changed URL leaves a permanent redirect from the old one, as in the Back Office. The steps collect the Publish and Synchronize events of the written categories, their ancestors and descendants, of a new root category, of the URLs, of the category images, and of the products assigned to a moved subtree; the engine triggers them after the batch, so the Storefront receives the categories while the run is still going. The engine turns the entity events off for the run, so the listeners that react to entity events only do not run: the category data in the product search documents and the navigation links to category URLs are not updated by the import. To republish them, run `console publish:trigger-events` for the affected resources after the import.
 
 ## Export
 

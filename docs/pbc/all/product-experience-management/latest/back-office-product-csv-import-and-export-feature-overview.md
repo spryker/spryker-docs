@@ -55,7 +55,7 @@ An abstract product row is only needed for abstract products you want to create 
 
 {% info_block infoBox "Info" %}
 
-If a row contains a concrete SKU but no abstract SKU, the concrete SKU is also used as the abstract SKU. In this case, the abstract product with that SKU must already exist.
+Every concrete product row needs the SKU of its abstract product in *Abstract SKU*. To describe a product with one concrete product in one row, use the *simple-product-csv-import* type.
 
 {% endinfo_block %}
 
@@ -136,7 +136,7 @@ The approval statuses of abstract products come from the [Product Approval Proce
 
 ## Row errors
 
-The *Abstract SKU* column is required: a file without it is rejected before any row is read. Every error of a row is reported with its row number, and the row is counted as failed once. The most common errors:
+The *Abstract SKU* column is required: a file without it is rejected before any row is read. The checks run in passes, the price format first, then the row values, then the URLs and the abstract product reference: a row is reported with every error of the pass that rejects it, with its row number, and is counted as failed once. The most common errors:
 
 | PROBLEM | ERROR MESSAGE |
 | --- | --- |
@@ -144,11 +144,14 @@ The *Abstract SKU* column is required: a file without it is rejected before any 
 | A status or a tax set is empty. | Column 'Tax Set Name' has no value for this row. Provide a value and try again. Supported values are: … |
 | A status, a tax set, or a shipment type is not one of the accepted values. | The 'Approval Status' value 'published' is not valid. Supported values are: draft, approved, waiting_for_approval, denied. |
 | A concrete product row names an abstract product that does not exist. | Abstract product 'X' does not exist in this import file or in the system. Add it to the file as a separate line or create it outside of this import and try again. |
+| The abstract product row of the concrete product, in the same batch, was rejected. | Abstract product '001' is not imported because its row 2 has errors. Fix that row and try again. |
 | A store does not exist, or the stores are separated by another character than the semicolon. | The 'Stores' value 'DE,AT' is not valid. Store names should be separated by semicolon ";", for example "DE;AT" |
 | An attribute is not a key=value pair. | The 'Attributes (en_US)' value 'color:Black' is not valid. Attributes should be separated by semicolon ";" and have key=value format. For example: touchscreen=Yes;color=Black |
 | A merchant is given by name or does not exist. | The 'Merchant' 'Sony Experts' does not exist in the system. Provide a valid merchant reference, merchant names are not supported. |
 | A category is given by name or does not exist. The row is rejected, so no data of the product changes. | The 'Categories' 'Cameras' does not exist in the system. Provide a valid category key. Category names are not supported. |
 | Another page of the shop already has the URL. | Value '/en/canon-ixus-160-1' in 'URL (en_US)' already exists. Provide a unique value and retry. |
+| An earlier row of the file already uses the URL for another product. | Value '/en/tent-1' in 'URL (en_US)' is already used for '002' in row 3. Provide a unique value. |
+| A row gives the same URL in two locale columns. | The URL '/tent-1' in column 'URL (de_DE)' is the same as in column 'URL (en_US)'. Each locale needs its own URL. |
 | A price doesn't match the [price format](#price-format) of the job. | The 'Price (Default-DE-EUR-Gross)' value '12.99' is not valid. Prices should be provided Cents, no separator (125050) format.<br>The 'Price (Default-DE-EUR-Gross)' value '1.250,50' is not valid. Prices should be provided Decimal point (1250.50) format. |
 | A stock value is not 0, a whole number above 0, or NOOS. | The 'Stock (Warehouse1)' value 'ten' is not valid. Valid values are 0, an integer above 0 or NOOS (Never out of stock) |
 
@@ -169,10 +172,11 @@ The schema has the same columns as *products-csv-import*. Because the row descri
 
 The following file, imported into a job with the *Decimal point* price format, creates one simple product and updates the price of another one:
 
-| ABSTRACT SKU | CONCRETE SKU | APPROVAL STATUS | PRODUCT STATUS | STORES | TAX SET NAME | PRICE (DEFAULT-DE-EUR-GROSS) |
-| --- | --- | --- | --- | --- | --- | --- |
-| simple-001 | simple-001-1 | approved | active | DE;AT | Standard Taxes | 24.90 |
-| simple-002 | simple-002-1 | approved | active | DE | Standard Taxes | 19.90 |
+```csv
+Abstract SKU,Concrete SKU,Approval Status,Product Status,Stores,Tax Set Name,Price (Default-DE-EUR-Gross)
+simple-001,simple-001-1,approved,active,DE;AT,Standard Taxes,24.90
+simple-002,simple-002-1,approved,active,DE,Standard Taxes,19.90
+```
 
 *Abstract SKU*, *Concrete SKU*, *Approval Status*, and *Product Status* are required columns: a file without one of them is rejected before any row is read. A row with an empty *Abstract SKU* or an empty *Concrete SKU* is skipped and reported as an error. Every other value is validated by the same rules as in *products-csv-import*. Although a row describes the abstract and the concrete product at once, each error is listed once for the row.
 
@@ -180,14 +184,14 @@ The export of the *simple-product-csv-import* type contains only the abstract pr
 
 ## Placeholders in the product schema
 
-Both product schemas use placeholders in their column headers. The values come from `ProductCsvExportPlaceholderProvider` of the `ProductExperienceManagement` module and reflect the data of the shop at the time the template or the export is generated.
+Both product schemas use placeholders in their column headers. The values come from `ProductExportPlaceholderProvider` of the `ProductExperienceManagement` module and reflect the data of the shop at the time the template or the export is generated.
 
 <div class="width-100">
 
 | COLUMN PATTERN | PLACEHOLDER VALUES |
 | --- | --- |
 | `Name ({locale})`, `Description ({locale})`, `URL ({locale})`, `Attributes ({locale})` | `{locale}`: every locale of the stores. |
-| `Price ({price_mode}-{store}-{currency}-{price_dimension})` | `{price_mode}`: the price modes; `{store}`: every store; `{currency}`: every currency of the stores; `{price_dimension}`: `Gross` and `Net`. |
+| `Price ({price_mode}-{store}-{currency}-{price_dimension})` | `{price_mode}`: the price types, for example `Default` and `Original`; `{store}`: every store; `{currency}`: every currency of the stores; `{price_dimension}`: `Gross` and `Net`. |
 | `Stock ({warehouse})` | `{warehouse}`: every warehouse. |
 | `Image {size} ({locale}-{sort_order})` | `{size}`: `Small` and `Large`; `{locale}`: every locale; `{sort_order}`: the sort orders of the images of the `default` image sets in the shop. |
 

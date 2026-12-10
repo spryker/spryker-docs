@@ -20,11 +20,12 @@ For the import and export workflow, the template download, and the error handlin
 
 Each CSV row describes one glossary key with its translations. The file has the *Code* column, which holds the glossary key, and one *Translation ({locale})* column per locale of the shop, for example *Translation (EN-US)* and *Translation (DE-DE)*. To check the expected structure, download the template of the import job or export the existing keys: the exported file uses the same structure as the import file.
 
-| CODE | TRANSLATION (EN-US) | TRANSLATION (DE-DE) |
-| --- | --- | --- |
-| cart.empty | Your cart is empty | Dein Warenkorb ist leer |
-| cart.total | Total amount including VAT | Gesamtbetrag inkl. MwSt. |
-| cart.checkout | Checkout | |
+```csv
+Code,Translation (EN-US),Translation (DE-DE)
+cart.empty,Your cart is empty,Dein Warenkorb ist leer
+cart.total,Total amount including VAT,Gesamtbetrag inkl. MwSt.
+cart.checkout,Checkout,
+```
 
 The rows are processed as follows:
 

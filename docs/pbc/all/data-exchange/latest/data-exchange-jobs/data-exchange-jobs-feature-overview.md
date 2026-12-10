@@ -50,7 +50,7 @@ The CSV file has the following columns:
 | `definition` | The column mapping stored on the job as a JSON array. When empty, the job gets the schema of the schema plugin of its type. Imports, exports, and templates always use the current schema of the schema plugin, not this column. A run of a job whose type has no schema plugin fails with `Unhandled exception during import: No schema plugin found for job type "<type>".` |
 | `configuration` | The [job configuration](#terminology) as a JSON object `{"stepKey":{"configurationKey":"value"}}`. When empty, the job gets no configuration. The demo jobs `products-csv-import` and `simple-product-csv-import` use `{"prices":{"price_format":"."}}`. |
 
-A row whose reference already has a job is skipped, so importing the file again changes nothing, and jobs created or renamed in the Back Office are kept. An invalid `configuration` value stops the import with one of the following errors:
+A row whose reference already has a job is skipped, so importing the file again changes nothing, and jobs created in the Back Office are kept. An invalid `configuration` value fails its row: the import report lists the error, and the other rows are still imported. With the `--throw-exception` option, the first invalid row stops the import. The row fails with one of the following errors:
 
 - Not valid JSON:
 
@@ -85,7 +85,7 @@ Every import job run has one of the following statuses:
 | *processing* | A worker has claimed the run and imports the file. |
 | *done* | Every row was imported successfully. |
 | *imported_with_errors* | At least one row was imported successfully and at least one row failed. |
-| *failed* | No row was imported successfully: the file was empty, every row failed, the file was rejected or could not be stored, a step threw an exception, or the run used up its attempts. |
+| *failed* | The run imported no row: the file was empty, every row failed, or the file was rejected or could not be stored. A run is also marked as *failed* when a step threw an exception or the run used up its attempts; the rows of the batches processed before that stay imported. |
 
 A run moves from *receiving* to *pending* to *processing*, and then to one of the final statuses *done*, *imported_with_errors*, or *failed*. When the uploaded file can't be stored, the run moves from *receiving* directly to *failed*.
 
@@ -105,7 +105,7 @@ The post-processor plugins run after a completed import. An exception thrown by 
 
 ## Import jobs and runs in the Back Office
 
-On the **Import & Export&nbsp;> Import** page, the **Runs With Errors** column of the job list shows the number of runs of every job with the *imported_with_errors* status. Runs with the *failed* status are not counted. Every import job has two actions:
+On the **Import & Export&nbsp;> Import** page, the job list shows the number of runs of every job per status: **Success Runs**, **Runs With Errors** (*imported_with_errors*), **Processing Runs**, **Pending Runs**, and **Failed Runs**. Every import job has two actions:
 
 - **View** opens the page of the job.
 - **Create Run** opens the upload page, where you download the CSV template of the job and upload a filled file. After the upload, the page of the job opens with the new run in its run history.
@@ -141,13 +141,13 @@ The lease is renewed after every batch, so it must exceed the longest time betwe
 - The `import:job:run` command processes up to `getImportJobRunsPerInvocation()` claimable runs per invocation, oldest first (default 1 in `DataExchangeConfig`), and exits; the next scheduled invocation continues the queue. With the default and the one-minute schedule, one worker processes about one run per minute; a pending run waits until the runs queued before it are done. To process several runs in parallel, run the command from several workers.
 - The engine calls `resetCache()` after each batch, and once more when a run fails with an exception, on every import step that implements `CacheResettableImportStepInterface`, and disables Propel instance pooling for the duration of the run, so the lookup caches of the steps and the ORM instance pool do not grow with the number of rows. The publish events are triggered after every batch, so only the events of one batch are held in memory.
 - The import reads the file in batches; the batch size is `getImportCsvBatchSize()` in `DataExchangeConfig` (default 1000 rows). The maximum upload size is `getImportMaxFileSizeString()` (default 50 MB).
-- The original file of a run is read from the import file system and sent to the browser in chunks of `getImportFileDownloadChunkSize()` (default 1 MiB), so a download needs about that much memory, whatever the size of the file.
+- The original file of a run and an export file are read from their file system and sent to the browser in chunks of `getImportFileDownloadChunkSize()` (default 1 MiB), so a download needs about that much memory, whatever the size of the file.
 - A run stores at most `getImportJobRunErrorRowLimit()` row errors (default 1000, set in the Back Office), whatever the size of the file, so one bad file cannot fill the error table. Rejected rows past the limit are still counted; see [Error handling](#error-handling).
 - The export runs synchronously inside the HTTP request of the **Export** page and pages through the data with `getExportCsvBatchSize()` (default 1000 rows). A very large export can hit the web server timeout or the PHP memory limit; split such data sets by job or raise the limits for the Back Office.
 
 ## Run retention and pruning
 
-Finished runs and their stored files accumulate with every upload. To keep the database and the import file system from growing without limit, the `import:job:prune` console command, scheduled daily at 03:00, deletes old runs together with their stored file and their error rows.
+Finished runs and their stored files accumulate with every upload. To keep the database and the import file system from growing without limit, the `import:job:prune` console command, scheduled daily at 03:00, deletes old runs together with their stored file and their error rows. Export files are kept in the export file system; clean them up with a rule of the storage, for example an S3 lifecycle expiration rule.
 
 The command deletes runs with the *done*, *imported_with_errors*, or *failed* status, and abandoned *receiving* runs, whose `updated_at` is older than the retention period. *pending* and *processing* runs are never deleted. The retention period is 90 days by default. To change it, in the Back Office, go to **Configuration&nbsp;> Data Exchange&nbsp;> Import&nbsp;> Import Job Runs** and set **Import Job Run Retention**. The setting has the global scope and accepts 1 or more days.
 
@@ -197,7 +197,7 @@ A rejected file gets one error per problem, without a row number, and each messa
 
 When a run rejects a row, the row is skipped and an error is recorded with the row number and a message. A row with several problems gets one error per problem, all with its row number, and is counted as failed once. The run detail page shows the processed, successful, and failed row counts. Up to 10 errors are displayed inline; larger error sets are offered as a downloadable CSV file that contains every stored error of the run, read in batches of `getImportErrorExportBatchSize()` (default 1000). The threshold is defined by `getImportErrorDisplayThreshold()` in `DataExchangeConfig`.
 
-A run stores at most `getImportJobRunErrorRowLimit()` row errors. To change the limit, in the Back Office, go to **Configuration&nbsp;> Data Exchange&nbsp;> Import&nbsp;> Import Job Runs** and set **Import Job Run Error Row Limit** (default 1000, 1 or more); the `IMPORT_JOB_RUN_ERROR_ROW_LIMIT` constant of `DataExchangeConfig` applies only until `configuration:sync` has loaded the setting. Every error a step reports and every column count mismatch counts against the limit, so a row that several steps reject takes several slots. A rejected row past the limit is still counted in the failed line counter and in `number_of_omitted_error_rows` of the run, but no error row is written. Errors without a row number, such as an exception thrown by a step or a post-processor, are always stored. When errors were omitted, the run detail page and the errors page show how many errors were stored and how many were counted but not stored, and the downloaded CSV file ends with a line that states how many errors were counted but not stored. If a project override of `getImportJobRunErrorRowLimit()` returns less than 1, a run fails with an exception at its first row error.
+A run stores at most `getImportJobRunErrorRowLimit()` row errors. To change the limit, in the Back Office, go to **Configuration&nbsp;> Data Exchange&nbsp;> Import&nbsp;> Import Job Runs** and set **Import Job Run Error Row Limit** (default 1000, 1 or more); the `IMPORT_JOB_RUN_ERROR_ROW_LIMIT` constant of `DataExchangeConfig` applies only until `configuration:sync` has loaded the setting. Every error a step reports and every column count mismatch counts against the limit, so a row that several steps reject takes several slots. A rejected row past the limit is still counted in the failed line counter and in `number_of_omitted_error_rows` of the run, but no error row is written. Errors without a row number, such as an exception thrown by a step or a post-processor, are always stored. When errors were omitted, the run detail page and the errors page show how many errors were stored and how many were counted but not stored, and the downloaded CSV file ends with a line that states how many errors were counted but not stored. If the error row limit resolves to a value below 1, for example a project value of the `IMPORT_JOB_RUN_ERROR_ROW_LIMIT` constant before `configuration:sync`, a run fails at its first row error with `The import job run error row limit must be 1 or greater, 0 given.`
 
 ## Related Developer documents
 

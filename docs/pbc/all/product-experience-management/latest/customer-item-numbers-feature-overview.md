@@ -1,177 +1,145 @@
 ---
 title: Customer Item Numbers feature overview
-description: Let B2B buyers find, order, and track products with their own item numbers next to the seller SKU.
-last_updated: Dec 9, 2026
+description: Let B2B buyers find, order, and track products with their own item numbers next to your SKU.
+last_updated: Dec 10, 2026
 template: concept-topic-template
 ---
 
-B2B buyers often order with the product numbers from their own ERP system instead of the seller's SKUs. These numbers are known as *customer item numbers*, customer part numbers, or customer material numbers. If the shop doesn't know these numbers, buyers have to look up the matching SKU for every product before they can search or order.
+Professional buyers rarely think in your SKUs. Distributors, OEMs, and the purchasing departments of industrial customers keep their own material numbers in their ERP systems, and their requisitions, bills of materials, and reorder lists use those numbers. These numbers are known as *customer item numbers*, customer part numbers, or customer material numbers.
 
-The *Customer Item Numbers* feature solves this by storing each buyer's numbers in the shop and linking them to your products. For example, the buyer's number `ACME-1001` points to your SKU `011_30775359`. Buyers can then:
- 
-- Find products by their own numbers in the search and in quick order.
-- See their own number next to the SKU on product, cart, checkout, and order pages.
+If your shop does not know these numbers, every order starts with a translation step: the buyer looks up your SKU for each of their numbers, often in a spreadsheet that your sales team maintains for them. This step costs time, causes wrong orders, and moves simple reorders from the shop to email and phone.
+
+The *Customer Item Numbers* feature removes this step. Your shop stores the numbers of each customer and links them to your products. For example, the buyer's number `ACME-1001` points to your product `011_30775359`. Buyers can then do the following:
+
+- Find and order products with their own numbers.
+- See their own number next to your SKU while they shop and check out.
 - Find their numbers again on invoices, order emails, and in their order history.
 
-The feature is part of the `ProductExperienceManagement` module.
+## Business benefits
+
+- **Faster reorders**: buyers paste or upload a list in their own numbers and get a filled cart, without looking up a single SKU.
+- **Fewer wrong orders**: the buyer sees the number they know next to every item, so a wrong product is noticed before the order is placed.
+- **Less manual work for your sales and service teams**: there are no mapping spreadsheets to send, and fewer orders arrive by email for manual entry.
+- **Documents that fit the customer's process**: invoices and order emails show the buyer's numbers, so the goods receipt and the invoice check in the customer's ERP are easier.
+- **A reason to order online**: buyers who find their products as quickly as in their own ERP have less reason to order by phone or email.
 
 ## Who shares a list of customer item numbers
- 
-Customer item numbers are available to *company users*. A company user is the account that connects a customer to a company and a business unit. If a customer has several company users, for example in different business units, the numbers they see depend on the company user they're acting as.
- 
-Customer item numbers are organized in lists. All company users who share a list see and use the same numbers. The company, business unit, or customer that a list belongs to is called the *owner* of the list. Your shop uses one of the following levels for all lists:
 
-| OWNER LEVEL | WHO SHARES ONE LIST | EXAMPLE |
+Customer item numbers are available to buyers who shop on behalf of a company. Guests and private customers shop without them.
+
+Numbers are kept in lists. Everyone who shares a list sees and uses the same numbers. Depending on how your customers work, one list can belong to a whole company, to one of its business units, such as a plant or a branch, or to a single buyer:
+
+| ONE LIST PER | WHO SHARES IT | EXAMPLE |
 | --- | --- | --- |
-| Company (default) | All company users of a company | ACME Corporation uses one list in all its business units. |
-| Company business unit | All company users of a business unit | The ACME Berlin and ACME Munich business units each have their own list. |
-| Customer | One customer inside one company | Every buyer of ACME has a personal list. |
+| Company (default) | All buyers of the company | ACME Corporation uses one list in all its plants. |
+| Business unit | All buyers of one business unit | The ACME Berlin and ACME Munich plants each have their own list. |
+| Buyer | One buyer of one company | Every buyer of ACME has a personal list. |
 
-Only company users have customer item numbers. Guests and customers without a company user see the shop without customer item numbers.
+The company, business unit, or buyer that a list belongs to is called the *owner* of the list.
 
-The level is set once, when the feature is installed. Choose it before you import the first numbers. Changing the level after go-live is not supported: you would have to delete all existing numbers, then import and publish them again in the format of the new level.
+Your shop uses one of these levels for all customers. Choose the level before you load the first numbers: changing it after go-live means deleting all numbers and loading them again.
 
-## Find products by customer item number
+## How buyers find products by their own numbers
 
-Company users can enter their own item number anywhere they can enter a SKU or a product name:
+Buyers can enter their own item number wherever they can enter a SKU or a product name:
 
-| PLACE | BEHAVIOR |
-| --- | --- |
-| Catalog search | The product that has the exact number is the first result. Products whose numbers start with the text follow, then the usual full-text results. Filters, facets, sorting, and pagination work as usual. |
-| Search suggestions | Matching item numbers are shown first in **Search suggestions**. In **Products**, a matched product shows **Your item no.** with the matched part highlighted, and the SKU. |
-| Quick order | The row autocomplete finds products by item number. A text paste or a CSV upload accepts item numbers in the SKU column and replaces them with the mapped SKU. Each row shows the item number and the SKU. |
-| Cart quick add | The **Quick add to cart** autocomplete finds products by item number. |
-| Image-to-cart search | Item numbers that are recognized in an uploaded image find products the same way as the search suggestions. |
+- **Search**: the product with the exact number comes first, followed by products whose numbers start with the entered text.
+- **Search suggestions**: matching numbers appear while the buyer types.
+- **Quick order**: buyers type numbers row by row, paste a list, or upload a file. The shop replaces each customer item number with the matching product.
+- **Quick add to cart** on the cart page.
+- **Image-to-cart**: numbers recognized in an uploaded image, for example a photo of a parts list, find products too.
 
-The search rules are as follows:
+The search is forgiving with typing. It ignores letter case and separators, so `ACME 1002`, `acme-1002`, and `ACME.1002` all find `ACME-1002`. Products found by SKU or by name also show the buyer's own number, when one exists.
 
-- The search ignores letter case and separators. `ACME 1002`, `acme-1002`, and `ACME.1002` all find `ACME-1002`.
-- A text of one character finds only an exact item number. A prefix match needs at least two characters.
-- The search moves up to 20 prefix matches to the top of the results. If more numbers match, the buyer types more characters.
-- Products found by SKU or by name also show the buyer's own item number, when one exists.
+## Where buyers see their numbers
 
-## Show customer item numbers in the Storefront
+When a buyer has a number for a product, the shop shows it under the SKU, for example **Your item no.: ACME-1001**. The number appears on the following pages:
 
-When a company user has a number for a product, the Storefront shows it as secondary text under the SKU: **Your item no.: ACME-1001**. Items without a number show nothing.
+- Product details page. For a product with several variants, the number appears after the buyer selects a variant.
+- Cart and cart preview.
+- Checkout.
+- Shopping lists, including the printed shopping list.
+- Quote requests.
 
-The number is shown on the following pages:
+Each buyer always sees the numbers of their own list. In a cart or a shopping list shared between colleagues, every buyer sees the numbers they know.
 
-- Product details page, for a concrete product or a selected variant. An abstract product with several variants shows the number after the buyer selects a variant.
-- Cart page and cart preview.
-- Checkout shipment and summary steps.
-- Shopping lists and the shopping list print view. The print view has a **Your item no.** column when at least one item has a number.
-- Quote request details.
+## Buyers maintain their own numbers
 
-These pages always show the current number of the viewer. In a shared cart or a shared shopping list, each company user sees the numbers of their own owner.
+You can let your customers keep their numbers up to date themselves. Buyers who have the **Manage customer item numbers** permission can add, change, or remove the number of a product on its product details page. Other buyers see the number but cannot change it.
 
-## Manage customer item numbers in the Storefront
+A change applies to the whole list. For example, when the lists are kept per company, a buyer who changes a number changes it for all buyers of the company. Changes appear in the shop within a few minutes. By default, the administrator role of a new company has this permission.
 
-Company users with the **Manage customer item numbers** permission maintain the numbers of their owner on the product details page:
+## Customer item numbers in orders and documents
 
-- **Set your item no.**: adds a number to a product that has none. An info icon next to the link explains the purpose of the number.
-- **Edit**: changes the number of the product.
-- **Delete**: removes the number of the product after a confirmation.
+When a buyer places an order, the shop saves the customer item number of each item with the order. The order keeps this number, even if the number is changed later.
 
-After a save or a delete, a message informs the user that the change is applied within a few minutes. Company users without the permission see the number as read-only text.
+The saved number is shown in the following places:
 
-The permission applies to the whole list of the owner. For example, at the company level, an administrator who changes a number changes it for every company user of the company. By default, the permission is assigned to the Admin role of new companies.
+- Order history and order details in the buyer's account.
+- Returns.
+- Invoices.
+- Order confirmation, shipping, and order change emails.
+
+Buyers can search their order history and the orders of their company by customer item number.
+
+The order pages of the Back Office do not show customer item numbers.
 
 ## Manage customer item numbers in the Back Office
 
-Shop operators maintain the numbers of any owner in the Back Office, under **Catalog&nbsp;> Customer Item Numbers**. The page lists every number of the configured owner level with its product, status, source, and last change, and it can be filtered by company, business unit (at the `company_business_unit` owner level), status, and source. From the list, an operator can do the following:
+Your team can maintain the numbers of any customer in the Back Office, under **Catalog&nbsp;> Customer Item Numbers**. This is useful for single changes, for example when a buyer reports a wrong number or asks you to add one. The list shows every number with its product and status, where the last change came from, and who made it. Your team can do the following:
 
-- Add a number for an owner and a product.
-- Change the number or the status of an existing entry.
-- Activate or deactivate an entry without deleting it.
-
-The owner and the product of a stored entry cannot be changed, because together they identify it. To move a number to another owner or product, deactivate the entry and add a new one. Every change made in the Back Office sets the source to `back_office` and records the name of the user who made the change.
+- Add a number for a customer and a product.
+- Change a number.
+- Deactivate a number without deleting it, and activate it again.
 
 For details, see [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html).
 
-## Customer item numbers in orders
-
-When a buyer places an order, the shop stores the customer item number of each order item that is valid at that moment. The stored number does not change later, even when the mapping changes or the order is amended.
-
-The stored number is shown in the following places:
-
-- Order history and order details in the customer account, including bundled items.
-- The **Create return** page.
-- The invoice, under the item name.
-- The order confirmation, order shipped, and order amendment emails.
-
-On the order history page and on the company orders page, the buyer can search orders by customer item number. The search finds the number stored on the order items. A company user who can open an order of a colleague also sees the numbers stored on that order.
-
-The Back Office order pages do not show customer item numbers.
-
-## Customer item numbers in the Storefront API
-
-The Storefront API returns and finds customer item numbers for the company user of the access token:
-
-- `GET /catalog-search` and `GET /catalog-search-suggestions` find products by customer item number.
-- The `concrete-products` resource has the `customerItemNumber` attribute. The attribute is also set when concrete products are included in a response, for example from cart items or shopping list items. To get the numbers with a search, include the concrete products. Concrete products are related to abstract products, so include both:
-
-  - `GET /catalog-search?q=ACME&include=abstract-products,concrete-products`
-  - `GET /catalog-search-suggestions?q=ACME&include=abstract-products,concrete-products`
-
-  `include=concrete-products` alone returns no concrete products. A concrete product without a mapped number has an empty `customerItemNumber`, and requests without an access token of a company user return no number.
-
-Guests and customers without a company user get the usual responses and no `customerItemNumber` value.
-
 ## Import customer item numbers
 
-A shop operator imports customer item numbers in bulk using the `customer-item-number` data importer. The first column identifies the owner, and its content depends on the owner level:
+For onboarding a customer or for large updates, load the numbers from a file. Customers usually provide their numbers as an export from their ERP system or as a spreadsheet. Each row of the file links one number of one customer to one of your products:
 
-| OWNER LEVEL | `owner` COLUMN | ADDITIONAL COLUMN |
+| CUSTOMER | YOUR SKU | CUSTOMER ITEM NUMBER |
 | --- | --- | --- |
-| Company | Company key | None |
-| Company business unit | Company business unit key | None |
-| Customer | Customer reference | `company_key`: the company of the customer |
+| ACME Corporation | 011_30775359 | ACME-1001 |
+| Ottom Ltd | 011_30775359 | OT-55-001 |
 
-```csv
-owner,concrete_sku,customer_item_number
-acme_corporation,011_30775359,ACME-1001
-Ottom_ltd,011_30775359,OT-55-001
-```
+An import works as follows:
 
-The importer behaves as follows:
+- A new number is added. A number for a product that already has one replaces the old number.
+- Numbers that are not in the file stay unchanged. An import never deletes numbers.
+- A row with an error, for example an unknown product, is reported, and the other rows are still imported.
+- An imported number is always active, even if a buyer removed it earlier.
 
-- If the owner has no number for the product, the importer creates one. If the owner has a number, the importer replaces it. The last change wins between the import and the Storefront.
-- The importer never deletes numbers. Numbers that are not in the file stay unchanged.
-- Each row is saved separately. A row with an error, for example an unknown SKU or a duplicate number, is reported, and the other rows are imported.
-- An imported row is always active. If the number of the product was deleted in the Storefront, the import activates it again.
+Your development team sets up the import. For the file format, see [Install the Customer Item Numbers feature](/docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature.html).
 
-## Validation rules
+## Rules for customer item numbers
 
-Every write path — the Storefront, the import, and the facade — applies the same rules:
+The same rules apply to numbers entered by buyers, by your team in the Back Office, and through the import:
 
-| RULE | DETAILS |
-| --- | --- |
-| Required | An empty value or a value with spaces only is rejected. Leading and trailing spaces are removed before the save. |
-| Length | Up to 255 characters. |
-| Allowed characters | Letters, digits, space, and `- _ . / # + : ( )`. Control characters and characters outside the Basic Multilingual Plane are never allowed. |
-| Unique per owner | One owner cannot use the same number for two products. The check ignores letter case. |
-| One number per product | An owner has at most one number for a concrete product. |
-| Limit per owner | An owner has at most 20,000 active numbers by default (can be changed in the configuration). Changing an existing number does not count against the limit. |
+- A number can have up to 255 characters: letters, digits, spaces, and the characters `- _ . / # + : ( )`.
+- Each product has at most one number in a list.
+- In one list, a number can belong to only one product. `ACME-1001` and `acme-1001` count as the same number.
+- A list can have up to 20,000 numbers by default. You can change this limit.
 
-## Status and source of a customer item number
-
-Each customer item number has the following properties:
-
-- **Status**: active or inactive. When a company user deletes a number in the Storefront, the number becomes inactive. It is removed from the search and the Storefront pages, but stays in the database. When the company user or the import sets a number for the product again, the same record becomes active again. An inactive number does not block the same number on another product.
-- **Source**: where the last change came from: `import`, `back_office`, or `storefront`.
-- **Updated by**: the name of the user who made the last change. Empty for imported numbers.
+When a buyer removes a number, the shop does not delete it, but deactivates it. A deactivated number is no longer shown or found, and it can be set again later.
 
 ## Configure the limit per owner in the Back Office
 
-The maximum number of customer item numbers per owner is a Back Office setting. To change it, go to **Configuration&nbsp;> Catalog&nbsp;> Customer Item Numbers** and set **Item Numbers per Owner** in the **Limits** group. The default value is 20,000, and the minimum value is 1.
+To change the maximum number of customer item numbers in one list, go to **Configuration&nbsp;> Catalog&nbsp;> Customer Item Numbers** and set **Item Numbers per Owner** in the **Limits** group. The default value is 20,000.
 
-The limit applies to all stores, because an owner has one list of numbers for all stores. Creating a number above the limit fails with an error in the Storefront and in the import.
+The limit applies to all stores, because a list is the same in all stores. When a list reaches the limit, buyers and imports cannot add more numbers, but they can still change existing ones.
 
 ## Current constraints
 
-- The customer account has no page to manage all numbers of the owner. Company users manage numbers on the product details page.
-- Product listing pages and catalog cards do not show customer item numbers (because don't show product variants).
-- The shop hides the "Did you mean" hint for an exact item number only with the Elasticsearch search, not with search providers connected through external search providers (like Algolia).
+- Buyers have no page in their account that lists all their numbers. They manage numbers on the product details pages.
+- Product listing pages do not show customer item numbers, because these pages show products, not their individual variants.
+- If your shop uses an external search provider, for example Algolia, the search can show a "Did you mean" hint for an exact customer item number.
+
+## Related Business User documents
+
+| BACK OFFICE USER GUIDES |
+| --- |
+| [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html) |
 
 ## Related Developer documents
 

@@ -633,6 +633,8 @@ entries:
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves.html
       - title: Frontend builder for Yves v2
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves-v2.html
+      - title: Partial rendering of async answers in Yves
+        url: /docs/dg/dev/frontend-development/yves/partial-rendering-of-async-answers.html
       - title: Custom twig functions for Yves
         url: /docs/dg/dev/frontend-development/yves/custom-twig-functions-for-yves.html
       - title: Multi-theme

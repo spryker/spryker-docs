@@ -104,7 +104,7 @@ The cart hand-off moves the buyer from the assistant to the shop. The assistant 
 ## Security
 
 - The consent page cannot be shown in a frame of another site.
-- A client must register, or use a Client ID Metadata Document, before it is used. Such a client is marked as not verified on the consent page. The project decides which scopes such clients may ask for, and which redirect hosts are allowed.
+- A client must register, or use a Client ID Metadata Document, before it is used. A client that registers itself is marked as not verified on the consent page. A client that uses a Client ID Metadata Document shows the host of its document instead. The project decides which scopes such clients may ask for, and which redirect hosts are allowed.
 - Rate limits can protect the registration, token, and authorization requests.
 - A kill switch turns delegated access off for one store. While it is off, the authorization, consent, and cart hand-off pages show that connecting apps is temporarily unavailable.
 - The shop never gives a token of the feature to a Storefront endpoint, and never accepts a Storefront token on the endpoints of the feature.

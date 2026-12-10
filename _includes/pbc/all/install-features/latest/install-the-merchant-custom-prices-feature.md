@@ -408,7 +408,7 @@ Enable the following behaviors by registering the plugins:
 | MerchantRelationshipPriceDimensionAbstractWriterPlugin | Enables saving product abstract prices to the `spy_price_product_merchant_relationship` table. | Requires `PriceProductTransfer.priceDimension.idMerchantRelationship`. | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
 | MerchantRelationshipPriceDimensionConcreteWriterPlugin | Enables saving product concrete prices to the `spy_price_product_merchant_relationship` table. | Requires `PriceProductTransfer.priceDimension.idMerchantRelationship`. | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
 | MerchantRelationshipPriceProductDimensionExpanderStrategyPlugin | Sets the type, the merchant relationship name, and the merchant status in a `PriceProductDimensionTransfer` that has `idMerchantRelationship`. | None | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
-| MerchantRelationshipPriceProductFilterPlugin | Filters out the prices of inactive merchants. If the price filter has `idMerchantRelationship`, also filters out the prices of other merchant relationships. Register it before the other price filter plugins, such as `PriceProductVolumeFilterPlugin`. | None | Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProduct |
+| MerchantRelationshipPriceProductFilterPlugin | Filters out the prices of inactive merchants. If the price filter has `idMerchantRelationship`, also filters out the prices of other merchant relationships. Register it before the other price filter plugins, such as `PriceProductVolumeFilterPlugin`, so that they pick the minimum price only from the prices it keeps. | None | Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProduct |
 | PriceProductMerchantRelationshipStorageDimensionPlugin | Adds MR prices to the list of available prices for the current customer when they are read from the key-value store (Redis or Valkey). | None | Spryker\Client\PriceProductMerchantRelationshipStorage\Plugin\PriceProductStorageExtension |
 | MerchantRelationshipProductAbstractFormExpanderPlugin | Adds the **Merchant Price Dimension** drop-down to the **Price & Tax** tab of the abstract product edit page, so you can manage the prices of a specific merchant relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
 | MerchantRelationshipProductConcreteFormExpanderPlugin | Adds the **Merchant Price Dimension** drop-down to the **Price & Stock** tab of the product variant edit page, so you can manage the prices of a specific merchant relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
@@ -523,7 +523,8 @@ class PriceProductDependencyProvider extends SprykerPriceProductDependencyProvid
 	protected function getPriceProductDecisionPlugins(): array
 	{
 		return [
-			// Keep MerchantRelationshipPriceProductFilterPlugin before other filter plugins, for example PriceProductVolumeFilterPlugin.
+			// Register this plugin first: it removes the prices of inactive merchants, so the next filter plugins,
+			// such as PriceProductVolumeFilterPlugin, pick the minimum price only from the prices of active merchants.
 			new MerchantRelationshipPriceProductFilterPlugin(),
 		];
 	}

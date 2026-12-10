@@ -1,7 +1,7 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - see which system owns configuration, price, stock and quotes, choose the configurator and quote patterns, and learn the rules that always hold.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: concept-topic-template
 ---
 
@@ -138,28 +138,33 @@ Diagram source (Mermaid). The SVG is hosted on S3.
 After editing, update the handwritten SVG to match this source,
 then re-upload it under the same file name.
 
-flowchart LR
-    Buyer((Buyer))
-    subgraph K[Spryker]
-        Y[Storefront<br/>configurator gateway]
-        Z[Zed<br/>cart, RFQ, checkout, order]
+sequenceDiagram
+    actor Buyer
+    box Spryker
+        participant Y as Storefront<br/>configurator gateway
+        participant Z as Zed
     end
-    subgraph C[CPQ side]
-        A[Adapter]
-        UI[Configurator UI]
-        E[CPQ engine]
+    box CPQ side
+        participant A as Adapter
+        participant UI as Configurator UI
+        participant E as CPQ engine
     end
-    Buyer -->|Configure| Y
-    Y -->|Request redirect URL| A
-    A --> E
-    Y -->|Redirect| UI
-    Buyer -->|Configures in the configurator UI| UI
-    UI --> E
-    UI -->|Signed result via browser| Y
-    Y -->|Add or replace line| Z
-    Z -->|Validate, price and check stock<br/>with On-demand validation| E
+    Buyer->>Y: Configure
+    Y->>A: Request the redirect URL
+    A->>E: Prepare the session
+    A->>Y: Redirect URL
+    Y->>Buyer: Redirect to the<br/>configurator UI
+    Buyer->>UI: Configure
+    UI->>E: Rules, price, stock
+    UI->>Buyer: Signed, time-stamped result
+    Buyer->>Y: Post the signed result
+    Y->>Z: Add or replace the line
+    opt On-demand validation
+        Z->>E: Validate, price, check stock
+        E->>Z: Validity, current price, stock
+    end
 {% endcomment %}
-![Embedded configurator pattern: the storefront configurator gateway requests a redirect URL from the CPQ adapter, redirects the buyer to the configurator UI, receives the signed result through the browser, and adds or replaces the line in Zed, which can validate, price and check stock with the CPQ engine](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-embedded-configurator.svg)
+![Embedded configurator pattern, sequence: the buyer starts to configure in the storefront; the configurator gateway requests the redirect URL from the adapter, which prepares the session with the CPQ engine; the gateway redirects the buyer to the configurator UI, which gets the rules, the price and the stock from the CPQ engine; the buyer's browser posts the signed, time-stamped result to the gateway, which adds or replaces the line in Zed; with On-demand validation, Zed validates, prices and checks the stock with the CPQ engine](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-embedded-configurator-sequence.svg)
 
 The configurator gateway is the Spryker storefront component that sends the buyer to the configurator and receives
 the result. The buyer configures in the CPQ's configurator UI, and the configurator posts a signed, time-stamped result back
@@ -177,21 +182,34 @@ Diagram source (Mermaid). The SVG is hosted on S3.
 After editing, update the handwritten SVG to match this source,
 then re-upload it under the same file name.
 
-flowchart LR
-    Buyer((Buyer))
-    subgraph K[Spryker]
-        F[Yves or<br/>Storefront API]
-        Z[Zed<br/>cart, RFQ, checkout, order]
+sequenceDiagram
+    actor Buyer
+    box Spryker
+        participant F as Yves or<br/>Storefront API
+        participant Z as Zed
     end
-    E[CPQ API]
-    Buyer -->|Configure| F
-    F -->|Selection| E
-    E -->|Valid options, completeness, price, stock| F
-    F -->|Add configured product| Z
-    Z -->|Validate, price, check stock<br/>with On-demand validation| E
-    E -->|Validity, current price, stock<br/>with On-demand validation| Z
+    box CPQ side
+        participant E as CPQ API
+    end
+    loop Each selection
+        Buyer->>F: Select an option
+        F->>E: Selection, server-side
+        E->>F: Valid options, completeness, price, stock
+    end
+    Buyer->>F: Commit the configuration
+    F->>Z: Add configured product to cart
+    opt On-demand validation at cart write: alternative scenario
+        Z->>E: Validate, price, check stock
+        E->>Z: Validity, current price, stock
+    end
+    Buyer->>F: Check out
+    F->>Z: Place order
+    opt On-demand validation before order placement: default
+        Z->>E: Validate, price, check stock
+        E->>Z: Validity, current price, stock
+    end
 {% endcomment %}
-![Headless CPQ pattern: the buyer configures through Yves or the Storefront API, which send each selection to the CPQ API server-side and get back the valid options, the completeness, the price and the stock, then add the configured product to the cart in Zed; Zed can validate, price and check stock with the CPQ API and gets back the validity, the current price and the stock](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless.svg)
+![Headless CPQ pattern, sequence: for each selection, Yves or the Storefront API sends the selection to the CPQ API server-side and gets back the valid options, the completeness, the price and the stock; on commit, they add the configured product to the cart in Zed; at checkout, they place the order in Zed; with On-demand validation, Zed validates, prices and checks the stock with the CPQ API before order placement by default, and at cart write as an alternative scenario](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless-sequence.svg)
 
 The storefront or the Storefront API calls the CPQ server-side for each selection, so the CPQ credentials never reach
 the browser. On commit, Spryker adds the configuration to the cart line. From there, the line behaves like an embedded

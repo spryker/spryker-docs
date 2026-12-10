@@ -1333,6 +1333,23 @@ entries:
         nested:
           - title: Install the Mailing and Notifications feature
             url: /docs/pbc/all/emails/install-the-mailing-and-notifications-feature.html
+          - title: Email Template Management
+            url: /docs/pbc/all/emails/email-template-management-feature-overview.html
+            nested:
+              - title: Install the Email Template Management feature
+                url: /docs/pbc/all/emails/install-the-email-template-management-feature.html
+              - title: Manage in the Back Office
+                nested:
+                  - title: Edit email templates
+                    url: /docs/pbc/all/emails/manage-in-the-back-office/edit-email-templates.html
+                  - title: Design emails in the visual builder
+                    url: /docs/pbc/all/emails/manage-in-the-back-office/design-emails-in-the-visual-builder.html
+                  - title: Manage recipient groups
+                    url: /docs/pbc/all/emails/manage-in-the-back-office/manage-recipient-groups.html
+              - title: Extend Email Template Management
+                url: /docs/pbc/all/emails/extend-email-template-management.html
+              - title: Extend the visual email builder
+                url: /docs/pbc/all/emails/extend-the-visual-email-builder.html
           - title: "HowTo: Create and register a MailTypePlugin"
             url: /docs/pbc/all/emails/howto-create-and-register-a-mailtypeplugin.html
           - title: "HowTo: Create and register a mail provider"

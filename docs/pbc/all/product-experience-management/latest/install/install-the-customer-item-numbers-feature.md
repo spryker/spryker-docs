@@ -489,7 +489,9 @@ The `customer-item-number` importer creates and updates customer item numbers. I
 | `company_business_unit` | `spy_company_business_unit.key` | None |
 | `customer` | `spy_customer.customer_reference` | `company_key`: `spy_company.key` |
 
-1. Prepare the import data:
+1. Prepare the import data. Use the example for your owner level.
+
+Owner level `company` (default): one list per company.
 
 **data/import/common/common/customer_item_number.csv**
 
@@ -500,9 +502,31 @@ acme_corporation,012_25904598,ACME-1002
 Ottom_ltd,011_30775359,OT-55-001
 ```
 
+Owner level `company_business_unit`: one list per business unit. The same product can have a different number in each business unit.
+
+**data/import/common/common/customer_item_number.csv**
+
+```csv
+owner,concrete_sku,customer_item_number
+acme_corporation_Berlin,011_30775359,BER-1001
+acme_corporation_Berlin,012_25904598,BER-1002
+acme_corporation_Zurich,011_30775359,ZRH-55-001
+```
+
+Owner level `customer`: one list per customer within a company. The `company_key` column is required.
+
+**data/import/common/common/customer_item_number.csv**
+
+```csv
+owner,company_key,concrete_sku,customer_item_number
+DE--14,acme_corporation,011_30775359,JD-1001
+DE--14,acme_corporation,012_25904598,JD-1002
+DE--15,acme_corporation,011_30775359,MS-1001
+```
+
 | COLUMN | REQUIRED | DATA TYPE | DATA EXAMPLE | DATA EXPLANATION |
 | --- | --- | --- | --- | --- |
-| owner | ✓ | string | acme_corporation | Key of the owner. See the preceding table. |
+| owner | ✓ | string | acme_corporation | Key of the owner: company key, business unit key, or customer reference. See the preceding table. |
 | company_key | Only for the `customer` level | string | acme_corporation | Company of the customer. |
 | concrete_sku | ✓ | string | 011_30775359 | SKU of the concrete product. |
 | customer_item_number | ✓ | string | ACME-1001 | Customer item number. Up to 255 characters. |

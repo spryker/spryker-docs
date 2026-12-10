@@ -139,7 +139,7 @@ The limit applies to all stores, because a list is the same in all stores. When 
 
 - Buyers have no page in their account that lists all their numbers. They manage numbers on the product details pages.
 - Product listing pages do not show customer item numbers, because these pages show products, not their individual variants.
-- If your shop uses an external search provider, for example Algolia, the search can show a "Did you mean" hint for an exact customer item number.
+- Finding products by customer item number in the search and in the search suggestions requires the default Elasticsearch search. External search providers, for example Algolia, are not supported.
 
 ## Related Business User documents
 

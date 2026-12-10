@@ -69,6 +69,8 @@ entries:
         nested:
         - title: RabbitMQ
           nested:
+          - title: Release notes for spryker-rabbitmq 20261210
+            url: /docs/about/all/releases/image-releases/rabbitmq/release-notes-spryker-rabbitmq-20261210.html
           - title: Release notes for spryker-rabbitmq 20260427
             url: /docs/about/all/releases/image-releases/rabbitmq/release-notes-spryker-rabbitmq-20260427.html
           - title: Release notes for spryker-rabbitmq 20260113
@@ -85,6 +87,8 @@ entries:
             url: /docs/about/all/releases/image-releases/jenkins/release-notes-spryker-jenkins-20260113.html
         - title: Spryker-PHP
           nested:
+          - title: Release notes for spryker-php 20261210
+            url: /docs/about/all/releases/image-releases/spryker-php/release-notes-spryker-php-20261210.html
           - title: Release notes for spryker-php 20261130
             url: /docs/about/all/releases/image-releases/spryker-php/release-notes-spryker-php-20261130.html
           - title: Release notes for spryker-php 20261124

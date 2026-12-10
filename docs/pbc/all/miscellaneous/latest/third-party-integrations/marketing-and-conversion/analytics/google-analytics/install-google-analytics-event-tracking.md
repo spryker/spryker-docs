@@ -101,7 +101,7 @@ Make sure the storefront modules your project uses have at least the following v
 | spryker-shop/shopping-list-page | ^1.13.0 |
 | spryker-shop/wishlist-page | ^1.16.0 |
 
-To check the installed versions, run the following command:
+To check the installed versions, use the following command:
 
 ```bash
 composer show "spryker-eco/google-analytics" "spryker/*" "spryker-shop/*"

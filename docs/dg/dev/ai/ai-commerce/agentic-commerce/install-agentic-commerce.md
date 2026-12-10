@@ -1,7 +1,7 @@
 ---
 title: Install the Agentic Commerce feature
 description: Learn how to install the Agentic Commerce feature, so that an AI assistant can act for a buyer in your Spryker shop with the buyer's consent.
-last_updated: Dec 8, 2026
+last_updated: Dec 10, 2026
 template: feature-installation-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, cart hand-off, agent, install
@@ -100,6 +100,8 @@ Generate your own keys for each environment. Never use a key from an example, a 
 | AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY | The base64-encoded key that encrypts the refresh tokens. It must differ from `OauthConstants::ENCRYPTION_KEY`. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_ENABLED | Switches `POST /oauth/register` on, so that an AI assistant can register itself as a client. The default is `false`. You need it for the steps in [Register an OAuth client](#register-an-oauth-client). | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST | The host names that a registering client may use in its redirect addresses. A client that uses another host is refused. An empty list refuses all hosts. | SprykerFeature\Shared\AgenticCommerce |
+| AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED | Lets an AI assistant use the URL of its Client ID Metadata Document (CIMD) as its `client_id`, so it does not need to register first. The default is `false`. | SprykerFeature\Shared\AgenticCommerce |
+| AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_HOST_ALLOWLIST | The hosts that a Client ID Metadata Document URL may have. A client ID on another host is refused before the shop fetches the document. An empty list allows every host. | SprykerFeature\Shared\AgenticCommerce |
 
 **config/Shared/config_default.php**
 
@@ -112,11 +114,12 @@ use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConstants;
 $config[AgenticCommerceConstants::ISSUER] = 'https://glue-storefront.mysprykershop.com';
 $config[AgenticCommerceConstants::MCP_RESOURCE_URI] = 'https://glue-storefront.mysprykershop.com/mcp';
 $config[AgenticCommerceConstants::AUTHORIZATION_ENDPOINT] = $config[ApplicationConstants::BASE_URL_YVES] . '/connect/authorize';
-$config[AgenticCommerceConstants::PRIVATE_KEY] = str_replace('__LINE__', PHP_EOL, (string)getenv('AGENTIC_COMMERCE_PRIVATE_KEY'));
-$config[AgenticCommerceConstants::PUBLIC_KEY] = str_replace('__LINE__', PHP_EOL, (string)getenv('AGENTIC_COMMERCE_PUBLIC_KEY'));
-$config[AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY] = (string)getenv('AGENTIC_COMMERCE_REFRESH_TOKEN_ENCRYPTION_KEY');
+$config[AgenticCommerceConstants::PRIVATE_KEY] = str_replace('__LINE__', PHP_EOL, (string)getenv('SPRYKER_AGENTIC_COMMERCE_KEY_PRIVATE'));
+$config[AgenticCommerceConstants::PUBLIC_KEY] = str_replace('__LINE__', PHP_EOL, (string)getenv('SPRYKER_AGENTIC_COMMERCE_KEY_PUBLIC'));
+$config[AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY] = (string)getenv('SPRYKER_AGENTIC_COMMERCE_REFRESH_TOKEN_ENCRYPTION_KEY');
 $config[AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_ENABLED] = true;
 $config[AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST] = ['claude.ai', '127.0.0.1', 'localhost'];
+$config[AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED] = true;
 ```
 
 In this example, the `__LINE__` text stands for a line break. It lets you pass a multi-line PEM key in one line of an environment variable.
@@ -136,7 +139,7 @@ Make sure that the following is true:
 
 {% endinfo_block %}
 
-4. Optional: decide which scopes a self-registered client can get. Without this step, a client that registers itself gets no scopes, because the default scope list of self-registered clients is empty. Extend the Zed configuration class of the feature in your project:
+4. Optional: decide which scopes a self-registered client can get. A client is self-registered when it registered with Dynamic Client Registration or uses a Client ID Metadata Document. Without this step, such a client gets no scopes, because the default scope lists of self-registered clients are empty. Extend the Zed configuration class of the feature in your project:
 
 **src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php**
 
@@ -151,22 +154,45 @@ use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig as SprykerAgenticCo
 class AgenticCommerceConfig extends SprykerAgenticCommerceConfig
 {
     /**
+     * @var list<string>
+     */
+    protected const array SELF_REGISTERED_CLIENT_SCOPE_CEILING = [
+        SharedAgenticCommerceConfig::SCOPE_PRINCIPAL_READ,
+        SharedAgenticCommerceConfig::SCOPE_COMPANY_READ,
+        SharedAgenticCommerceConfig::SCOPE_CATALOG_READ,
+        SharedAgenticCommerceConfig::SCOPE_CART_READ,
+        SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
+        SharedAgenticCommerceConfig::SCOPE_ORDER_READ,
+    ];
+
+    /**
      * @return list<string>
      */
     public function getDynamicClientRegistrationDefaultScopeCeiling(): array
     {
-        return [
-            SharedAgenticCommerceConfig::SCOPE_CATALOG_READ,
-            SharedAgenticCommerceConfig::SCOPE_COMPANY_READ,
-            SharedAgenticCommerceConfig::SCOPE_CART_READ,
-            SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
-            SharedAgenticCommerceConfig::SCOPE_ORDER_READ,
-        ];
+        return static::SELF_REGISTERED_CLIENT_SCOPE_CEILING;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getClientIdMetadataDocumentDefaultScopeCeiling(): array
+    {
+        return static::SELF_REGISTERED_CLIENT_SCOPE_CEILING;
     }
 }
 ```
 
 The buyer can only allow scopes that are in this list. The buyer can allow fewer scopes, but never more.
+
+5. Marketplace only: name the merchant that stands for the shop itself. A merchant allowlist of a consent then allows a cart item without a merchant reference only when the list has this reference. Add the method to the same class:
+
+```php
+public function getShopMerchantReference(): ?string
+{
+    return 'MER000001';
+}
+```
 
 {% info_block warningBox "Verification" %}
 
@@ -346,8 +372,8 @@ agentic_commerce.scope.cart.read,See your carts,en_US
 agentic_commerce.scope.cart.read,Ihre Warenkörbe ansehen,de_DE
 agentic_commerce.scope.cart.write,Change your carts,en_US
 agentic_commerce.scope.cart.write,Ihre Warenkörbe ändern,de_DE
-agentic_commerce.scope.company.read,See your company and business unit,en_US
-agentic_commerce.scope.company.read,Ihr Unternehmen und Ihre Geschäftseinheit ansehen,de_DE
+agentic_commerce.scope.company.read,"See your company, business units and their addresses",en_US
+agentic_commerce.scope.company.read,"Ihr Unternehmen, Ihre Geschäftseinheiten und deren Adressen ansehen",de_DE
 agentic_commerce.scope.order.read,See your orders,en_US
 agentic_commerce.scope.order.read,Ihre Bestellungen ansehen,de_DE
 oauth_code_flow.authorization_code.validation.client_id_required,The authorization code needs a client ID.,en_US
@@ -416,6 +442,106 @@ agentic_commerce.consent.validation.amount_positive,Enter an amount greater than
 agentic_commerce.consent.validation.amount_positive,Geben Sie einen Betrag größer als null ein.,de_DE
 agentic_commerce.consent.validation.period_required,Choose a period.,en_US
 agentic_commerce.consent.validation.period_required,Wählen Sie einen Zeitraum.,de_DE
+agentic_commerce.scope.order.place,Place orders,en_US
+agentic_commerce.scope.order.place,Bestellungen aufgeben,de_DE
+agentic_commerce.constraint.order_total_limit,Maximum per order,en_US
+agentic_commerce.constraint.order_total_limit,Höchstbetrag pro Bestellung,de_DE
+agentic_commerce.constraint.order_total_limit.hint,Your role may order up to %limit%,en_US
+agentic_commerce.constraint.order_total_limit.hint,Ihre Rolle darf bis %limit% bestellen,de_DE
+agentic_commerce.constraint.order_total_limit.validation.amount_positive,Enter a maximum per order greater than zero.,en_US
+agentic_commerce.constraint.order_total_limit.validation.amount_positive,Geben Sie einen Höchstbetrag pro Bestellung größer als null ein.,de_DE
+agentic_commerce.constraint.order_total_limit.validation.currency_mismatch,Enter the maximum per order in the currency of the store.,en_US
+agentic_commerce.constraint.order_total_limit.validation.currency_mismatch,Geben Sie den Höchstbetrag pro Bestellung in der Währung des Shops ein.,de_DE
+agentic_commerce.constraint.order_budget,Budget,en_US
+agentic_commerce.constraint.order_budget,Budget,de_DE
+agentic_commerce.constraint.order_budget.period.day,per day,en_US
+agentic_commerce.constraint.order_budget.period.day,pro Tag,de_DE
+agentic_commerce.constraint.order_budget.period.week,per week,en_US
+agentic_commerce.constraint.order_budget.period.week,pro Woche,de_DE
+agentic_commerce.constraint.order_budget.period.month,per month,en_US
+agentic_commerce.constraint.order_budget.period.month,pro Monat,de_DE
+agentic_commerce.constraint.order_budget.validation.amount_positive,Enter a budget greater than zero.,en_US
+agentic_commerce.constraint.order_budget.validation.amount_positive,Geben Sie ein Budget größer als null ein.,de_DE
+agentic_commerce.constraint.order_budget.validation.currency_mismatch,Enter the budget in the currency of the store.,en_US
+agentic_commerce.constraint.order_budget.validation.currency_mismatch,Geben Sie das Budget in der Währung des Shops ein.,de_DE
+agentic_commerce.constraint.order_budget.validation.period_unsupported,Choose one of the offered periods.,en_US
+agentic_commerce.constraint.order_budget.validation.period_unsupported,Wählen Sie einen der angebotenen Zeiträume.,de_DE
+agentic_commerce.constraint.merchant_allowlist,Only these sellers,en_US
+agentic_commerce.constraint.merchant_allowlist,Nur diese Händler,de_DE
+agentic_commerce.constraint.merchant_allowlist.validation.empty,Choose at least one seller.,en_US
+agentic_commerce.constraint.merchant_allowlist.validation.empty,Wählen Sie mindestens einen Händler aus.,de_DE
+agentic_commerce.constraint.merchant_allowlist.validation.merchant_unavailable,One of the chosen sellers is not available.,en_US
+agentic_commerce.constraint.merchant_allowlist.validation.merchant_unavailable,Einer der gewählten Händler ist nicht verfügbar.,de_DE
+agentic_commerce.constraint.category_allowlist,Only these categories,en_US
+agentic_commerce.constraint.category_allowlist,Nur diese Kategorien,de_DE
+agentic_commerce.constraint.category_allowlist.validation.empty,Choose at least one category.,en_US
+agentic_commerce.constraint.category_allowlist.validation.empty,Wählen Sie mindestens eine Kategorie aus.,de_DE
+agentic_commerce.constraint.category_allowlist.validation.category_unavailable,One of the chosen categories is not available.,en_US
+agentic_commerce.constraint.category_allowlist.validation.category_unavailable,Eine der gewählten Kategorien ist nicht verfügbar.,de_DE
+agentic_commerce.checkout.consent_inactive,The connection that lets this app place orders is no longer active.,en_US
+agentic_commerce.checkout.consent_inactive,"Die Verbindung, über die diese App bestellen darf, ist nicht mehr aktiv.",de_DE
+agentic_commerce.checkout.consent_mismatch,This cart does not belong to the account the app is connected to.,en_US
+agentic_commerce.checkout.consent_mismatch,"Dieser Warenkorb gehört nicht zu dem Konto, mit dem die App verbunden ist.",de_DE
+agentic_commerce.checkout.scope_missing,This app is not allowed to place orders.,en_US
+agentic_commerce.checkout.scope_missing,Diese App darf keine Bestellungen aufgeben.,de_DE
+agentic_commerce.checkout.no_limit_for_customer,No maximum per order is set for this app.,en_US
+agentic_commerce.checkout.no_limit_for_customer,Für diese App ist kein Höchstbetrag pro Bestellung festgelegt.,de_DE
+agentic_commerce.checkout.limit_exceeded,This order is above the maximum per order you allowed this app.,en_US
+agentic_commerce.checkout.limit_exceeded,"Diese Bestellung liegt über dem Höchstbetrag pro Bestellung, den Sie dieser App erlaubt haben.",de_DE
+agentic_commerce.checkout.budget_exceeded,This order would go over the budget you allowed this app.,en_US
+agentic_commerce.checkout.budget_exceeded,"Mit dieser Bestellung würde das Budget überschritten, das Sie dieser App erlaubt haben.",de_DE
+agentic_commerce.checkout.merchant_not_allowed,This order has products from a merchant you didn't allow this app to order from.,en_US
+agentic_commerce.checkout.merchant_not_allowed,"Diese Bestellung enthält Produkte eines Händlers, bei dem Sie dieser App das Bestellen nicht erlaubt haben.",de_DE
+agentic_commerce.checkout.category_not_allowed,This order has products from a category you didn't allow this app to order from.,en_US
+agentic_commerce.checkout.category_not_allowed,"Diese Bestellung enthält Produkte aus einer Kategorie, bei der Sie dieser App das Bestellen nicht erlaubt haben.",de_DE
+agentic_commerce.checkout.delivery_address_not_allowed,"This app can send orders only to the addresses of your business unit.",en_US
+agentic_commerce.checkout.delivery_address_not_allowed,Diese App darf nur an die Adressen Ihrer Geschäftseinheit bestellen.,de_DE
+agentic_commerce.checkout.requires_approval,This order needs approval before it can be placed.,en_US
+agentic_commerce.checkout.requires_approval,"Diese Bestellung muss genehmigt werden, bevor sie aufgegeben werden kann.",de_DE
+agentic_commerce.apps.constraint.order_total_limit,Maximum per order: %amount%,en_US
+agentic_commerce.apps.constraint.order_total_limit,Höchstbetrag pro Bestellung: %amount%,de_DE
+agentic_commerce.apps.constraint.order_budget,Budget: %amount% %period%,en_US
+agentic_commerce.apps.constraint.order_budget,Budget: %amount% %period%,de_DE
+agentic_commerce.apps.constraint.merchant_allowlist,Sellers: %names%,en_US
+agentic_commerce.apps.constraint.merchant_allowlist,Händler: %names%,de_DE
+agentic_commerce.apps.constraint.category_allowlist,Categories: %names%,en_US
+agentic_commerce.apps.constraint.category_allowlist,Kategorien: %names%,de_DE
+agentic_commerce.consent.validation.constraint_required,Fill in this field to allow the permission.,en_US
+agentic_commerce.consent.validation.constraint_required,"Füllen Sie dieses Feld aus, um die Berechtigung zu erteilen.",de_DE
+agentic_commerce.consent.constraint.requested_removed,"The app asked for this limit. Keep or tighten it, or don't allow access.",en_US
+agentic_commerce.consent.constraint.requested_removed,"Die App hat diese Begrenzung angefragt. Behalten oder verschärfen Sie sie, oder erlauben Sie den Zugriff nicht.",de_DE
+agentic_commerce.consent.constraint.wider_than_requested,You can only tighten the limits the app asked for.,en_US
+agentic_commerce.consent.constraint.wider_than_requested,Sie können die von der App angefragten Begrenzungen nur verschärfen.,de_DE
+agentic_commerce.company_apps.title,Connected apps,en_US
+agentic_commerce.company_apps.title,Verbundene Apps,de_DE
+agentic_commerce.company_apps.intro,"Apps your company's users have allowed to act for them. Revoke the access of any app your company should no longer use.",en_US
+agentic_commerce.company_apps.intro,"Apps, die Nutzer Ihres Unternehmens für sich handeln lassen. Entziehen Sie jeder App den Zugriff, die Ihr Unternehmen nicht mehr verwenden soll.",de_DE
+agentic_commerce.company_apps.empty,No user of your company has connected an app.,en_US
+agentic_commerce.company_apps.empty,Kein Nutzer Ihres Unternehmens hat eine App verbunden.,de_DE
+agentic_commerce.company_apps.label.user,User,en_US
+agentic_commerce.company_apps.label.user,Nutzer,de_DE
+agentic_commerce.company_apps.label.email,Email,en_US
+agentic_commerce.company_apps.label.email,E-Mail,de_DE
+agentic_commerce.company_apps.label.app,App,en_US
+agentic_commerce.company_apps.label.app,App,de_DE
+agentic_commerce.company_apps.label.scopes,Can,en_US
+agentic_commerce.company_apps.label.scopes,Darf,de_DE
+agentic_commerce.company_apps.label.order_limit,Order limit,en_US
+agentic_commerce.company_apps.label.order_limit,Bestelllimit,de_DE
+agentic_commerce.company_apps.label.actions,Actions,en_US
+agentic_commerce.company_apps.label.actions,Aktionen,de_DE
+agentic_commerce.company_apps.revoke,Revoke,en_US
+agentic_commerce.company_apps.revoke,Entziehen,de_DE
+agentic_commerce.company_apps.revoked,Delegated access revoked.,en_US
+agentic_commerce.company_apps.revoked,Delegierter Zugriff entzogen.,de_DE
+agentic_commerce.company_apps.revoke_failed,The access couldn't be revoked. Try again.,en_US
+agentic_commerce.company_apps.revoke_failed,Der Zugriff konnte nicht entzogen werden. Versuchen Sie es erneut.,de_DE
+agentic_commerce.company.validation.consent_not_in_company,This delegated access does not belong to your company.,en_US
+agentic_commerce.company.validation.consent_not_in_company,Dieser delegierte Zugriff gehört nicht zu Ihrem Unternehmen.,de_DE
+agentic_commerce.company.validation.manage_permission_missing,You are not allowed to manage the connected apps of your company.,en_US
+agentic_commerce.company.validation.manage_permission_missing,Sie dürfen die verbundenen Apps Ihres Unternehmens nicht verwalten.,de_DE
+permission.name.ManageCompanyAgenticCommercePermissionPlugin,Manage the connected apps of the company,en_US
+permission.name.ManageCompanyAgenticCommercePermissionPlugin,Verbundene Apps des Unternehmens verwalten,de_DE
 ```
 
 </details>
@@ -445,15 +571,17 @@ The module has a Symfony bundle. A project must register it, because Glue Storef
 ```php
 <?php
 
+use Nelmio\CorsBundle\NelmioCorsBundle;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceBundle;
 
 return [
     // ...
+    NelmioCorsBundle::class => ['all' => true],
     AgenticCommerceBundle::class => ['all' => true],
 ];
 ```
 
-Add the bundle before `McpBundle::class`, if your file lists it.
+Add the bundles before `McpBundle::class`, if your file lists it. The module requires `nelmio/cors-bundle`, so Composer has already installed it.
 
 2. In `config/GlueStorefront/packages/security.php`, add a firewall for the tokens of AI assistants. It must be before the `main` firewall:
 
@@ -493,7 +621,37 @@ return static function (SecurityConfig $security): void {
 
 The first access control rule keeps the OAuth endpoints and the metadata documents public. The second rule asks for a valid token on every other path of the firewall.
 
-3. Generate the API resources and clear the cache of Glue Storefront:
+3. Optional: let MCP clients that run in a browser call the shop. Add a CORS rule for the delegated access paths only, so that no other route changes. The rule reads the allowed origins from `GlueStorefrontApiApplicationConstants::GLUE_STOREFRONT_CORS_ALLOW_ORIGIN`, which is the `cors-allow-origin` of the Glue Storefront endpoint in your deploy file. While it is empty, the rule is not added:
+
+**config/GlueStorefront/packages/nelmio_cors.php**
+
+```php
+<?php
+
+use Spryker\Shared\Config\Config;
+use Spryker\Shared\GlueStorefrontApiApplication\GlueStorefrontApiApplicationConstants;
+use SprykerFeature\Service\AgenticCommerce\AgenticCommerceService;
+use Symfony\Config\NelmioCorsConfig;
+
+return static function (NelmioCorsConfig $nelmioCors): void {
+    $allowOrigin = (string)Config::get(GlueStorefrontApiApplicationConstants::GLUE_STOREFRONT_CORS_ALLOW_ORIGIN, '');
+
+    if ($allowOrigin === '') {
+        return;
+    }
+
+    $nelmioCors->paths((new AgenticCommerceService())->getDelegatedAccessPathPattern())
+        ->allowOrigin(array_map('trim', explode(',', $allowOrigin)))
+        ->allowMethods(['GET', 'POST', 'OPTIONS'])
+        ->allowHeaders(['Authorization', 'Content-Type'])
+        ->exposeHeaders(['WWW-Authenticate'])
+        ->maxAge(3600);
+};
+```
+
+The path pattern follows the declared protected resources. It is read when the container is built, so clear the cache of Glue Storefront after you change the protected resources.
+
+4. Generate the API resources and clear the cache of Glue Storefront:
 
 ```bash
 composer dump-autoload
@@ -547,10 +705,12 @@ Enable the following behaviors by registering the plugins:
 | AgenticCommerceOrderScopeProviderPlugin | Declares the scope `order:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceBackendGatewayApplicationPlugin | Makes the consent of a call available to the Zed gateway. | Add it after `CurrencyBackendGatewayApplicationPlugin`. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\Application |
 | AgenticCommerceZedRequestMetaDataProviderPlugin | Sends the consent of a call with every Zed request. | | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |
+| AgenticCommerceActingCompanyUserZedRequestMetaDataProviderPlugin | Sends the company user of the Storefront session with every Zed request, so that a consent revocation records the company user who caused it. | Company Account | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |
 | AgenticCommerceAuthorizationCustomerRedirectStrategyPlugin | After the buyer signs in, sends the buyer back to the consent page of the waiting request. | Add it before the other redirect plugins. | SprykerFeature\Yves\AgenticCommerce\Plugin\CustomerPage |
 | AgenticCommerceCartHandoffCustomerRedirectStrategyPlugin | After the buyer signs in, sends the buyer to the cart hand-off link that the buyer opened before. | Add it before the other redirect plugins. | SprykerFeature\Yves\AgenticCommerce\Plugin\CustomerPage |
 | AgenticCommerceAuthenticationTimeAfterCustomerAuthenticationSuccessPlugin | Records when the buyer signed in with a password. The consent page asks for a recent sign-in. | | SprykerFeature\Yves\AgenticCommerce\Plugin\CustomerPage |
 | AgenticCommerceFramingProtectionEventDispatcherPlugin | Stops other sites from showing the consent page in a frame, and stops browsers from storing it. | | SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher |
+| KillSwitchEventDispatcherPlugin | While delegated access is switched off for the current store, answers the authorization, consent, and cart hand-off pages with a page that says that connecting apps is temporarily unavailable, and status `503`. The pages for connected apps stay available. | Add it before `AgenticCommerceAuthorizeRateLimitEventDispatcherPlugin`. | SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher |
 
 Add the Glue Storefront plugins:
 
@@ -776,6 +936,7 @@ class ApplicationDependencyProvider extends SprykerApplicationDependencyProvider
 
 namespace Pyz\Client\ZedRequest;
 
+use SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest\AgenticCommerceActingCompanyUserZedRequestMetaDataProviderPlugin;
 use SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest\AgenticCommerceZedRequestMetaDataProviderPlugin;
 
 class ZedRequestDependencyProvider extends SprykerZedRequestDependencyProvider
@@ -788,6 +949,7 @@ class ZedRequestDependencyProvider extends SprykerZedRequestDependencyProvider
         return [
             // ...
             AgenticCommerceZedRequestMetaDataProviderPlugin::META_DATA_KEY => new AgenticCommerceZedRequestMetaDataProviderPlugin(),
+            AgenticCommerceActingCompanyUserZedRequestMetaDataProviderPlugin::META_DATA_KEY => new AgenticCommerceActingCompanyUserZedRequestMetaDataProviderPlugin(),
         ];
     }
 }
@@ -841,6 +1003,7 @@ class CustomerPageDependencyProvider extends SprykerCustomerPageDependencyProvid
 namespace Pyz\Yves\EventDispatcher;
 
 use SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher\AgenticCommerceFramingProtectionEventDispatcherPlugin;
+use SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher\KillSwitchEventDispatcherPlugin;
 
 class EventDispatcherDependencyProvider extends SprykerEventDispatcherDependencyProvider
 {
@@ -852,6 +1015,7 @@ class EventDispatcherDependencyProvider extends SprykerEventDispatcherDependency
         return [
             // ...
             new AgenticCommerceFramingProtectionEventDispatcherPlugin(),
+            new KillSwitchEventDispatcherPlugin(),
         ];
     }
 }
@@ -864,6 +1028,7 @@ Make sure that the following is true:
 - Open the metadata document of the MCP resource again, as in the preceding verification. It still answers with `200`.
 - Call a protected resource with a token that Storefront OAuth issued, for example a token of a Storefront customer. The response is `401`. The firewall accepts only tokens of the feature.
 - Open `https://www.mysprykershop.com/connect/authorize` without parameters. The shop shows an error page of the authorization request. A `404` page means that the Yves routes are not registered yet, or that the issuer, the authorization endpoint, or the public key is not configured. Do the steps of the frontend section first.
+- Switch delegated access off for a store with `AgenticCommerceClient::disableAgenticCommerce('DE')`, and open `https://www.mysprykershop.com/connect/authorize` again. The shop shows the page that connecting apps is temporarily unavailable, with status `503`. Switch it on again with `AgenticCommerceClient::enableAgenticCommerce('DE')`.
 
 {% endinfo_block %}
 
@@ -935,6 +1100,112 @@ Make sure that `RATE_LIMIT_ENABLED` is `true`, and that the Redis connection wor
 
 {% endinfo_block %}
 
+#### Set up the company administration of connected apps
+
+A company administrator can see the apps that the company users connected, and revoke them. This needs the Company Account feature.
+
+1. Register the following permission plugin in the Client and the Zed `PermissionDependencyProvider`:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| ManageCompanyAgenticCommercePermissionPlugin | The permission to see and revoke the delegated access of the users of the company. | Company Account | SprykerFeature\Shared\AgenticCommerce\Plugin\Permission |
+
+**src/Pyz/Client/Permission/PermissionDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Client\Permission;
+
+use SprykerFeature\Shared\AgenticCommerce\Plugin\Permission\ManageCompanyAgenticCommercePermissionPlugin;
+
+class PermissionDependencyProvider extends SprykerPermissionDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Shared\PermissionExtension\Dependency\Plugin\PermissionPluginInterface>
+     */
+    protected function getPermissionPlugins(): array
+    {
+        return [
+            // ...
+            new ManageCompanyAgenticCommercePermissionPlugin(),
+        ];
+    }
+}
+```
+
+**src/Pyz/Zed/Permission/PermissionDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Permission;
+
+use SprykerFeature\Shared\AgenticCommerce\Plugin\Permission\ManageCompanyAgenticCommercePermissionPlugin;
+
+class PermissionDependencyProvider extends SprykerPermissionDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Shared\PermissionExtension\Dependency\Plugin\PermissionPluginInterface>
+     */
+    protected function getPermissionPlugins(): array
+    {
+        return [
+            // ...
+            new ManageCompanyAgenticCommercePermissionPlugin(),
+        ];
+    }
+}
+```
+
+2. Give the permission to the administrator role of new companies:
+
+**src/Pyz/Zed/CompanyRole/CompanyRoleConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\CompanyRole;
+
+use SprykerFeature\Shared\AgenticCommerce\Plugin\Permission\ManageCompanyAgenticCommercePermissionPlugin;
+
+class CompanyRoleConfig extends SprykerCompanyRoleConfig
+{
+    /**
+     * @return array<string>
+     */
+    public function getAdminRolePermissionKeys(): array
+    {
+        return [
+            // ...
+            ManageCompanyAgenticCommercePermissionPlugin::KEY,
+        ];
+    }
+}
+```
+
+3. Synchronize the permission plugins with the `spy_permission` table. `console setup:init-db` does this through the permission installer plugins, such as `SharedCartPermissionInstallerPlugin`:
+
+```bash
+console setup:init-db
+```
+
+4. Give the permission to the administrator roles of the existing companies. For demo data, append rows like the following to `data/import/common/common/company_role_permission.csv`, and import them:
+
+```csv
+Acme_Admin,ManageCompanyAgenticCommercePermissionPlugin,
+```
+
+```bash
+console data:import company-role-permission
+```
+
+{% info_block warningBox "Verification" %}
+
+Make sure the `spy_permission` table has a row with the key `ManageCompanyAgenticCommercePermissionPlugin`, and that the administrator roles of your companies have this permission.
+
+{% endinfo_block %}
+
 ## Install feature frontend
 
 Follow the steps in the following sections to install the Agentic Commerce feature frontend.
@@ -988,6 +1259,8 @@ The plugin adds the following routes:
 | `GET /connect/relogin` | Asks the buyer to sign in again when the last sign-in is too old. |
 | `GET /customer/connected-apps` | Lists the apps that the buyer connected. |
 | `POST /customer/connected-apps/disconnect` | Lets the buyer disconnect an app. |
+| `GET /company/connected-apps` | Lists the apps that the users of the company connected. Only a company user with the `ManageCompanyAgenticCommercePermissionPlugin` permission can open it. |
+| `POST /company/connected-apps/revoke` | Lets the company administrator revoke an app of a company user. |
 | `GET /agentic-commerce/cart-handoff/{token}` | Opens a cart that an AI assistant prepared. |
 
 {% info_block warningBox "Verification" %}
@@ -998,11 +1271,12 @@ Open `https://www.mysprykershop.com/connect/authorize` in a browser. The shop an
 
 ### 2) Set up widgets
 
-Register the following widget to add a link to the buyer's account menu:
+Register the following widgets to add links to the buyer's account menu and to the company menu:
 
 | WIDGET | SPECIFICATION | NAMESPACE |
 | --- | --- | --- |
 | AgenticCommerceMenuItemWidget | Adds the menu item that opens the list of connected apps. | SprykerFeature\Yves\AgenticCommerce\Widget |
+| AgenticCommerceCompanyMenuItemWidget | Adds the company menu item that opens the connected apps of the company. It is shown only to a company user with the `ManageCompanyAgenticCommercePermissionPlugin` permission. | SprykerFeature\Yves\AgenticCommerce\Widget |
 
 **src/Pyz/Yves/ShopApplication/ShopApplicationDependencyProvider.php**
 
@@ -1011,6 +1285,7 @@ Register the following widget to add a link to the buyer's account menu:
 
 namespace Pyz\Yves\ShopApplication;
 
+use SprykerFeature\Yves\AgenticCommerce\Widget\AgenticCommerceCompanyMenuItemWidget;
 use SprykerFeature\Yves\AgenticCommerce\Widget\AgenticCommerceMenuItemWidget;
 
 class ShopApplicationDependencyProvider extends SprykerShopApplicationDependencyProvider
@@ -1023,6 +1298,7 @@ class ShopApplicationDependencyProvider extends SprykerShopApplicationDependency
         return [
             // ...
             AgenticCommerceMenuItemWidget::class,
+            AgenticCommerceCompanyMenuItemWidget::class,
         ];
     }
 }
@@ -1032,6 +1308,12 @@ Then add the widget to the customer navigation template of your project, next to
 
 ```twig
 {% raw %}{% widget 'AgenticCommerceMenuItemWidget' args [data.activePage] only %}{% endwidget %}{% endraw %}
+```
+
+Add the company widget to the company navigation template, next to the other company menu items. In the core template, this is `company-navigation.twig` of the `CompanyPage` module:
+
+```twig
+{% raw %}{% widget 'AgenticCommerceCompanyMenuItemWidget' args [data.activePage] only %}{% endwidget %}{% endraw %}
 ```
 
 Build the frontend:
@@ -1044,11 +1326,13 @@ console frontend:yves:build
 
 Sign in as a customer. Open the customer account. The menu shows the item for connected apps. Open it. The page `/customer/connected-apps` shows the text **No apps connected**.
 
+Sign in as a company administrator. The company menu shows the item for connected apps, and the page `/company/connected-apps` opens. A company user without the permission does not see the item.
+
 {% endinfo_block %}
 
 ## Register an OAuth client
 
-An AI assistant must be a registered client before a buyer can connect it. In this release, a client registers itself with Dynamic Client Registration (DCR, RFC 7591). Most MCP clients do this on their own after they read the metadata of your shop. You can also register a client by hand to test your setup.
+An AI assistant must be a known client before a buyer can connect it. A client can register itself with Dynamic Client Registration (DCR, RFC 7591), or use the URL of its Client ID Metadata Document (CIMD) as its `client_id` when `CLIENT_ID_METADATA_DOCUMENT_ENABLED` is `true`. Most MCP clients do one of these on their own after they read the metadata of your shop. You can also register a client by hand to test your setup.
 
 1. Make sure that you did the following:
    - You set `DYNAMIC_CLIENT_REGISTRATION_ENABLED` to `true`.

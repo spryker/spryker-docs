@@ -5,7 +5,7 @@ last_updated: Oct 21, 2026
 template: concept-topic-template
 related:
   - title: Install Search Statistics
-    link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html
+    link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking.html
   - title: Google Analytics Event Tracking
     link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html
 ---
@@ -20,7 +20,7 @@ Search Statistics collects storefront search queries by using Google Analytics 4
 
 ## Related developer guides
 
-- [Install Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html)
+- [Install Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking.html#set-up-search-statistics)
 
 ## Use Search Statistics
 

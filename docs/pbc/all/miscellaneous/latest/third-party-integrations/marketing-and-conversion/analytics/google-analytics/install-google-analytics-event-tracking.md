@@ -1,16 +1,18 @@
 ---
 title: Install Google Analytics Event Tracking
-description: Learn how to install Google Analytics Event Tracking, which lets Back Office users choose the storefront events sent to Google Analytics 4.
-last_updated: Oct 22, 2026
+description: Learn how to install Google Analytics Event Tracking, which lets Back Office users choose the storefront ecommerce events sent to Google Analytics 4.
+last_updated: Dec 10, 2026
 template: howto-guide-template
 related:
   - title: Google Analytics Event Tracking
     link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html
-  - title: Install Search Statistics
-    link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html
+  - title: Search Statistics
+    link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/search-statistics.html
+redirect_from:
+  - /docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html
 ---
 
-This document describes how to install Google Analytics Event Tracking. After the installation, Back Office users can turn each storefront event sent to Google Analytics 4 (GA4) on or off, globally or per store.
+This document describes how to install Google Analytics Event Tracking. After the installation and configuration, the storefront sends ecommerce events to Google Analytics 4 (GA4), from viewing a product list to placing an order. Back Office users can turn each event on or off, globally or per store, and see the storefront search statistics from GA4. The reference integration is the B2B Marketplace demo shop.
 
 ## Prerequisites
 
@@ -19,22 +21,27 @@ Install the required features:
 | NAME | INSTALLATION GUIDE |
 | --- | --- |
 | Configuration Management | [Install the Configuration Management feature](/docs/dg/dev/integrate-and-configure/integrate-configuration-feature.html) |
-| Search Statistics | [Install Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html) |
 
-Search Statistics installs the `spryker-eco/google-analytics` module and the storefront Google tag that sends the events.
-
-{% info_block warningBox "Search events are off after the upgrade" %}
-
-In `spryker-eco/google-analytics` 1.4.0 and later, every event setting is off by default. Until you turn on the **Search** event in [Turn on the events](#5-turn-on-the-events), the storefront sends no search events to GA4, and Search Statistics receives no new data.
-
-{% endinfo_block %}
+## Install manually
 
 ### 1) Install the required modules
 
-The event settings are defined in the module configuration schema. To display them as collapsible groups under a shared heading, use `spryker/configuration` version 1.6.0 or later.
+Install the required modules using Composer:
 
 ```bash
-composer require spryker-eco/google-analytics:"^1.4.0" spryker/configuration:"^1.6.0" --update-with-dependencies
+composer require spryker-eco/google-analytics:"^2.0.0" \
+    spryker/configuration:"^1.12.0" \
+    spryker/product-cart-connector:"^4.17.0" \
+    spryker/product-category:"^4.37.2" \
+    spryker/sales-product-connector:"^1.12.0" \
+    spryker-shop/shop-ui:"^2.10.0" \
+    --update-with-dependencies
+```
+
+The storefront modules render the product data and the product list markers of the events on their pages. Without their minimum versions nothing fails, but the events of their pages are not sent or lack product fields. Update the storefront modules your project uses:
+
+```bash
+composer update "spryker-shop/*" --with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -43,57 +50,647 @@ Make sure the following packages have been installed with the required versions:
 
 | PACKAGE | VERSION |
 | --- | --- |
-| `spryker-eco/google-analytics` | 1.4.0 or later |
-| `spryker/configuration` | 1.6.0 or later |
-| `spryker-shop/shop-ui` | 1.105.0 or later |
-| `spryker-shop/traceable-event-widget` | 1.2.0 or later |
+| spryker-eco/google-analytics | ^2.0.0 |
+| spryker/configuration | ^1.12.0 |
+| spryker/product-cart-connector | ^4.17.0 |
+| spryker/product-category | ^4.37.2 |
+| spryker/sales-product-connector | ^1.12.0 |
+| spryker-shop/shop-ui | ^2.10.0 |
+| spryker/category | ^5.28.0 |
+| spryker/product-category-storage | ^2.14.0 |
+| spryker/product-storage | ^1.59.0 |
+| spryker-shop/traceable-event-widget | ^1.5.0 |
+
+Make sure the storefront modules your project uses have at least the following versions; a module the project does not install, for example `spryker-shop/product-comparison-page`, is not needed:
+
+| PACKAGE | VERSION |
+| --- | --- |
+| spryker-shop/cart-page | ^3.63.0 \|\| ^4.0.0 |
+| spryker-shop/cart-reorder-page | ^1.2.1 |
+| spryker-shop/catalog-page | ^1.38.0 |
+| spryker-shop/checkout-page | ^3.44.0 |
+| spryker-shop/cms-content-widget-product-connector | ^1.4.0 |
+| spryker-shop/cms-content-widget-product-set-connector | ^1.5.0 |
+| spryker-shop/configurable-bundle-page | ^1.6.0 |
+| spryker-shop/configurable-bundle-widget | ^1.11.0 |
+| spryker-shop/content-product-set-widget | ^1.7.0 |
+| spryker-shop/content-product-widget | ^1.6.0 |
+| spryker-shop/customer-page | ^2.93.0 |
+| spryker-shop/discount-promotion-widget | ^3.9.0 |
+| spryker-shop/product-alternative-widget | ^1.8.0 |
+| spryker-shop/product-comparison-page | ^1.2.0 |
+| spryker-shop/product-detail-page | ^3.34.0 |
+| spryker-shop/product-new-page | ^1.6.0 |
+| spryker-shop/product-relation-widget | ^1.6.0 |
+| spryker-shop/product-replacement-for-widget | ^1.9.0 |
+| spryker-shop/product-search-widget | ^3.10.0 |
+| spryker-shop/product-set-detail-page | ^1.13.0 |
+| spryker-shop/product-set-widget | ^1.12.0 |
+| spryker-shop/quick-order-page | ^4.17.0 |
+| spryker-shop/quote-request-page | ^3.10.0 |
+| spryker-shop/shopping-list-page | ^1.13.0 |
+| spryker-shop/wishlist-page | ^1.16.0 |
+
+To check the installed versions, run the following command:
+
+```bash
+composer show "spryker-eco/google-analytics" "spryker/*" "spryker-shop/*"
+```
 
 {% endinfo_block %}
 
-### 2) Synchronize the configuration schema
+### 2) Set up configuration
 
-The event settings become available in the Back Office and on the storefront only after the configuration schema is synchronized:
+#### 2.1) Synchronize the Back Office settings
+
+The modules ship their Back Office settings as configuration schemas. Synchronize them:
 
 ```bash
 vendor/bin/console configuration:sync
 ```
 
-{% info_block warningBox "Verification" %}
+The settings are under **Configuration** > **Integrations**:
 
-1. In the Back Office, go to **Configuration**.
-2. In the sidebar, select **Integrations**, then open the **Google Analytics** tab.
-3. Make sure the **Event Tracking** heading is displayed, with the **Product Events** group under it.
-4. Expand **Product Events** and make sure it contains the **Search** event.
+| TAB | GROUP | SETTINGS |
+| --- | --- | --- |
+| **Google Analytics** | **Storefront Tracking** | **Measurement ID**: the GA4 web stream ID, for example `G-XXXXXXXXXX`. |
+| **Google Analytics** | **Data API Connection** | **Property ID** and **Service Account Credentials JSON**, for the Back Office search statistics. |
+| **Google Analytics** | **Product Events** | **View Item**, **View Item List**, **Select Item**, **Search**. |
+| **Google Analytics** | **Cart Events** | **Add to Cart**, **Remove from Cart**, **View Cart**. |
+| **Google Analytics** | **Customer List Events** | **Add to Wishlist**. |
+| **Google Analytics** | **Checkout Events** | **Begin Checkout**, **Add Shipping Info**, **Add Payment Info**, **Purchase**. |
+| **Consent Management** | **Storefront Tracking** | **Track Only After Shopper Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
+
+![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking/google-analytics-settings.png)
+
+Every event is switched off by default, so the update tracks nothing new until an event is switched on. Each setting can be set
+globally or per store.
+
+{% info_block infoBox "Upgrading from spryker-eco/google-analytics 1.4.0" %}
+
+The Back Office setting key `search_event_ebabled` is renamed to `search_event_enabled`. A value stored under the old key is not
+read any more, so Search event tracking is off after the upgrade. Before the upgrade, note in the Back Office where **Search** is on:
+globally or for which stores. After `configuration:sync`, go to **Configuration** > **Integrations** > **Google Analytics** >
+**Product Events** and switch on **Search** again for the same scopes.
 
 {% endinfo_block %}
 
-### 3) Add translations
+{% info_block warningBox "Verification" %}
 
-Generate the translation cache to make the event names and descriptions available in the Back Office:
+1. In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**.
+2. Make sure the **Product Events**, **Cart Events**, **Customer List Events** and **Checkout Events** groups are displayed, with every event switched off.
+3. Go to **Configuration** > **Integrations** > **Consent Management** and make sure **Track Only After Shopper Consent** is displayed.
+
+{% endinfo_block %}
+
+#### 2.2) Set the Measurement ID
+
+The storefront sends the events to the GA4 web data stream of your Measurement ID. To find it, see [Find your Measurement ID](https://support.google.com/analytics/answer/9539598) in the Google Analytics Help Center.
+
+In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**, and in **Storefront Tracking**, set the **Measurement ID**, for example `G-XXXXXXXXXX`.
+
+{% info_block warningBox "Verification" %}
+
+Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. If **Track Only After Shopper Consent** is on, accept the analytics cookies in the cookie banner first.
+
+{% endinfo_block %}
+
+#### 2.3) Optional: keep more page URL query parameters
+
+gtag sends the page URL and the referrer URL with every hit. The module sends them with the campaign query parameters only (`utm_*`,
+`gclid`, `gbraid`, `wbraid`, `dclid`, `_gl`), as other parameters can carry personal data. To keep more parameters, register
+`GoogleAnalyticsWidget` (see [Register the global widgets](#register-the-global-widgets)) and extend the module config. Return
+only parameters that never carry personal data.
+
+| CONFIGURATION | SPECIFICATION | NAMESPACE |
+| --- | --- | --- |
+| GoogleAnalyticsConfig::getAdditionalPageUrlQueryParameters() | Returns the query parameters gtag keeps in the page URLs besides the campaign parameters. | Pyz\Yves\GoogleAnalytics |
+
+**src/Pyz/Yves/GoogleAnalytics/GoogleAnalyticsConfig.php**
+
+```php
+<?php
+
+/**
+ * This file is part of the Spryker Commerce OS.
+ * For full license information, please view the LICENSE file that was distributed with this source code.
+ */
+
+declare(strict_types = 1);
+
+namespace Pyz\Yves\GoogleAnalytics;
+
+use SprykerEco\Yves\GoogleAnalytics\GoogleAnalyticsConfig as SprykerEcoGoogleAnalyticsConfig;
+
+class GoogleAnalyticsConfig extends SprykerEcoGoogleAnalyticsConfig
+{
+    /**
+     * @return list<string>
+     */
+    public function getAdditionalPageUrlQueryParameters(): array
+    {
+        return ['sort'];
+    }
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+Open a catalog page with `?sort=price_asc` in the storefront and make sure the `page_view` hit to `google-analytics.com/g/collect`
+carries `sort` in its `dl` parameter, while a parameter that is not listed, for example `q`, is left out.
+
+{% endinfo_block %}
+
+### 3) Set up transfer objects
+
+Generate the transfer objects:
+
+```bash
+vendor/bin/console transfer:generate
+```
+
+### 4) Add translations
+
+Regenerate the Zed translator cache to pick up the Back Office translations shipped by `spryker-eco/google-analytics` and
+`spryker-shop/traceable-event-widget`:
 
 ```bash
 vendor/bin/console translator:generate-cache
 ```
 
-### 4) Build the frontend
+{% info_block warningBox "Verification" %}
 
-Rebuild the Yves and Zed frontends to include the storefront event-tracking component and the updated Back Office styles:
+1. In the Back Office, switch the user locale to `de_DE`.
+2. Go to **Configuration** > **Integrations** > **Google Analytics** and make sure the group and setting names are displayed in German.
+
+{% endinfo_block %}
+
+### 5) Configure TypeScript paths
+
+In `tsconfig.yves.json`, add the `TraceableEventWidget` path alias to `compilerOptions.paths`:
+
+**tsconfig.yves.json**
+
+```json
+{
+    "compilerOptions": {
+        "paths": {
+            "TraceableEventWidget/*": [
+                "./vendor/spryker-shop/traceable-event-widget/src/SprykerShop/Yves/TraceableEventWidget/Theme/default/*"
+            ]
+        }
+    }
+}
+```
+
+### 6) Set up behavior
+
+The verifications in this step check the requests the storefront sends to Google Analytics, so they need the Measurement ID from
+[Set the Measurement ID](#set-the-measurement-id). If **Track Only After Shopper Consent** is on, accept the analytics cookies in
+the storefront's cookie banner, or no requests are sent.
+
+#### 6.1) Expand cart items with the product data of the events
+
+The events report a product by its abstract SKU and name, with its brand, variant, and category path. `ProductCartPlugin`, which every project with a cart registers, sets the abstract SKU, `abstractName`, `brand`, and `selectedVariantAttributes` on the cart items. Register the category path expander after `ProductCartPlugin`, in both `getExpanderPlugins()` and `getExpanderPluginsForOrderAmendment()`:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| CategoryPathItemExpanderPlugin | Adds the category names of the product to the cart items. | `ProductCartPlugin` | Spryker\Zed\ProductCategory\Communication\Plugin\Cart |
+
+**src/Pyz/Zed/Cart/CartDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Cart;
+
+use Spryker\Zed\Cart\CartDependencyProvider as SprykerCartDependencyProvider;
+use Spryker\Zed\Kernel\Container;
+use Spryker\Zed\ProductCartConnector\Communication\Plugin\ProductCartPlugin;
+use Spryker\Zed\ProductCategory\Communication\Plugin\Cart\CategoryPathItemExpanderPlugin;
+
+class CartDependencyProvider extends SprykerCartDependencyProvider
+{
+    /**
+     * @param \Spryker\Zed\Kernel\Container $container
+     *
+     * @return array<\Spryker\Zed\CartExtension\Dependency\Plugin\ItemExpanderPluginInterface>
+     */
+    protected function getExpanderPlugins(Container $container): array
+    {
+        return [
+            new ProductCartPlugin(),
+            new CategoryPathItemExpanderPlugin(),
+        ];
+    }
+
+    /**
+     * @param \Spryker\Zed\Kernel\Container $container
+     *
+     * @return array<\Spryker\Zed\CartExtension\Dependency\Plugin\ItemExpanderPluginInterface>
+     */
+    protected function getExpanderPluginsForOrderAmendment(Container $container): array
+    {
+        return [
+            new ProductCartPlugin(),
+            new CategoryPathItemExpanderPlugin(),
+        ];
+    }
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, switch on the **Add to Cart** event.
+2. In the storefront, open the browser developer tools, and on the **Network** tab, filter the requests by `collect`.
+3. Add a product with a brand and a category to the cart. For example, in the B2B Marketplace demo shop, add the **EUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane - fork length 900 mm** from **Transport** > **Lift Carts**.
+4. Select the request that contains `en=add_to_cart`. In its payload, the `pr1` value describes the added product. For the example product, make sure it contains the following:
+    - `idM1014629`: the SKU of the product, not of its variant.
+    - `nmEUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane`: the product name, without the variant's "fork length 900 mm".
+    - `brEUROKRAFT`: the brand.
+    - `caTransport` and `c2Lift Carts`: the categories, top level first.
+
+To check the events in Google Analytics instead, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
+
+{% endinfo_block %}
+
+#### 6.2) Expand order items for reordering
+
+The order details page in the customer account sends no event of its own. When the customer clicks **Reorder all** or **Reorder
+selected items** there, the storefront sends `add_to_cart` with the products of the order, read from the order items. Register the
+order item expander that adds the variant of each product. It needs `ProductIdOrderItemExpanderPlugin`, which every project with orders registers:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| SelectedVariantAttributesOrderItemExpanderPlugin | Adds the variant attributes to the order items. | `ProductIdOrderItemExpanderPlugin` | Spryker\Zed\SalesProductConnector\Communication\Plugin\Sales |
+
+**src/Pyz/Zed/Sales/SalesDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Sales;
+
+use Spryker\Zed\Sales\SalesDependencyProvider as SprykerSalesDependencyProvider;
+use Spryker\Zed\SalesProductConnector\Communication\Plugin\Sales\SelectedVariantAttributesOrderItemExpanderPlugin;
+
+class SalesDependencyProvider extends SprykerSalesDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\SalesExtension\Dependency\Plugin\OrderItemExpanderPluginInterface>
+     */
+    protected function getOrderItemExpanderPlugins(): array
+    {
+        return [
+            new SelectedVariantAttributesOrderItemExpanderPlugin(),
+        ];
+    }
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, switch on the **Add to Cart** event.
+2. In the storefront, place an order with a product that has variants.
+3. Open the browser developer tools, and on the **Network** tab, filter the requests by `collect`.
+4. In the customer account, open the order on the order details page and click **Reorder all**.
+5. Select the request that contains `en=add_to_cart` and make sure its `pr1` value contains the following:
+    - `id` followed by the SKU of the product, not of its variant.
+    - `va` followed by the variant, for example `va64 GB`.
+6. Open the order again, select one product, and click **Reorder selected items**. Make sure a new `add_to_cart` request is sent with only the selected product.
+
+{% endinfo_block %}
+
+#### 6.3) Register the global widgets
+
+`ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it only to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters).
+
+| WIDGET | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| ProductTrackingDetailsWidget | Renders the tracking details of list products. | `TraceableEventWidget` | SprykerShop\Yves\TraceableEventWidget\Widget |
+| GoogleAnalyticsWidget | Optional: passes the project config to the Google Analytics adapter. |  | SprykerEco\Yves\GoogleAnalytics\Widget |
+
+**src/Pyz/Yves/ShopApplication/ShopApplicationDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Yves\ShopApplication;
+
+use SprykerEco\Yves\GoogleAnalytics\Widget\GoogleAnalyticsWidget;
+use SprykerShop\Yves\ShopApplication\ShopApplicationDependencyProvider as SprykerShopApplicationDependencyProvider;
+use SprykerShop\Yves\TraceableEventWidget\Widget\ProductTrackingDetailsWidget;
+
+class ShopApplicationDependencyProvider extends SprykerShopApplicationDependencyProvider
+{
+    /**
+     * @return array<string>
+     */
+    protected function getGlobalWidgets(): array
+    {
+        return [
+            ProductTrackingDetailsWidget::class,
+            GoogleAnalyticsWidget::class,
+        ];
+    }
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, switch on the **View Item List** event.
+2. Open a catalog page in the storefront and make sure the page contains the `traceable-events-orchestrator` and `traceable-events-google-analytics` elements.
+3. Make sure a `view_item_list` hit is sent to `google-analytics.com/g/collect`, with the abstract name and brand of the products.
+
+{% endinfo_block %}
+
+{% info_block infoBox "Cart changes and the cart mode" %}
+
+With the cart async mode, `add_to_cart` and `remove_from_cart` for changes made on the cart page are sent after the cart confirmed the
+change, with the quantity that actually changed. Without it, they are sent when the form is submitted, including changes the cart
+rejects. The cart async mode is enabled by `CartPageConfig::IS_CART_ACTIONS_ASYNC_MODE_ENABLED`, see
+[Install the Cart feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-cart-feature.html).
+
+{% endinfo_block %}
+
+#### 6.4) Connect the consent management platform
+
+While **Track Only After Shopper Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
+purpose: until then, `gtag.js` is not requested, no `_ga` cookie is written, and no hit is sent. Spryker provides the consent hook,
+not the consent mechanism: the project connects its consent management platform (CMP) to the `traceable-events-consent` component
+of `spryker-shop/traceable-event-widget`.
+
+The component maps each consent purpose, `statistics`, `marketing`, and `preferences`, to a consent category of the CMP, and grants
+a purpose when the shopper granted its category. Connect the CMP in one of the following ways.
+
+**Option 1: The CMP writes a consent cookie.** By default, the component reads the granted categories from the `trackingConsent`
+cookie, comma separated, for example `trackingConsent=statistics,marketing`. If your CMP can write the shopper's choice into such a
+cookie, no code change is needed.
+
+**Option 2: The component reads the CMP.** If your CMP reports consent through its own JavaScript API, override the component. The
+following example connects an imagined CMP, Acme Consent, which reports the granted categories with
+`window.acmeConsent.getGrantedCategories()` and dispatches the `acme-consent:change` event on every change. Its categories are
+`analytics`, `advertising`, and `personalization`.
+
+**src/Pyz/Yves/TraceableEventWidget/Theme/default/components/molecules/traceable-events-consent/index.ts**
+
+```ts
+import register from 'ShopUi/app/registry';
+export default register(
+    'traceable-events-consent',
+    () =>
+        import(
+            /* webpackMode: "lazy" */
+            /* webpackChunkName: "traceable-events-consent" */
+            './traceable-events-consent'
+        ),
+);
+```
+
+**src/Pyz/Yves/TraceableEventWidget/Theme/default/components/molecules/traceable-events-consent/traceable-events-consent.ts**
+
+```ts
+import TraceableEventsConsentCore from 'TraceableEventWidget/components/molecules/traceable-events-consent/traceable-events-consent';
+import {
+    CONSENT_PURPOSE_MARKETING,
+    CONSENT_PURPOSE_PREFERENCES,
+    CONSENT_PURPOSE_STATISTICS,
+} from 'TraceableEventWidget/components/molecules/traceable-events-consent/consent-purposes';
+
+declare global {
+    interface Window {
+        acmeConsent?: { getGrantedCategories: () => string[] };
+    }
+}
+
+// The categories of the CMP for the consent purposes of the storefront.
+const ACME_CATEGORIES_BY_PURPOSE: Readonly<Record<string, string>> = {
+    [CONSENT_PURPOSE_STATISTICS]: 'analytics',
+    [CONSENT_PURPOSE_MARKETING]: 'advertising',
+    [CONSENT_PURPOSE_PREFERENCES]: 'personalization',
+};
+
+export default class TraceableEventsConsent extends TraceableEventsConsentCore {
+    // Reports the consent stored before the page loaded, and every later change of the shopper.
+    protected init(): void {
+        document.addEventListener('acme-consent:change', () => this.notifyConsentChange());
+        this.notifyConsentChange();
+    }
+
+    // Nothing is granted while the CMP is not loaded, for example when a content blocker stops it.
+    protected isCategoryGranted(category: string): boolean {
+        return window.acmeConsent?.getGrantedCategories().includes(category) ?? false;
+    }
+
+    protected get categoriesByPurpose(): Readonly<Record<string, string>> {
+        return ACME_CATEGORIES_BY_PURPOSE;
+    }
+}
+```
+
+Rebuild the storefront assets:
+
+```bash
+npm run yves
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, switch on **Track Only After Shopper Consent**.
+2. Open the storefront in a new private window and make sure no request to `googletagmanager.com/gtag/js` is sent and no `_ga` cookie is written.
+3. In the cookie banner of your CMP, accept the analytics cookies and make sure `gtag.js` loads and a `page_view` hit is sent.
+4. Withdraw the consent and make sure no further hits are sent.
+
+{% endinfo_block %}
+
+### 7) Adjust the project template overrides
+
+The core storefront templates already contain the tracking markup, so a project that uses them needs no change. A project template
+that overrides one of the following templates replaces the core template completely, so it misses the markup. Without it, nothing
+fails, but the events of that page are not sent or lack product data.
+
+1. Find the overrides in your project. The templates are under `src/Pyz/Yves/<MODULE>/Theme/default/`, for example
+   `src/Pyz/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig`.
+
+    | MODULE | TEMPLATE | AFFECTED EVENTS | WHAT TO ADD |
+    | --- | --- | --- | --- |
+    | CatalogPage | `templates/page-layout-catalog/page-layout-catalog.twig` | `view_item_list`, `select_item` on catalog and search pages | List markers on the product grid; `ProductTrackingDetailsWidget`. |
+    | ContentProductWidget | `views/cms-product-abstract-list/cms-product-abstract-list.twig`<br>`views/cms-product-abstract-list-alternative/cms-product-abstract-list-alternative.twig`<br>`views/cms-product-abstract-slider/cms-product-abstract-slider.twig` | `view_item_list`, `select_item` for CMS product lists | `contentKey` in `data`; list markers with the ID `cms_product_list_<content key>`; `ProductTrackingDetailsWidget`. |
+    | CmsContentWidgetProductConnector | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | List markers around the carousel; `ProductTrackingDetailsWidget`. |
+    | ProductAlternativeWidget, ProductReplacementForWidget, ProductRelationWidget | `views/product-alternative-list/product-alternative-list.twig`<br>`views/product-replacement-for-list/product-replacement-for-list.twig`<br>`templates/similar-products/similar-products.twig` | `view_item_list`, `select_item` for alternatives, replacements, and similar products | List markers around the list; `ProductTrackingDetailsWidget`. |
+    | CmsContentWidgetProductSetConnector, ContentProductSetWidget, ProductSetDetailPage | `_product-set/product-set-cms-content-widget.twig`<br>`views/content-product-set/content-product-set.twig`<br>`views/content-product-set-alternative/content-product-set-alternative.twig`<br>`views/set-detail/set-detail.twig` | `add_to_cart` for product sets | `ProductTrackingDetailsWidget` for the products of the set. |
+    | CartPage | `components/molecules/product-cart-item/product-cart-item.twig` | `add_to_cart`, `remove_from_cart` on the cart page | The `tracking-details` attribute of the cart item. |
+    | CartPage | `templates/page-layout-cart/page-layout-cart.twig` | `add_to_cart` on the cart page | Remove project `ADD_TO_CART` and `ADD_TO_SHOPPING_LIST` triggers: the core template provides them, and a copy reports the action twice. |
+    | CheckoutPage | `templates/page-layout-order-submitted/page-layout-order-submitted.twig` | `purchase` | The `purchase` and `purchaseProducts` data of the order confirmation page. |
+    | CustomerPage | `components/molecules/order-detail-table/order-detail-table.twig`<br>`components/molecules/order-detail/order-detail.twig`<br>`views/order-detail/order-detail.twig` | `add_to_cart` for **Reorder all** and **Reorder selected items** | The `tracking-details` attribute of the order items; the `js-cart-reorder-all` class of **Reorder all**. |
+    | ShoppingListPage | `components/molecules/shopping-list-table/shopping-list-table.twig`<br>`views/shopping-list/shopping-list.twig` | `add_to_cart` from shopping lists | The `tracking-details` attribute of the rows; `ProductTrackingDetailsWidget`; the `ADD_TO_CART` triggers of the add-to-cart buttons. |
+    | QuickOrderPage | `components/molecules/quick-order-row-partial/quick-order-row-partial.twig` | `add_to_cart` from the quick order page | The `tracking-details` attribute of the row. |
+    | ConfigurableBundleWidget | `components/molecules/configured-bundle/configured-bundle.twig` | `add_to_cart` for configured bundles | The component JS class name in the `extraClass` block. |
+    | ShopUi | `templates/page-layout-main/page-layout-main.twig` | All events | The `traceable-events-google-analytics` molecule of `GoogleAnalytics` and the `traceable-item-list-view-tracker` molecule. |
+
+2. For each override, compare it with the core template of the installed module, for example:
+
+    ```bash
+    diff vendor/spryker-shop/catalog-page/src/SprykerShop/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig \
+        src/Pyz/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig
+    ```
+
+3. Copy the tracking markup from the core template into the override. The changes follow three patterns:
+
+    - **List markers**: the element around the product cards of a list carries the list ID and name. Use constant English values, as a translated title would split the list by locale in the GA4 reports:
+
+        ```twig
+        {% raw %}<div class="grid" data-item-list-id="product_alternatives" data-item-list-name="Product alternatives">
+            {% for product in data.products %} ... {% endfor %}
+        </div>{% endraw %}
+        ```
+
+    - **Product tracking details**: next to a list, the widget renders the product name, brand, and categories that the product cards do not carry:
+
+        ```twig
+        {% raw %}{% widget 'ProductTrackingDetailsWidget' args [data.products] only %}{% endwidget %}{% endraw %}
+        ```
+
+    - **Tracking details of a row**: a cart item, order item, shopping list row, or quick order row carries its product in the `tracking-details` attribute, built by the `tracking-details` model of ShopUi.
+
+{% info_block warningBox "Verification" %}
+
+For each adjusted template, open its page in the storefront with every event switched on and make sure the affected event from the
+table is sent with the product name and brand, for example `view_item_list` with the list ID on a catalog page, or `add_to_cart`
+after **Reorder all** on the order details page.
+
+{% endinfo_block %}
+
+### 8) Build the frontend
+
+Rebuild the Yves and Zed frontends to include the storefront tracking components and the updated Back Office styles:
 
 ```bash
 npm run yves
 npm run zed
 ```
 
-### 5) Turn on the events
-
 Turn on the events you want to send to GA4. For the available events and the Back Office procedure, see [Manage event tracking in the Back Office](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html#manage-event-tracking-in-the-back-office).
 
 {% info_block warningBox "Verification" %}
 
-1. Enable the **Search** event for a store and wait until the **Waiting for synchronisation** badge disappears.
-2. Open that store's storefront and run a search that returns products.
-3. In DebugView for the configured GA4 property, verify that the `search_results` event appears. For instructions, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
-4. Disable the **Search** event for the same store and wait until synchronization completes.
-5. Run another search and verify that no new `search_results` event appears in DebugView.
+1. Turn on every event for a store and wait until the **Waiting for synchronisation** badge disappears.
+2. In that store's storefront, open a category page, open a product, add it to the cart, and place an order.
+3. In DebugView for the configured GA4 property, verify that `view_item_list`, `select_item`, `view_item`, `add_to_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, and `purchase` appear. For instructions, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
+
+{% endinfo_block %}
+
+### 9) Optional: report by concrete product
+
+The events send the concrete SKU as the custom item parameter `concrete_sku`. GA4 keeps it only for an item-scoped custom dimension.
+Register it once per GA4 property as an item-scoped custom dimension with the item parameter `concrete_sku`, for example with the
+dimension name `Concrete SKU`. For instructions, see [Create item-scoped custom dimensions](https://support.google.com/analytics/answer/14239695)
+in the Google Analytics Help Center.
+
+{% info_block warningBox "Verification" %}
+
+After a day of tracking, make sure the `Concrete SKU` dimension can be added to an exploration with item metrics, for example
+**Items added to cart**.
+
+{% endinfo_block %}
+
+## Set up Search Statistics
+
+Search Statistics shows the storefront searches from GA4 in the Back Office: the search terms and the searches without results. It
+reads them with the GA4 Data API.
+
+### 1) Enable the `protobuf` PHP extension
+
+The GA4 Data API client requires the `protobuf` PHP extension. The [spryker/php](https://hub.docker.com/r/spryker/php) Docker image includes the extension but does not load it by default, so enable it in the deploy file:
+
+```yaml
+image:
+    tag: spryker/php:8.5
+    php:
+        enabled-extensions:
+            - protobuf
+```
+
+This requires [Docker SDK 1.82](https://github.com/spryker/docker-sdk/releases/tag/1.82.0) or later.
+
+Rebuild the images and restart the application:
+
+```bash
+docker/sdk boot your_deploy_file.yml && docker/sdk up
+```
+
+{% info_block warningBox "Verification" %}
+
+Make sure the `protobuf` extension is loaded:
+
+```bash
+docker/sdk cli php --ri protobuf
+```
+
+The command returns the extension information, including its version, instead of `Extension 'protobuf' not present.`
+
+{% endinfo_block %}
+
+### 2) Configure navigation
+
+Update the `analytics` navigation entry in `config/Zed/navigation.xml` to add **Search Statistics** as a sub-page. Replace the existing `<analytics>` entry with the following:
+
+**config/Zed/navigation.xml**
+
+```xml
+<analytics>
+    <label>Analytics</label>
+    <title>Analytics</title>
+    <icon>bar_chart_4_bars</icon>
+    <pages>
+        <analytics>
+            <label>Analytics</label>
+            <title>Analytics</title>
+            <bundle>analytics-gui</bundle>
+            <controller>analytics</controller>
+            <action>index</action>
+        </analytics>
+        <google-analytics>
+            <label>Search Statistics</label>
+            <title>Search Statistics</title>
+            <bundle>google-analytics</bundle>
+            <controller>search-statistics</controller>
+            <action>index</action>
+        </google-analytics>
+    </pages>
+</analytics>
+```
+
+Generate the router and navigation caches:
+
+```bash
+vendor/bin/console router:cache:warm-up:backoffice
+vendor/bin/console navigation:build-cache
+```
+
+{% info_block warningBox "Verification" %}
+
+Log in to the Back Office and make sure **Analytics** > **Search Statistics** is displayed in the main navigation.
+
+{% endinfo_block %}
+
+### 3) Configure the GA4 Data API connection
+
+Obtain the following parameters from Google:
+
+- **Property ID**: see [GA4 Property ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id) in the Google Analytics Data API documentation.
+- **Service Account Credentials JSON**: see [Create and delete service account keys](https://cloud.google.com/iam/docs/keys-create-delete) in the Google Cloud documentation.
+
+In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**, and in **Data API Connection**, set the **Property ID** and paste the complete JSON content of your service account key into **Service Account Credentials JSON**.
+
+### 4) Turn on the search events
+
+In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics** > **Product Events** and switch on **Search**. The storefront sends `search_results` and `zero_search_results` to GA4 only while this event is on.
+
+{% info_block warningBox "Verification" %}
+
+1. Open the storefront and run a search.
+2. Verify that a `search_results` event appears in DebugView for the configured property. For instructions, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
+3. In the Back Office, go to **Analytics** > **Search Statistics** and make sure the search terms are shown after the GA4 processing delay of up to 48 hours.
 
 {% endinfo_block %}

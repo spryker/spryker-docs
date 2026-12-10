@@ -69,6 +69,8 @@ entries:
         nested:
         - title: RabbitMQ
           nested:
+          - title: Release notes for spryker-rabbitmq 20261210
+            url: /docs/about/all/releases/image-releases/rabbitmq/release-notes-spryker-rabbitmq-20261210.html
           - title: Release notes for spryker-rabbitmq 20260427
             url: /docs/about/all/releases/image-releases/rabbitmq/release-notes-spryker-rabbitmq-20260427.html
           - title: Release notes for spryker-rabbitmq 20260113

@@ -35,13 +35,23 @@ composer require spryker-eco/google-analytics:"^2.0.0" \
     spryker/product-category:"^4.37.2" \
     spryker/sales-product-connector:"^1.12.0" \
     spryker-shop/shop-ui:"^2.10.0" \
+    spryker-shop/traceable-event-widget:"^1.5.0" \
     --update-with-dependencies
 ```
 
-The storefront modules render the product data and the product list markers of the events on their pages. Without their minimum versions nothing fails, but the events of their pages are not sent or lack product fields. Update the storefront modules your project uses:
+The storefront modules render the product data and the product list markers of the events on their pages. Without their minimum versions nothing fails, but the events of their pages are not sent or lack product fields. Update the storefront modules your project uses. Leave out a module the project does not install:
 
 ```bash
-composer update "spryker-shop/*" --with-dependencies
+composer update spryker-shop/cart-page spryker-shop/cart-reorder-page spryker-shop/catalog-page \
+    spryker-shop/checkout-page spryker-shop/cms-content-widget-product-connector \
+    spryker-shop/cms-content-widget-product-set-connector spryker-shop/configurable-bundle-page \
+    spryker-shop/configurable-bundle-widget spryker-shop/content-product-set-widget spryker-shop/content-product-widget \
+    spryker-shop/customer-page spryker-shop/discount-promotion-widget spryker-shop/product-alternative-widget \
+    spryker-shop/product-comparison-page spryker-shop/product-detail-page spryker-shop/product-new-page \
+    spryker-shop/product-relation-widget spryker-shop/product-replacement-for-widget spryker-shop/product-search-widget \
+    spryker-shop/product-set-detail-page spryker-shop/product-set-widget spryker-shop/quick-order-page \
+    spryker-shop/quote-request-page spryker-shop/shopping-list-page spryker-shop/wishlist-page \
+    --with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -119,7 +129,7 @@ The settings are under **Configuration** > **Integrations**:
 | **Google Analytics** | **Cart Events** | **Add to Cart**, **Remove from Cart**, **View Cart**. |
 | **Google Analytics** | **Customer List Events** | **Add to Wishlist**. |
 | **Google Analytics** | **Checkout Events** | **Begin Checkout**, **Add Shipping Info**, **Add Payment Info**, **Purchase**. |
-| **Consent Management** | **Storefront Tracking** | **Track Only After Shopper Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
+| **Tracking Consent** | **Consent** | **Require Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
 
 ![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking/google-analytics-settings.png)
 
@@ -139,7 +149,7 @@ globally or for which stores. After `configuration:sync`, go to **Configuration*
 
 1. In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**.
 2. Make sure the **Product Events**, **Cart Events**, **Customer List Events** and **Checkout Events** groups are displayed, with every event switched off.
-3. Go to **Configuration** > **Integrations** > **Consent Management** and make sure **Track Only After Shopper Consent** is displayed.
+3. Go to **Configuration** > **Integrations** > **Tracking Consent** and make sure **Require Consent** is displayed.
 
 {% endinfo_block %}
 
@@ -151,7 +161,7 @@ In the Back Office, go to **Configuration** > **Integrations** > **Google Analyt
 
 {% info_block warningBox "Verification" %}
 
-Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. If **Track Only After Shopper Consent** is on, accept the analytics cookies in the cookie banner first.
+Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. If **Require Consent** is on, accept the analytics cookies in the cookie banner first.
 
 {% endinfo_block %}
 
@@ -225,31 +235,13 @@ vendor/bin/console translator:generate-cache
 
 {% endinfo_block %}
 
-### 5) Configure TypeScript paths
-
-In `tsconfig.yves.json`, add the `TraceableEventWidget` path alias to `compilerOptions.paths`:
-
-**tsconfig.yves.json**
-
-```json
-{
-    "compilerOptions": {
-        "paths": {
-            "TraceableEventWidget/*": [
-                "./vendor/spryker-shop/traceable-event-widget/src/SprykerShop/Yves/TraceableEventWidget/Theme/default/*"
-            ]
-        }
-    }
-}
-```
-
-### 6) Set up behavior
+### 5) Set up behavior
 
 The verifications in this step check the requests the storefront sends to Google Analytics, so they need the Measurement ID from
-[Set the Measurement ID](#set-the-measurement-id). If **Track Only After Shopper Consent** is on, accept the analytics cookies in
+[Set the Measurement ID](#set-the-measurement-id). If **Require Consent** is on, accept the analytics cookies in
 the storefront's cookie banner, or no requests are sent.
 
-#### 6.1) Expand cart items with the product data of the events
+#### 5.1) Expand cart items with the product data of the events
 
 The events report a product by its abstract SKU and name, with its brand, variant, and category path. `ProductCartPlugin`, which every project with a cart registers, sets the abstract SKU, `abstractName`, `brand`, and `selectedVariantAttributes` on the cart items. Register the category path expander after `ProductCartPlugin`, in both `getExpanderPlugins()` and `getExpanderPluginsForOrderAmendment()`:
 
@@ -303,7 +295,7 @@ class CartDependencyProvider extends SprykerCartDependencyProvider
 
 1. In the Back Office, switch on the **Add to Cart** event.
 2. In the storefront, open the browser developer tools, and on the **Network** tab, filter the requests by `collect`.
-3. Add a product with a brand and a category to the cart. For example, in the B2B Marketplace demo shop, add the **EUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane - fork length 900 mm** from **Transport** > **Lift Carts**.
+3. Add a product with a brand and a category to the cart. For example, in the B2B Marketplace demo shop, log in as `sonia@acme.com`, who may add products to the cart, and add the **EUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane - fork length 900 mm** from **Transport** > **Lift Carts**.
 4. Select the request that contains `en=add_to_cart`. In its payload, the `pr1` value describes the added product. For the example product, make sure it contains the following:
     - `idM1014629`: the SKU of the product, not of its variant.
     - `nmEUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane`: the product name, without the variant's "fork length 900 mm".
@@ -314,7 +306,7 @@ To check the events in Google Analytics instead, see [Monitor events with DebugV
 
 {% endinfo_block %}
 
-#### 6.2) Expand order items for reordering
+#### 5.2) Expand order items for reordering
 
 The order details page in the customer account sends no event of its own. When the customer clicks **Reorder all** or **Reorder
 selected items** there, the storefront sends `add_to_cart` with the products of the order, read from the order items. Register the
@@ -361,7 +353,7 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
 
 {% endinfo_block %}
 
-#### 6.3) Register the global widgets
+#### 5.3) Register the global widgets
 
 `ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it only to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters).
 
@@ -413,9 +405,9 @@ rejects. The cart async mode is enabled by `CartPageConfig::IS_CART_ACTIONS_ASYN
 
 {% endinfo_block %}
 
-#### 6.4) Connect the consent management platform
+#### 5.4) Connect the consent management platform
 
-While **Track Only After Shopper Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
+While **Require Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
 purpose: until then, `gtag.js` is not requested, no `_ga` cookie is written, and no hit is sent. Spryker provides the consent hook,
 not the consent mechanism: the project connects its consent management platform (CMP) to the `traceable-events-consent` component
 of `spryker-shop/traceable-event-widget`.
@@ -496,14 +488,14 @@ npm run yves
 
 {% info_block warningBox "Verification" %}
 
-1. In the Back Office, switch on **Track Only After Shopper Consent**.
+1. In the Back Office, switch on **Require Consent**.
 2. Open the storefront in a new private window and make sure no request to `googletagmanager.com/gtag/js` is sent and no `_ga` cookie is written.
 3. In the cookie banner of your CMP, accept the analytics cookies and make sure `gtag.js` loads and a `page_view` hit is sent.
 4. Withdraw the consent and make sure no further hits are sent.
 
 {% endinfo_block %}
 
-### 7) Adjust the project template overrides
+### 6) Adjust the project template overrides
 
 The core storefront templates already contain the tracking markup, so a project that uses them needs no change. A project template
 that overrides one of the following templates replaces the core template completely, so it misses the markup. Without it, nothing
@@ -561,11 +553,13 @@ after **Reorder all** on the order details page.
 
 {% endinfo_block %}
 
-### 8) Build the frontend
+### 7) Build the frontend
 
-Rebuild the Yves and Zed frontends to include the storefront tracking components and the updated Back Office styles:
+The updated modules bring newer frontend builders. Install the frontend dependencies, which also regenerates the TypeScript
+configuration of the builders, and rebuild the Yves and Zed frontends:
 
 ```bash
+npm install
 npm run yves
 npm run zed
 ```
@@ -580,7 +574,7 @@ Turn on the events you want to send to GA4. For the available events and the Bac
 
 {% endinfo_block %}
 
-### 9) Optional: report by concrete product
+### 8) Optional: report by concrete product
 
 The events send the concrete SKU as the custom item parameter `concrete_sku`. GA4 keeps it only for an item-scoped custom dimension.
 Register it once per GA4 property as an item-scoped custom dimension with the item parameter `concrete_sku`, for example with the

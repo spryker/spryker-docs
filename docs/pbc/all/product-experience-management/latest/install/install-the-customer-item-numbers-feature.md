@@ -19,20 +19,20 @@ This document describes how to install the [Customer Item Numbers](/docs/pbc/all
 
 Install the required features:
 
-| NAME | VERSION | REQUIRED |
-| --- | --- | --- |
-| Spryker Core | {{page.release_tag}} | Required |
-| Company Account | {{page.release_tag}} | Required |
-| Product | {{page.release_tag}} | Required |
-| Search | {{page.release_tag}} | Required |
-| Checkout | {{page.release_tag}} | Required |
-| Order Management | {{page.release_tag}} | Required |
-| Quick Add to Cart | {{page.release_tag}} | Optional |
-| Shopping Lists | {{page.release_tag}} | Optional |
-| Quotation Process | {{page.release_tag}} | Optional |
-| Return Management | {{page.release_tag}} | Optional |
-| Glue API: Products | {{page.release_tag}} | Optional |
-| Glue API: Catalog | {{page.release_tag}} | Optional |
+| NAME | VERSION | REQUIRED | INSTALLATION GUIDE |
+| --- | --- | --- | --- |
+| Spryker Core | {{page.release_tag}} | Required | [Install the Spryker Core feature](/docs/pbc/all/miscellaneous/latest/install-and-upgrade/install-features/install-the-spryker-core-feature.html) |
+| Company Account | {{page.release_tag}} | Required | [Install the Company Account feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html) |
+| Product | {{page.release_tag}} | Required | [Install the Product feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-feature.html) |
+| Search | {{page.release_tag}} | Required |  |
+| Checkout | {{page.release_tag}} | Required | [Install the Checkout feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-checkout-feature.html) |
+| Order Management | {{page.release_tag}} | Required | [Install the Order Management feature](/docs/pbc/all/order-management-system/latest/base-shop/install-and-upgrade/install-features/install-the-order-management-feature.html) |
+| Quick Add to Cart | {{page.release_tag}} | Optional | [Install the Quick Add to Cart feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-quick-add-to-cart-feature.html) |
+| Shopping Lists | {{page.release_tag}} | Optional | [Install the Shopping Lists feature](/docs/pbc/all/shopping-list-and-wishlist/latest/base-shop/install-and-upgrade/install-features/install-the-shopping-lists-feature.html) |
+| Quotation Process | {{page.release_tag}} | Optional | [Install the Quotation Process feature](/docs/pbc/all/request-for-quote/latest/install-and-upgrade/install-features/install-the-quotation-process-feature.html) |
+| Return Management | {{page.release_tag}} | Optional | [Install the Return Management feature](/docs/pbc/all/return-management/latest/base-shop/install-and-upgrade/install-the-return-management-feature.html) |
+| Glue API: Products | {{page.release_tag}} | Optional | [Install the Product Glue API](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-glue-api/install-the-product-glue-api.html) |
+| Glue API: Catalog | {{page.release_tag}} | Optional | [Install the Catalog Glue API](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/install-features-and-glue-api/install-the-catalog-glue-api.html) |
 
 ## Install feature core
 
@@ -41,16 +41,6 @@ Install the required features:
 ```bash
 composer require spryker-feature/product-experience-management:"{{page.release_tag}}" --update-with-dependencies
 ```
-
-{% info_block warningBox "Verification" %}
-
-Make sure the following modules have been installed:
-
-| MODULE | EXPECTED DIRECTORY |
-| --- | --- |
-| ProductExperienceManagement | vendor/spryker-feature/product-experience-management |
-
-{% endinfo_block %}
 
 ### 2) Set up configuration
 

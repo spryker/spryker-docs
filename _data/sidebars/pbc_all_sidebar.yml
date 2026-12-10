@@ -3014,6 +3014,11 @@ entries:
         nested:
           - title: Back Office Product CSV Import and Export
             url: /docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html
+          - title: Customer Item Numbers
+            url: /docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html
+            nested:
+              - title: Manage customer item numbers in the Back Office
+                url: /docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html
           - title: Products Backend API
             url: /docs/pbc/all/product-experience-management/latest/products-backend-api.html
             nested:
@@ -3025,6 +3030,8 @@ entries:
             url: /docs/pbc/all/product-experience-management/latest/install/upgrade-the-productexperiencemanagement-module.html
           - title: Install the Products Backend API
             url: /docs/pbc/all/product-experience-management/latest/install/install-the-products-backend-api.html
+          - title: Install the Customer Item Numbers feature
+            url: /docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature.html
           - title: Install the Product Attribute Visibility feature
             url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-product-attribute-visibility-feature.html
 

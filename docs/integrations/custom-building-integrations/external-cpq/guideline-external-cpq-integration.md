@@ -229,35 +229,55 @@ Diagram source (Mermaid). The SVG is hosted on S3.
 After editing, update the handwritten SVG to match this source,
 then re-upload it under the same file name.
 
-flowchart LR
-    Buyer((Buyer))
-    subgraph Q[CPQ side]
-        CFG[Configurator<br/>configuration, price, stock]
+sequenceDiagram
+    actor Buyer
+    actor Sales
+    box Spryker
+        participant K as Spryker
     end
-    subgraph K[Spryker]
-        C[Cart with<br/>configured products]
-        R[Request for quote<br/>agent negotiates]
-        L[Locked cart]
-        O[Checkout and order]
+    box CPQ side
+        participant CFG as Configurator
     end
-    Buyer --> CFG
-    CFG -->|Configuration result| C
-    C -->|Request| R
-    R -->|Configuration change| C
-    C -->|Configure again| CFG
-    R -->|Accept| L
-    L --> O
-    O -->|Validate<br/>with On-demand validation| CFG
+    Buyer->>K: Prepare the cart
+    Buyer->>CFG: Configure a product from the cart
+    CFG->>K: Configuration result: configuration, price, stock
+    Buyer->>K: Send a request for quote
+    loop Quote negotiation
+        Sales->>K: Revise the price and the quantity
+        opt Suggested project solution
+            Sales->>CFG: Re-configure a product of the request
+            CFG->>K: Configuration result to the request
+        end
+        K->>Buyer: Revised request
+        Buyer->>K: Revise again, or agree
+    end
+    Buyer->>K: Convert to cart: locked cart
+    Buyer->>K: Review the locked cart
+    Buyer->>K: Place order
+    opt On-demand validation
+        K->>CFG: Validate the configuration
+        CFG->>K: Validation result
+    end
+    Note over K: Order placed, request closed
 {% endcomment %}
-![Spryker request for quote: the buyer configures products in the CPQ configurator, which returns the configuration result to the cart; the buyer sends a request for quote from the cart, and an agent negotiates in Spryker; a configuration change goes back to the cart, where the buyer configures again in the CPQ; acceptance turns the request into a locked cart that checkout places as an order; with On-demand validation, checkout validates the configuration with the CPQ before order placement](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-spryker-rfq.svg)
+![Spryker request for quote, sequence: the buyer prepares the cart and configures a product in the CPQ configurator, which returns the configuration result with the price and the stock to Spryker; the buyer sends a request for quote; in the quote negotiation loop, Sales revises the price and the quantity, as an optional suggested project solution Sales re-configures a product of the request in the configurator, and the buyer gets the revised request and revises it again or agrees; the buyer converts the request to a locked cart, reviews the locked cart, and places the order; with On-demand validation, Spryker validates the configuration with the CPQ; Spryker places the order and closes the request](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-spryker-rfq-sequence.svg)
 
 The buyer configures each product in the CPQ, and the cart stores the configuration result. With Configuration
-pricing and Configuration stock, the result carries the price and the stock of the configuration. The buyer then
-sends a request for quote from the cart. A Spryker agent negotiates the request in Spryker: the agent changes the
-price and the quantity, and the negotiated price overrides the configuration price. A configuration change goes back
-to the buyer's cart, and the buyer may configure the product again in the CPQ. Acceptance turns the request into a
-locked cart with the negotiated prices. Checkout places the order from the locked cart. With On-demand validation,
-checkout first validates the configuration with the CPQ.
+pricing and Configuration stock, the result carries the price and the stock of the configuration. The buyer sends a
+request for quote from the cart.
+
+The buyer and the Sales person negotiate the request in Spryker. The Sales person revises the request: changes the price and the quantity,
+and the negotiated price overrides the configuration price. The buyer gets the
+revised request back and can revise it again. Each revision creates a new version of the request.
+
+Spryker does not open the configurator from a request for quote, for the buyer or for Sales person. The project
+may enable new flow: Sales person re-configures a product of the request in the CPQ configurator. The
+project builds a configurator entry point for quote request items and stores the result in the request version. The
+project also decides which price wins: the negotiated price or the price of the new configuration.
+
+When the buyer agrees with the request, the request is converted to a locked cart with the negotiated prices and configuration. The buyer
+reviews the locked cart and places the order at checkout. With On-demand validation, checkout first validates the configuration with the CPQ. 
+The request then gets the `Closed` status.
 
 ### CPQ quote
 
@@ -266,25 +286,39 @@ Diagram source (Mermaid). The SVG is hosted on S3.
 After editing, update the handwritten SVG to match this source,
 then re-upload it under the same file name.
 
-flowchart LR
-    Buyer((Buyer))
-    Sales((Sales))
-    subgraph K[Spryker]
-        C[Cart with<br/>configured products]
-        L[Locked cart]
-        O[Checkout and order]
+sequenceDiagram
+    actor Buyer
+    actor Sales
+    box Spryker
+        participant K as Spryker
     end
-    subgraph Q[CPQ side]
-        CQ[CPQ quote<br/>sales negotiates]
+    box CPQ side
+        participant CQ as CPQ quote
     end
-    Buyer --> C
-    C -->|Request CPQ quote| CQ
-    Sales -->|Creates and releases quote| CQ
-    CQ -->|Accept: read quote| L
-    L --> O
-    O -->|Check quote status| CQ
+    alt Quote starts from the cart
+        Buyer->>K: Prepare the cart
+        Buyer->>K: Request a CPQ quote
+        K->>CQ: Create the quote from the whole cart
+    else Quote starts in the CPQ
+        Sales->>CQ: Create the quote
+    end
+    loop Quote negotiation
+        Sales->>CQ: Negotiate: approval workflow, proposal documents
+        CQ->>K: Quote status change
+    end
+    Sales->>CQ: Release the quote to the buyer
+    CQ->>K: Quote status: released
+    Buyer->>K: Accept the quote
+    K->>CQ: Read the quote
+    CQ->>K: Quote: reference, status, validity
+    Note over K: Locked cart with the quote reference
+    Buyer->>K: Review the locked cart
+    Buyer->>K: Place order
+    K->>CQ: Check the quote status
+    CQ->>K: Quote status
+    Note over K: Order placed
 {% endcomment %}
-![CPQ quote: the quote starts from the cart or a sales representative creates it in the CPQ, sales negotiates there, on acceptance Spryker reads the quote into a locked cart, and checkout places the order and checks the CPQ quote status](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-cpq-quote.svg)
+![CPQ quote, sequence: the quote starts from the cart, where the buyer requests a CPQ quote and Spryker creates it in the CPQ from the whole cart, or Sales creates it in the CPQ; in the quote negotiation loop, Sales negotiates in the CPQ with the approval workflow and proposal documents, and the CPQ sends each quote status change to Spryker; Sales releases the quote; the buyer accepts it, and Spryker reads the quote reference, status and validity into a locked cart; the buyer reviews the locked cart and places the order; Spryker checks the quote status in the CPQ before it places the order](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-cpq-quote-sequence.svg)
 
 Sales negotiates in the CPQ, with its approval workflow and proposal documents. The quote starts in one
 of two ways:

@@ -242,7 +242,7 @@ The consent page and the pages for connected apps use glossary keys. The glossar
 1. The glossary keys are delivered with the AgenticCommerce package. Append them to the glossary file of your project:
 
 ```bash
-tail -n +2 vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/common/common/glossary.csv
+cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/common/common/glossary.csv
 ```
 
 2. Import the data:

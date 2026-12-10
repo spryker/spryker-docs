@@ -13,7 +13,7 @@ The *Customer Item Numbers* feature removes this step. Your shop stores the numb
 
 - Find and order products with their own numbers.
 - See their own number next to your SKU while they shop and check out.
-- Find their numbers again on invoices, order emails, and in their order history.
+- See their numbers on invoices, order emails, and in their order history.
 
 ## Business benefits
 
@@ -49,11 +49,17 @@ Buyers can enter their own item number wherever they can enter a SKU or a produc
 - **Quick add to cart** on the cart page.
 - **Image-to-cart**: numbers recognized in an uploaded image, for example a photo of a parts list, find products too.
 
+![Search suggestions for a customer item number](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-experience-management/customer-item-numbers/customer-item-number-search-suggestions.png)
+
 The search is forgiving with typing. It ignores letter case and separators, so `ACME 1002`, `acme-1002`, and `ACME.1002` all find `ACME-1002`. Products found by SKU or by name also show the buyer's own number, when one exists.
 
 ## Where buyers see their numbers
 
-When a buyer has a number for a product, the shop shows it under the SKU, for example **Your item no.: ACME-1001**. The number appears on the following pages:
+When a buyer has a number for a product, the shop shows it under the SKU, for example **Your item no.: ACME-1001**.
+
+![Customer item number on the product details page](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-experience-management/customer-item-numbers/customer-item-number-product-details-page.png)
+
+The number appears on the following pages:
 
 - Product details page. For a product with several variants, the number appears after the buyer selects a variant.
 - Cart and cart preview.

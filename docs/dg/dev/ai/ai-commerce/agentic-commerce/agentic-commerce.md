@@ -1,7 +1,7 @@
 ---
 title: Agentic Commerce
 description: Learn how the Agentic Commerce feature lets an AI assistant act for a buyer in a Spryker shop, with OAuth consent, scopes, MCP tools, and a cart hand-off link.
-last_updated: Dec 8, 2026
+last_updated: Dec 10, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
@@ -36,7 +36,7 @@ The assistant never places an order for the buyer in this release.
 | --- | --- |
 | Buyer | A customer of the shop. A buyer can also be a company user of a company. The buyer connects an AI assistant to the shop and decides what it may do. |
 | Principal | The account that the assistant acts for. It is the customer or one of the company users of the customer. The assistant sees only what this account sees. |
-| AI client | The app of the assistant, for example an MCP client. It is the OAuth client. It must register in the shop before a buyer can connect it. |
+| AI client | The app of the assistant, for example an MCP client. It is the OAuth client. It must register in the shop, or use a Client ID Metadata Document, before a buyer can connect it. |
 | Shop | The Yves storefront shows the consent page. Glue Storefront serves the OAuth endpoints and the MCP endpoint `/mcp`. Zed keeps the clients, the consents, and the hand-off links. |
 
 ## How a buyer connects an assistant
@@ -47,7 +47,7 @@ The shop accepts only the `S256` method. With the `plain` method, the challenge 
 
 The steps are as follows:
 
-1. The AI client calls `/mcp` without a token. The shop answers with `401` and the address of its metadata. The client reads the metadata documents of the shop and registers itself.
+1. The AI client calls `/mcp` without a token. The shop answers with `401` and the address of its metadata. The client reads the metadata documents of the shop and registers itself, or uses the URL of its Client ID Metadata Document as its client ID.
 2. The client opens the authorization page of the shop in the browser of the buyer.
 3. The buyer signs in to the shop. The shop asks for a recent password sign-in, so a long-lasting session cannot approve a connection.
 4. The shop shows the consent page. The page shows the name of the client and how much the shop trusts it. The buyer chooses the permissions and how long the access lasts. The buyer can choose 30 days, 7 days, or 1 day.
@@ -55,7 +55,7 @@ The steps are as follows:
 6. The client sends the code to the token endpoint. It gets a short-lived access token and a refresh token. An access token is valid for 10 minutes. A refresh token works once. Each refresh gives a new refresh token.
 7. The client calls `/mcp` with the access token.
 
-The buyer can see all connected apps on the page `/customer/connected-apps`, and can disconnect an app there. A disconnected app loses its access at once.
+The buyer can see all connected apps on the page `/customer/connected-apps`, and can disconnect an app there. A disconnected app loses its access at once. A company administrator with the permission to manage the connected apps of the company sees the apps of all company users on the page `/company/connected-apps`, and can revoke them there.
 
 ### Consent
 
@@ -104,8 +104,9 @@ The cart hand-off moves the buyer from the assistant to the shop. The assistant 
 ## Security
 
 - The consent page cannot be shown in a frame of another site.
-- A client must register before it is used. A client that registers itself is marked as not verified on the consent page. The project decides which scopes such clients may ask for, and which redirect hosts are allowed.
+- A client must register, or use a Client ID Metadata Document, before it is used. Such a client is marked as not verified on the consent page. The project decides which scopes such clients may ask for, and which redirect hosts are allowed.
 - Rate limits can protect the registration, token, and authorization requests.
+- A kill switch turns delegated access off for one store. While it is off, the authorization, consent, and cart hand-off pages show that connecting apps is temporarily unavailable.
 - The shop never gives a token of the feature to a Storefront endpoint, and never accepts a Storefront token on the endpoints of the feature.
 
 ## Current limitations
@@ -115,8 +116,7 @@ The following parts are not available in the current release. Do not plan on the
 - The assistant cannot place orders for the buyer. The buyer finishes the purchase in the shop.
 - The assistant has no tools for shopping lists, reorders, quote requests, or quote approval.
 - The Back Office has no pages to see or manage clients and consents.
-- The project has no console commands to register, block, or unblock a client, and no switch to turn the feature off for all clients. A client registers itself.
+- The project has no console commands to register, block, or unblock a client. A client registers itself.
 - A project cannot limit a consent with a budget, an order limit, a list of merchants, or a list of categories.
-- A company administrator cannot see or revoke the consents of the company users.
 - A change to a customer or a company user does not end the consents of that person.
 - The feature has no support for the Universal Commerce Protocol (UCP).

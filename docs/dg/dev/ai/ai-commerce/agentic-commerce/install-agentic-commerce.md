@@ -160,6 +160,7 @@ class AgenticCommerceConfig extends SprykerAgenticCommerceConfig
             SharedAgenticCommerceConfig::SCOPE_COMPANY_READ,
             SharedAgenticCommerceConfig::SCOPE_CART_READ,
             SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
+            SharedAgenticCommerceConfig::SCOPE_ORDER_READ,
         ];
     }
 }
@@ -210,7 +211,7 @@ Make sure the following transfer objects have been generated:
 
 ### 4) Add translations
 
-The consent page and the pages for connected apps use glossary keys. The glossary keys of the four scopes are the text that the buyer reads next to each permission.
+The consent page and the pages for connected apps use glossary keys. The glossary keys of the scopes are the text that the buyer reads next to each permission.
 
 1. Append the glossary keys to `data/import/common/common/glossary.csv`:
 
@@ -269,7 +270,9 @@ agentic_commerce.error.not_allowed.heading,%shop% doesn't allow this app yet,en_
 agentic_commerce.error.not_allowed.heading,%shop% lässt diese App noch nicht zu,de_DE
 agentic_commerce.error.not_allowed.body,Only apps approved by %shop% can connect. Contact %shop% if you need this one.,en_US
 agentic_commerce.error.not_allowed.body,"Nur von %shop% freigegebene Apps können sich verbinden. Wenden Sie sich an %shop%, wenn Sie diese App benötigen.",de_DE
+agentic_commerce.error.no_permission.heading,Your company hasn't allowed you to connect apps,en_US
 agentic_commerce.error.no_permission.heading,Ihr Unternehmen hat Ihnen das Verbinden von Apps nicht erlaubt,de_DE
+agentic_commerce.error.no_permission.body,Ask your company administrator to give your role this permission.,en_US
 agentic_commerce.error.no_permission.body,"Bitten Sie die Administration Ihres Unternehmens, Ihrer Rolle diese Berechtigung zu geben.",de_DE
 agentic_commerce.error.expired.heading,This request has expired,en_US
 agentic_commerce.error.expired.heading,Diese Anfrage ist abgelaufen,de_DE
@@ -343,6 +346,10 @@ agentic_commerce.scope.cart.read,See your carts,en_US
 agentic_commerce.scope.cart.read,Ihre Warenkörbe ansehen,de_DE
 agentic_commerce.scope.cart.write,Change your carts,en_US
 agentic_commerce.scope.cart.write,Ihre Warenkörbe ändern,de_DE
+agentic_commerce.scope.company.read,See your company and business unit,en_US
+agentic_commerce.scope.company.read,Ihr Unternehmen und Ihre Geschäftseinheit ansehen,de_DE
+agentic_commerce.scope.order.read,See your orders,en_US
+agentic_commerce.scope.order.read,Ihre Bestellungen ansehen,de_DE
 oauth_code_flow.authorization_code.validation.client_id_required,The authorization code needs a client ID.,en_US
 oauth_code_flow.authorization_code.validation.client_id_required,Der Autorisierungscode benötigt eine Client-ID.,de_DE
 oauth_code_flow.authorization_code.validation.user_identifier_required,The authorization code needs a user identifier.,en_US
@@ -456,16 +463,16 @@ Add the bundle before `McpBundle::class`, if your file lists it.
 <?php
 
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAccessDeniedHandler;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUserProvider;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticationEntryPoint;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticator;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentityProvider;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceRequestMatcher;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig;
 use Symfony\Config\SecurityConfig;
 
 return static function (SecurityConfig $security): void {
     $security->provider('agentic_commerce_provider')
-        ->id(AgenticCommerceApiUserProvider::class);
+        ->id(AgenticCommerceDelegatedIdentityProvider::class);
 
     $security->firewall('agentic_commerce')
         ->requestMatcher(AgenticCommerceRequestMatcher::class)
@@ -537,6 +544,7 @@ Enable the following behaviors by registering the plugins:
 | AgenticCommerceCatalogScopeProviderPlugin | Declares the scope `catalog:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceCompanyScopeProviderPlugin | Declares the scope `company:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceCartScopeProviderPlugin | Declares the scopes `cart:read` and `cart:write`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
+| AgenticCommerceOrderScopeProviderPlugin | Declares the scope `order:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceBackendGatewayApplicationPlugin | Makes the consent of a call available to the Zed gateway. | Add it after `CurrencyBackendGatewayApplicationPlugin`. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\Application |
 | AgenticCommerceZedRequestMetaDataProviderPlugin | Sends the consent of a call with every Zed request. | | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |
 | AgenticCommerceAuthorizationCustomerRedirectStrategyPlugin | After the buyer signs in, sends the buyer back to the consent page of the waiting request. | Add it before the other redirect plugins. | SprykerFeature\Yves\AgenticCommerce\Plugin\CustomerPage |
@@ -706,6 +714,7 @@ use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\Agen
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceCompanyScopeProviderPlugin;
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceCompanyUserPrincipalResolverPlugin;
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceCustomerPrincipalResolverPlugin;
+use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceOrderScopeProviderPlugin;
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommercePrincipalScopeProviderPlugin;
 
 class AgenticCommerceDependencyProvider extends SprykerAgenticCommerceDependencyProvider
@@ -731,6 +740,7 @@ class AgenticCommerceDependencyProvider extends SprykerAgenticCommerceDependency
             new AgenticCommerceCatalogScopeProviderPlugin(),
             new AgenticCommerceCompanyScopeProviderPlugin(),
             new AgenticCommerceCartScopeProviderPlugin(),
+            new AgenticCommerceOrderScopeProviderPlugin(),
         ];
     }
 }
@@ -1056,7 +1066,7 @@ curl -i -X POST https://glue-storefront.mysprykershop.com/oauth/register \
     "token_endpoint_auth_method": "none",
     "grant_types": ["authorization_code", "refresh_token"],
     "response_types": ["code"],
-    "scope": "catalog:read company:read cart:read cart:write"
+    "scope": "catalog:read company:read cart:read cart:write order:read"
   }'
 ```
 

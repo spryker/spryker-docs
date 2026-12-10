@@ -1,8 +1,9 @@
 ---
 title: Install the Email Template Management feature
 description: Learn how to install the Email Template Management feature, including the visual email builder, in your Spryker project.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: feature-installation-guide-template
+label: early-access
 related:
   - title: Email Template Management feature overview
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html
@@ -14,13 +15,7 @@ related:
     link: docs/pbc/all/emails/latest/manage-in-the-back-office/edit-email-templates.html
 ---
 
-{% info_block warningBox "Beta" %}
-
-Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
-
-{% endinfo_block %}
-
-This document describes how to install the [Email Template Management feature](/docs/pbc/all/emails/latest/email-template-management-feature-overview.html). The feature lets Back Office users change transactional emails per store and language, in a code editor or in a visual builder, without a deployment. It sends every declared mail type from its published version or, when no version applies, from the shipped template.
+This document describes how to install the [Email Template Management feature](/docs/pbc/all/emails/latest/email-template-management-feature-overview.html). The feature lets Back Office users change transactional emails per store and language, in a code editor or in a visual builder, without a deployment. It sends every declared mail type from its published version or, when no version applies, from the Default Template.
 
 The feature is Back Office only. It adds no Storefront component, no Glue API resource, and no Publish and Synchronize resource, so this guide has no frontend section.
 
@@ -131,7 +126,7 @@ Without the send strategy plugin, the module has no effect on sent emails. Every
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| MailTemplateMailSendStrategyPlugin | Applies to every mail type that `mail-management:scan` registered. Skips the mail when sending is switched off for its mail type, adds the BCC addresses of the assigned recipient groups, renders the subject, HTML, and text parts from the published version of the mail's store and locale or from the shipped templates in the mail type's layout, and sends the result with `SymfonyMailerFacadeInterface::send()`. | The mail type is declared and scanned. See [Declare the mail types and populate the catalog](#5-declare-the-mail-types-and-populate-the-catalog). | Spryker\Zed\MailManagement\Communication\Plugin\Mail |
+| MailTemplateMailSendStrategyPlugin | Applies to every mail type that `mail-management:scan` registered. Skips the mail when sending is switched off for its mail type, adds the BCC addresses of the assigned recipient groups, renders the subject, HTML, and text parts from the published version of the mail's store and locale or from the Default Templates in the mail type's layout, and sends the result with `SymfonyMailerFacadeInterface::send()`. | The mail type is declared and scanned. See [Declare the mail types and populate the catalog](#5-declare-the-mail-types-and-populate-the-catalog). | Spryker\Zed\MailManagement\Communication\Plugin\Mail |
 
 **src/Pyz/Zed/Mail/MailDependencyProvider.php**
 
@@ -213,7 +208,7 @@ The `MailManagement` module collects three plugin stacks, and the core dependenc
 
 - The preview data provider plugins let authors preview an email with real customers and orders. Without them, the preview offers sample data only.
 - The block plugins make up the **Blocks** tab of the visual builder, and a saved design compiles each block through the plugin of its type. Without them, the **Blocks** tab is empty.
-- The Twig plugins add filters to the Twig environment that renders versions and shipped mail templates. This environment copies every Twig extension of the Zed application, but not the filters and functions that a Twig plugin registers on the application environment directly. The shipped mail templates use two such filters, `money` and `formatInt`. Without their plugins, the order and gift card emails fail to render and are not sent.
+- The Twig plugins add filters to the Twig environment that renders versions and Default Templates. This environment copies every Twig extension of the Zed application, but not the filters and functions that a Twig plugin registers on the application environment directly. The Default Templates use two such filters, `money` and `formatInt`. Without their plugins, the order and gift card emails fail to render and are not sent.
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
@@ -310,7 +305,7 @@ You verify these plugins in the Back Office after you build the assets, in [step
 
 ### 5) Declare the mail types and populate the catalog
 
-The catalog scan does not read the mail type builder plugins. It reads YAML declarations. For each mail type, a declaration names the audience, the entities the templates render, the shipped templates, and the subject glossary key. It also names the sender, the recipients, and the template blocks that the visual builder offers for the mail type. Every module can ship declarations in `resources/mail-management/*mail_types.yml`, and the project files `data/configuration/*mail_types.yml` add mail types or override single fields of declared ones.
+The catalog scan does not read the mail type builder plugins. It reads YAML declarations. For each mail type, a declaration names the audience, the entities the templates render, the Default Templates, and the subject glossary key. It also names the sender, the recipients, and the template blocks that the visual builder offers for the mail type. Every module can ship declarations in `resources/mail-management/*mail_types.yml`, and the project files `data/configuration/*mail_types.yml` add mail types or override single fields of declared ones.
 
 The `MailManagement` module ships an empty declaration file. The mail types of the Spryker modules are declared at project level, so your project needs its own declaration file. Create `data/configuration/mail_management.mail_types.yml` with the following content, and remove the mail types of the modules that your project does not use. The scan registers a declared mail type even when its template files are missing and only reports a warning, so unused declarations clutter the Back Office catalog.
 
@@ -699,7 +694,7 @@ sections:
 
 1. Make sure the `mail-management:scan` output ends with a summary line in the format `Scanned <N> definitions: <N> created, <N> updated.` and reports no errors.
 2. Make sure the `spy_mail_type` table contains one row per declared mail type and every row has `is_system` set to `1`.
-3. On the Storefront, request a password reset for a customer account. Make sure the email of the `customer restore password` mail type arrives with the content of its shipped template. This proves that `MailTemplateMailSendStrategyPlugin` sends the mail.
+3. On the Storefront, request a password reset for a customer account. Make sure the email of the `customer restore password` mail type arrives with the content of its Default Template. This proves that `MailTemplateMailSendStrategyPlugin` sends the mail.
 
 {% endinfo_block %}
 
@@ -860,7 +855,7 @@ console frontend:zed:build
 3. Click **Create version**, create a version for a store and a language, and open it with **Edit > Builder**. Make sure the **Blocks** tab lists the eight blocks from [step 4](#4-set-up-behavior) in the order of the plugin stack.
 4. Add a **Heading** block, save the design, and publish the version.
 5. On the Storefront of that store and language, request a password reset. Make sure the email contains the heading of your design.
-6. Delete the version and request a password reset again. Make sure the email contains its shipped template again.
+6. Delete the version and request a password reset again. Make sure the email contains its Default Template again.
 
 {% endinfo_block %}
 

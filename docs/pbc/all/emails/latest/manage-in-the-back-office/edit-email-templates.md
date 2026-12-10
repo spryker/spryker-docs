@@ -1,8 +1,9 @@
 ---
 title: Edit email templates
 description: Learn how to change the wording, subject, layout, and sending of automated emails per store and language in the Back Office.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: back-office-user-guide-template
+label: early-access
 related:
   - title: Email Template Management feature overview
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html

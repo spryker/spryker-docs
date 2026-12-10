@@ -1,8 +1,9 @@
 ---
 title: Extend the visual email builder
 description: Learn how to add block types and template blocks to the visual email builder, and how designs are converted, stored, translated, validated and compiled into Twig.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: howto-guide-template
+label: early-access
 related:
   - title: Email Template Management feature overview
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html
@@ -21,12 +22,6 @@ related:
     overflow-x: auto;
   }
 </style>
-
-{% info_block warningBox "Beta" %}
-
-Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
-
-{% endinfo_block %}
 
 The visual email builder is the block authoring mode of an email template version, next to the code editor. You extend it when your project needs a block that the shipped blocks do not cover, or when a module wants to offer one of its Twig partials as a block.
 
@@ -273,7 +268,7 @@ For every template block that a mail type lists, `MailTemplateBlockPluginResolve
 - The partial must be self-contained and render its own outer table, so that a converted template and a design place it the same way.
 - A template block is offered, saved and converted only for the mail types that list it. The builder refuses a design that places it on another mail type, and the compiler skips such a block.
 
-To make the converter recognize a section of a shipped template as a template block, write that section as the same include, on its own line at the top level of the template. The converter compares a top-level include, whitespace-normalized, with what each block without properties compiles to for the mail type. A section that differs stays a Twig code block.
+To make the converter recognize a section of a Default Template as a template block, write that section as the same include, on its own line at the top level of the template. The converter compares a top-level include, whitespace-normalized, with what each block without properties compiles to for the mail type. A section that differs stays a Twig code block.
 
 ## Convert a source into a design
 
@@ -385,7 +380,7 @@ A refused design persists nothing: not the version, not the design and no glossa
 
 ## Read the editor state
 
-`MailManagementFacadeInterface::getMailTemplateEditor()` is a read of one scope, used by the code editor, the builder and the preview. It decides what the editor starts from: a stored version by ID, a copy of a requested version, the version of the scope, or the shipped templates. Set `isForBuilder` to also get what only the builder needs: the conversion of the current source, the block and style definitions, and the CMS block names.
+`MailManagementFacadeInterface::getMailTemplateEditor()` is a read of one scope, used by the code editor, the builder and the preview. It decides what the editor starts from: a stored version by ID, a copy of a requested version, the version of the scope, or the Default Templates. Set `isForBuilder` to also get what only the builder needs: the conversion of the current source, the block and style definitions, and the CMS block names.
 
 ```php
 use Generated\Shared\Transfer\MailTemplateEditorConditionsTransfer;

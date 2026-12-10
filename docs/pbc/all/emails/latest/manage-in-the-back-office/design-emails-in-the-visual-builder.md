@@ -1,8 +1,9 @@
 ---
 title: Design emails in the visual builder
 description: Learn how to build automated emails from rows and blocks, translate their texts, and save them in the visual builder of the Back Office.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: back-office-user-guide-template
+label: early-access
 related:
   - title: Email Template Management feature overview
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html
@@ -166,7 +167,7 @@ Display conditions show a block only to the recipients it applies to. For exampl
 
 | OPTION | DESCRIPTION |
 | --- | --- |
-| **Subject of the shipped template** | The standard subject of the email is sent. There is nothing to enter. |
+| **Subject of the Default Template** | The standard subject of the email is sent. There is nothing to enter. |
 | **Same text in every language** | One subject for every language. It can contain variables. |
 | **Translated text** | One subject per language. Each must be on one line. |
 | **Twig code** | A subject written as template code. Listed only with **Advanced options** on, or if the subject already is template code that no other option can express. |

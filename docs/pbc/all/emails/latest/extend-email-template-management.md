@@ -1,8 +1,9 @@
 ---
 title: Extend Email Template Management
 description: Learn how Email Template Management resolves and renders email templates, and how to declare mail types, preview data providers, layouts and route access in your project.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: howto-guide-template
+label: early-access
 related:
   - title: Email Template Management feature overview
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html
@@ -21,12 +22,6 @@ related:
     overflow-x: auto;
   }
 </style>
-
-{% info_block warningBox "Beta" %}
-
-Email Template Management is in beta. The `spryker/mail-management` module is released as version 0.2.0. The feature is under active development, and there is no backward compatibility guarantee until it reaches a stable release.
-
-{% endinfo_block %}
 
 Email Template Management lets Back Office users change transactional emails without a deployment. The Twig templates your modules ship stay the default and the fallback, and the database stores only the versions that deviate from them. You extend the feature when your project sends its own mail types, needs real records in the preview, brands its emails with a layout, or writes versions in code.
 
@@ -62,9 +57,9 @@ The resolver reads the store from `MailTemplateBodyRenderRequest.storeName`, the
 
 ## Rendering contract
 
-A version renders in a `Twig\Environment` that the module builds from the application Twig service, with the same context as a shipped template: the `MailTransfer` object as `mail`. The environment has the application loader chain, options and extensions, plus the filters and functions of the Twig plugins that you wire in `MailManagementDependencyProvider::getTwigPlugins()`. Wire every Twig plugin whose filters your mail templates use there, for example `MoneyTwigPlugin` for `money`.
+A version renders in a `Twig\Environment` that the module builds from the application Twig service, with the same context as a Default Template: the `MailTransfer` object as `mail`. The environment has the application loader chain, options and extensions, plus the filters and functions of the Twig plugins that you wire in `MailManagementDependencyProvider::getTwigPlugins()`. Wire every Twig plugin whose filters your mail templates use there, for example `MoneyTwigPlugin` for `money`.
 
-Within the sandbox policy described below, a version can do what a shipped template does: `extends` a layout, `include` a partial, call `renderCmsBlockAsTwig()` or use `raw`. The module adds three things around the render:
+Within the sandbox policy described below, a version can do what a Default Template does: `extends` a layout, `include` a partial, call `renderCmsBlockAsTwig()` or use `raw`. The module adds three things around the render:
 
 - The `mail_template_sanitize` filter of `MailTemplateTwigPlugin`, which the blocks of the visual builder use to print authored text and URLs.
 - Before the render, the glossary translator is bound to the recipient locale, or to the current locale when the mail has none, and restored afterwards. So `trans` translates for the recipient, not for the Back Office user.
@@ -96,7 +91,7 @@ Declarations come from two kinds of files:
 - Module files: `resources/mail-management/mail_types.yml` or `resources/mail-management/<name>.mail_types.yml` below a module root. `MailManagementConfig::getMailTypeDeclarationFilePatterns()` finds them below `src/*/*/` and `vendor/*/*/`. The scan fails when no module file exists, so `spryker/mail-management` ships an empty `resources/mail-management/mail_types.yml`.
 - Project files: `data/configuration/*mail_types.yml`, for example `data/configuration/mail_management.mail_types.yml`. `MailManagementConfig::getProjectMailTypeDeclarationFilePatterns()` defines the pattern. Project files are optional, and they are merged over the module files.
 
-An invalid declaration is an error: the scan persists nothing, and the command exits with an error code. Malformed YAML, a missing or unsupported `audience`, an unknown field, a field of the wrong type, and an address without a non-empty `email` are all errors. A shipped template file that the Twig loader cannot resolve is a warning: the scan still stores the mail type and lists the missing file in its report.
+An invalid declaration is an error: the scan persists nothing, and the command exits with an error code. Malformed YAML, a missing or unsupported `audience`, an unknown field, a field of the wrong type, and an address without a non-empty `email` are all errors. A Default Template file that the Twig loader cannot resolve is a warning: the scan still stores the mail type and lists the missing file in its report.
 
 ### Mail type fields
 
@@ -118,7 +113,7 @@ mail_types:
 | FIELD | REQUIRED | DESCRIPTION |
 |---|---|---|
 | `audience` | Yes | `customer`, `back_office_user` or `merchant_user`, as listed in `MailManagementConfig::SUPPORTED_AUDIENCES` of the `Shared` layer. A customer mail is scoped by store and store locale. A Back Office or Merchant Portal user mail is scoped by Back Office locale only, as returned by `LocaleFacadeInterface::getSupportedLocaleCodes()`. |
-| `entity_names` | No | Transfer names without the `Transfer` suffix that the templates render, such as `Customer` or `Order`. The email page shows them in **Technical details**, and the preview offers real records for them. When the list is missing or empty, the scan derives the entities from the `mail.*` roots that the shipped templates reference. |
+| `entity_names` | No | Transfer names without the `Transfer` suffix that the templates render, such as `Customer` or `Order`. The email page shows them in **Technical details**, and the preview offers real records for them. When the list is missing or empty, the scan derives the entities from the `mail.*` roots that the Default Templates reference. |
 | `html_template` | No | Twig name of the shipped HTML template. |
 | `text_template` | No | Twig name of the shipped plain-text template. |
 | `subject_glossary_key` | No | Glossary key of the shipped subject. |
@@ -332,7 +327,7 @@ The renderer applies the following rules:
 - Each part is rendered first, and its output is placed in the `content` block of the layout. Output that contains a complete HTML document (`<!doctype` or `<html`) is sent as it renders, without the layout.
 - The `layoutName` of a version wins; an empty one falls back to the layout of the mail type.
 - A part for which the layout names no template renders without a layout, so an HTML-only layout leaves the text part alone.
-- The layout also applies to the shipped templates. A part that no version renders is rendered from its shipped file inside the layout of the mail type, so a shipped template holds the content only and needs no `extends`.
+- The layout also applies to the Default Templates. A part that no version renders is rendered from its shipped file inside the layout of the mail type, so a Default Template holds the content only and needs no `extends`.
 - A `layoutName` that the configuration does not declare renders without a layout and logs a warning.
 
 The layout renders in the same mail Twig environment, so `trans`, the CMS block functions and the filters of the wired Twig plugins work inside it. Because the layout is resolved per mail type, an author edits the body alone, without {% raw %}`{% extends %}`{% endraw %} and {% raw %}`{% block content %}`{% endraw %}.

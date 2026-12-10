@@ -1,8 +1,9 @@
 ---
 title: Manage recipient groups
 description: Learn how to create, edit, and delete recipient groups that receive a blind copy of automated emails in the Back Office.
-last_updated: Dec 9, 2026
+last_updated: Dec 10, 2026
 template: back-office-user-guide-template
+label: early-access
 related:
   - title: Email Template Management feature overview
     link: docs/pbc/all/emails/latest/email-template-management-feature-overview.html

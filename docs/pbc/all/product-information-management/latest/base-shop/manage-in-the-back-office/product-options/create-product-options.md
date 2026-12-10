@@ -1,7 +1,7 @@
 ---
 title: Create product options
 description: Learn how to create product options directly in the Spryker Cloud Commerce OS Back Office.
-last_updated: Nov 24, 2026
+last_updated: Dec 10, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/creating-a-product-option
 originalArticleId: 64e7486e-5904-4cc8-b336-c57dd13f9e14
@@ -44,10 +44,9 @@ This document describes how to create product options. Product options are addit
 11. Enter an **OPTION NAME** for each option per locale.
 12. Click **Next**.
 13. On the **Products** tab, select one or more products to assign the option to.
-    After you activate the option in step 15, it is displayed on the Storefront pages of these products.
 14. Click **Save**.
     The **Edit product option** page opens with a success message displayed.
-15. Optional: To display the options on the Storefront, click **Activate**.
+15. Optional: To display the options on the Storefront pages of the assigned products, click **Activate**.
     The page refreshes with a success message displayed.
 
 

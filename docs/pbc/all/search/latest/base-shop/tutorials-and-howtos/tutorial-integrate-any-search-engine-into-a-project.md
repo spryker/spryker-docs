@@ -254,7 +254,7 @@ class FFSearchAdapterPlugin implements SearchAdapterPluginInterface
 
 The `isApplicable()` method in the preceding template returns `true` only for the `FACT_FINDER` source identifier, so the Search client sends only FACT-Finder requests to this adapter.
 
-To make the Search client use the adapter, add it to the adapter plugins. The Search client sends each request to the first adapter whose `isApplicable()` method returns `true`. Keep the adapters that your project already registers, such as `ElasticsearchSearchAdapterPlugin`, because they handle the other search data, such as CMS pages and categories:
+To make the Search client use the adapter, add it at the top of the adapter plugins. The Search client sends each request to the first adapter whose `isApplicable()` method returns `true`. Keep the adapters that your project already registers, such as `ElasticsearchSearchAdapterPlugin`, because they handle the other search data, such as CMS pages and categories:
 
 **src/Pyz/Client/Search/SearchDependencyProvider.php**
 
@@ -359,7 +359,7 @@ Return an array, not a JSON object or a transfer object, because the Storefront 
 
 </details>
 
-The sample shows the structure only. For the values, use the objects that the Elasticsearch result formatters return. For example, the Storefront catalog page shows only facets that are `FacetSearchResultTransfer` or `RangeSearchResultTransfer` objects, and, when the customer cannot see prices, it calls `getSortParamNames()` on the `sort` value, a `SortSearchResultTransfer` object.
+The sample shows the structure only. For the values, use the objects that the Elasticsearch result formatters return. For example, when the customer cannot see prices, the Storefront catalog page calls `getSortParamNames()` on the `sort` value, a `SortSearchResultTransfer` object.
 
 {% info_block infoBox %}
 

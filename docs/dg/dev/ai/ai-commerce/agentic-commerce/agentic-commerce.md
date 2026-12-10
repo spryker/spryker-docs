@@ -41,12 +41,16 @@ The assistant never places an order for the buyer in this release.
 
 ## How a buyer connects an assistant
 
-The feature uses the OAuth 2.0 authorization code flow with PKCE (Proof Key for Code Exchange). Only the `S256` method is accepted. The steps are as follows:
+The feature uses the OAuth 2.0 authorization code flow with PKCE (Proof Key for Code Exchange). PKCE binds the authorization code to the client that asked for it. Before step 2, the client creates a random secret, the code verifier, of 43 to 128 characters from `A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, and `~`. With the authorization request, the client sends only the code challenge: the SHA-256 hash of the verifier, encoded as base64url without padding, and `code_challenge_method=S256`. In step 6, the client sends the verifier with the code. The shop hashes the verifier and compares it with the challenge, so a stolen code is useless without the verifier.
+
+The shop accepts only the `S256` method. With the `plain` method, the challenge is the verifier itself, so anyone who sees the authorization request could redeem the code. The shop answers an authorization request with another method, or without a valid challenge, with `invalid_request`, and its metadata lists `S256` as the only value of `code_challenge_methods_supported`.
+
+The steps are as follows:
 
 1. The AI client calls `/mcp` without a token. The shop answers with `401` and the address of its metadata. The client reads the metadata documents of the shop and registers itself.
 2. The client opens the authorization page of the shop in the browser of the buyer.
 3. The buyer signs in to the shop. The shop asks for a recent password sign-in, so a long-lasting session cannot approve a connection.
-4. The shop shows the consent page. The page shows the name of the client and how much the shop trusts it. The buyer chooses the permissions and how long the access lasts. The buyer can choose 30, 7, or 1 days.
+4. The shop shows the consent page. The page shows the name of the client and how much the shop trusts it. The buyer chooses the permissions and how long the access lasts. The buyer can choose 30 days, 7 days, or 1 day.
 5. The buyer allows access. The browser goes back to the client with an authorization code.
 6. The client sends the code to the token endpoint. It gets a short-lived access token and a refresh token. An access token is valid for 10 minutes. A refresh token works once. Each refresh gives a new refresh token.
 7. The client calls `/mcp` with the access token.
@@ -68,9 +72,10 @@ A scope is one permission, written as `area:action`. A token has only the scopes
 | SCOPE | WHAT THE CLIENT MAY DO |
 | --- | --- |
 | `catalog:read` | Search and read products, prices, and availability. |
-| `company:read` | Read the company, the business unit, and its addresses of the company user. |
-| `cart:read` | Read carts and orders. |
-| `cart:write` | Add products to a cart or remove them, and get a link that opens a cart in the shop. |
+| `company:read` | Read the company, the business unit, and the business unit addresses of the company user. |
+| `cart:read` | Read carts. |
+| `cart:write` | Add products to a cart or remove them, and get a link that opens a cart in the shop. Opening the link makes the cart the active cart of the buyer, so the link needs this scope and not `cart:read`. |
+| `order:read` | Read orders. |
 | `agentic-commerce:principal-read` | Read who the token acts for: the consent, the client, the principal, and the scopes. |
 
 ## MCP tools
@@ -81,10 +86,10 @@ The tools are on the MCP endpoint `/mcp` of Glue Storefront. Only a token of the
 | --- | --- | --- |
 | `search_products` | `catalog:read` | Searches the catalog and returns abstract products with name, SKU, and price. |
 | `get_product` | `catalog:read` | Returns one abstract product with its prices and its availability. |
-| `get_company_context` | `company:read` | Returns the company, the business unit, and its addresses of the company user. |
+| `get_company_context` | `company:read` | Returns the company, the business unit, and the business unit addresses of the company user. |
 | `get_cart` | `cart:read` | Returns one cart with its lines, or all carts of the principal. |
 | `update_cart` | `cart:write` | Adds products to a cart, removes products from it, or both, and returns the new cart. The assistant first reads the cart with `get_cart` and passes the `etag` of the cart. When the cart changed in the meantime, the tool changes nothing and returns the current cart. |
-| `get_order` | `cart:read` | Returns one order with its lines and totals. |
+| `get_order` | `order:read` | Returns one order with its lines and totals. |
 | `get_cart_handoff_link` | `cart:write` | Returns a link that opens a cart in the shop, and the time when the link ends. |
 
 ## Cart hand-off

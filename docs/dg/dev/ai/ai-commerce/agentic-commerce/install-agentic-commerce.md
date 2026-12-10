@@ -1021,7 +1021,7 @@ class ShopApplicationDependencyProvider extends SprykerShopApplicationDependency
 Then add the widget to the customer navigation template of your project, next to the other menu item widgets. In the core template, this is `customer-navigation.twig` of the `CustomerPage` module:
 
 ```twig
-{% widget 'AgenticCommerceMenuItemWidget' args [data.activePage] only %}{% endwidget %}
+{% raw %}{% widget 'AgenticCommerceMenuItemWidget' args [data.activePage] only %}{% endwidget %}{% endraw %}
 ```
 
 Build the frontend:

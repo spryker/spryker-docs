@@ -2,12 +2,12 @@
 title: Integrate your identity provider with Spryker SSO
 description: The process of integrating Spryker's IdP with an external IdP
 template: howto-guide-template
-last_updated: Oct 30, 2026
+last_updated: Nov 30, 2026
 ---
 
 ## Overview
 
-You can use your existing corporate accounts to sign in to your environment: RabbitMQ (RMQ), Jenkins, your AWS account, or the VPN. Spryker's Keycloak acts as the login service. Your own Identity Provider (IdP) verifies who the user is, and it lets you define which services users can access by using groups. Users never need a separate service-based password.
+You can use your existing corporate accounts to sign in to your environment: RabbitMQ (RMQ), Jenkins, your AWS account, or the VPN. Spryker's Keycloak acts as the login service. Your own Identity Provider (IdP) verifies who the user is, and it lets you define which services users can access by using groups. Users never need a separate service-based password. To compare this option with users managed by Spryker, see [Choose an identity provider for SSO](/docs/ca/dev/access/sso-choose-an-identity-provider.html).
 
 This guide explains what you need to set up on your side and which information we need from you so that we can configure the connection in your dedicated Keycloak realm. Two standard protocols are supported:
 

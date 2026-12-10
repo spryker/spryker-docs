@@ -1,24 +1,31 @@
 ---
-title: Security release notes 202611.0
-description: Security updates released for version 202611.0
-last_updated: Nov 19, 2026
+title: Security release notes 202612.0
+description: Security updates released for version 202612.0
+last_updated: Dec 9, 2026
 template: concept-topic-template
 publish_date: "2026-10-13"
 redirect_from:
 - /docs/about/all/releases/security-releases/security-release-notes-202610.0.html
+- /docs/about/all/releases/security-releases/security-release-notes-202611.0.html
 ---
 
 This document describes the security-related issues that have been recently resolved.
 
 For additional support with this content, [contact our support](https://support.spryker.com/). If you found a new security vulnerability, contact us at [security@spryker.com](mailto:security@spryker.com).
 
-## Brute-force attacks on login
+## Brute-force protection and CAPTCHA for login
 
-The login protection counted failed logins per IP address. An attacker who switched IP addresses was never blocked, so they could keep guessing the password of an account or try one password against many accounts, an attack known as password spraying. Also, the login forms had no CAPTCHA to slow down automated password guessing. This affected the logins of the Storefront, Back Office, Merchant Portal, Agent Assist, and the APIs.
+{% info_block infoBox "Security improvement" %}
 
-### Fix the vulnerability
+This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the logins of your shop against automated password guessing.
 
-The fix consists of two features:
+{% endinfo_block %}
+
+The login protection counted failed logins per IP address. An attacker who switched IP addresses was not blocked, so they could keep guessing the password of an account or try one password against many accounts, an attack known as password spraying. Also, the login forms had no CAPTCHA to slow down automated password guessing. This applies to the logins of the Storefront, Back Office, Merchant Portal, Agent Assist, and the APIs.
+
+### Install the security improvement
+
+The improvement consists of two features:
 
 - The login brute-force protection also counts the login attempts per account, regardless of the IP address, and blocks the account after too many attempts. With the CAPTCHA feature, it also requires a CAPTCHA for every login after many failed logins across all accounts, which protects against password spraying.
 - The CAPTCHA feature adds a CAPTCHA to the login forms of the Storefront, Back Office, and Merchant Portal, and checks the solution before the password. As the CAPTCHA provider, you can use ALTCHA, which works without third-party services, or Google reCAPTCHA.
@@ -190,6 +197,100 @@ composer update spryker/multi-factor-auth:"^2.10.0" spryker/multi-factor-auth-me
 
 {% endinfo_block %}
 
+## Server-side template injection in CMS content
+
+The content of CMS pages and CMS blocks can contain Twig code. The Storefront renders this code when it displays a CMS page or block, and an e-mail renders it when it embeds a CMS block with the `renderCmsBlockAsTwig` Twig function. This content is written in the Back Office, but it was rendered with the same Twig environment as the application templates. As a result, a Back Office user who could edit CMS content could call every Twig function and filter of the application, which holds the application service container. This could potentially expose application configuration and secrets and lead to code execution on the server.
+
+### Affected modules
+
+- `spryker/cms-block`: < 3.12.0
+- `spryker/cms-content-widget`: < 1.15.0
+- `spryker/twig`: < 3.36.0
+
+### Fix the vulnerability
+
+The fix adds a Twig sandbox for CMS content. A Twig sandbox is a separate Twig environment that rejects every tag, filter, function, and method call that its security policy does not allow. The sandbox is disabled by default, so CMS content is rendered as before until you enable it.
+
+When the sandbox is enabled, CMS content has the following restrictions:
+
+- The tags, filters, functions, and tests that render a template from a string, read environment variables, constants, or enums, or dump variables are not available, for example the `include` and `extends` tags and the `template_from_string`, `constant`, `getenv`, and `dump` functions. The `getTwigSandboxRestrictedTags()`, `getTwigSandboxRestrictedFilters()`, `getTwigSandboxRestrictedFunctions()`, and `getTwigSandboxRestrictedTests()` methods of `CmsContentWidgetConfig` and `CmsBlockConfig` return the full lists.
+- The `include()` and `source()` functions load only `.twig` and `.html` templates whose names don't start with `/` or contain `..`, for example `{% raw %}{{ include('@MyModule/cms/snippet.twig') }}{% endraw %}`. An included template is rendered in the sandbox as well. The `getTwigSandboxAllowedTemplateExtensions()` method of `CmsContentWidgetConfig` and `CmsBlockConfig` returns the allowed extensions.
+- The `configurationValue()` and `configurationValues()` functions don't return the settings that the configuration schema marks as `secret`.
+- Only the methods of transfer objects can be called, except the methods that change data, such as `setName()` and `fromArray()`.
+- The `app` global variable is not available.
+- The `map`, `filter`, `reduce`, and `sort` filters accept only arrow functions, not PHP function names.
+- On the Storefront, `render()` and `controller()` render only application paths and controller actions, for example `{% raw %}{{ render('/en/cart') }}{% endraw %}`. In e-mails, `render()` and `controller()` are not available by default. If you remove them from `CmsBlockConfig::getTwigSandboxRestrictedFunctions()`, they have the same limits as on the Storefront.
+
+Content widgets, such as `product`, `cms_block`, and `content_banner`, work as before. If an output expression uses a restricted filter, function, test, or method, for example `{% raw %}{{ constant('PHP_VERSION') }}{% endraw %}`, it renders `ACCESS RESTRICTED` instead, and the restriction is logged as a warning. If content uses a restricted tag, or a restricted call outside an output expression, the whole content renders `ACCESS RESTRICTED`. This applies to both the Storefront and e-mails. With debug mode enabled, a restriction throws `Twig\Sandbox\SecurityError` instead.
+
+1. Update the affected packages and their dependencies:
+
+```bash
+composer update spryker/twig spryker/cms-block spryker/cms-content-widget twig/twig --with-dependencies
+composer show spryker/twig spryker/cms-block spryker/cms-content-widget twig/twig # Verify the versions
+```
+
+Make sure the installed Spryker packages have at least the fixed versions listed in the previous section and that `twig/twig` is 3.29.0 or later. The sandbox requires `twig/twig` 3.29.0 or later. With an earlier version, rendering CMS content in the sandbox throws `TwigSandboxNotSupportedException`.
+
+2. Before you enable the sandbox, check the Twig code of your CMS pages and CMS blocks, including the CMS blocks embedded in e-mails. Replace the code that uses a restricted feature.
+
+3. To render the content of CMS pages and CMS blocks on the Storefront in the sandbox, enable it:
+
+**src/Pyz/Yves/CmsContentWidget/CmsContentWidgetConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Yves\CmsContentWidget;
+
+use Spryker\Yves\CmsContentWidget\CmsContentWidgetConfig as SprykerCmsContentWidgetConfig;
+
+class CmsContentWidgetConfig extends SprykerCmsContentWidgetConfig
+{
+    public function isTwigContentSandboxEnabled(): bool
+    {
+        return true;
+    }
+}
+```
+
+4. To render the CMS blocks embedded in e-mails in the sandbox, enable it:
+
+**src/Pyz/Zed/CmsBlock/CmsBlockConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\CmsBlock;
+
+use Spryker\Zed\CmsBlock\CmsBlockConfig as SprykerCmsBlockConfig;
+
+class CmsBlockConfig extends SprykerCmsBlockConfig
+{
+    public function isPlaceholderTwigSandboxEnabled(): bool
+    {
+        return true;
+    }
+}
+```
+
+5. The sandbox allows every Twig function and filter that is not restricted, including the ones your project adds. If your project adds a Twig function or filter that reads configuration, secrets, or files, or that renders other templates, add it to the restricted list in the same config class. Keep the default restricted names, for example:
+
+```php
+public function getTwigSandboxRestrictedFunctions(): array
+{
+    return array_merge(parent::getTwigSandboxRestrictedFunctions(), ['yourProjectFunction']);
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, go to **Content** > **Pages** and edit a CMS page. Add `{% raw %}{{ constant('PHP_VERSION') }}{% endraw %}` to its content and publish the page.
+2. With debug mode disabled, open the page on the Storefront. Make sure the page shows `ACCESS RESTRICTED` instead of the PHP version.
+3. Make sure your CMS pages and CMS blocks that use content widgets are displayed as before.
+
+{% endinfo_block %}
+
 ## Rate limiting protection for email change on the StoreFront
 
 The StoreFront email-change function had no rate limit, which allowed an authenticated user to send unlimited confirmation emails to any address. Confirmation emails are now rate-limited per customer and per recipient address.
@@ -292,6 +393,52 @@ customer.password.change_limit_exceeded,"Sie haben das Limit f체r Versuche zur �
 ```bash
 console data:import:glossary
 ```
+
+## Rate limiting protection for MFA code requests
+
+{% info_block infoBox "Security improvement" %}
+
+This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the [multi-factor authentication (MFA)](/docs/pbc/all/multi-factor-authentication/latest/multi-factor-authentication.html) flow.
+
+{% endinfo_block %}
+
+When an account has MFA enabled, the application sends a one-time verification code to the account owner, for example, by email, after the user submits a valid email and password on the login form. The same request sends the first code when a user activates MFA for their account. This applies to the Storefront, Back Office, and Merchant Portal, and to the Glue APIs.
+
+The number of code requests was not limited. A person who knew the password of an account, or who had an authenticated session for MFA activation, could request codes repeatedly, and each request sent a new email to the account owner. To prevent flooding the inbox of the account owner, the number of code requests is now limited. By default, an account can request up to 3 MFA codes within 15 minutes. The limit counts the code requests for login and for MFA activation together. When the limit is reached, no code is sent, and the user sees an error message. The Glue APIs respond with the `429` HTTP status and the `5911` error code.
+
+### Affected modules
+
+- `spryker/multi-factor-auth`: < 2.13.0
+- `spryker/multi-factor-auth-merchant-portal`: < 2.8.0
+
+### Install the security improvement
+
+1. Update the affected packages:
+
+```bash
+composer update spryker/multi-factor-auth:"^2.13.0" spryker/multi-factor-auth-merchant-portal:"^2.8.0"
+```
+
+2. Generate the transfers:
+
+```bash
+console transfer:generate
+```
+
+3. To show the error message on the Storefront when the limit is reached, add the following translations to `data/import/common/common/glossary.csv`:
+
+```csv
+multi_factor_auth.send_code.error.limit_reached,"Too many verification codes were requested. Please try again later.",en_US
+multi_factor_auth.send_code.error.limit_reached,"Es wurden zu viele Best채tigungscodes angefordert. Bitte versuchen Sie es sp채ter erneut.",de_DE
+```
+
+4. Import the glossary:
+
+```bash
+console data:import:glossary
+```
+
+5. Optional: To change the default limit, see [Install the Multi-Factor Authentication feature](/docs/pbc/all/multi-factor-authentication/latest/install-multi-factor-authentication-feature.html#configure-the-mfa-code-request-limit).
 
 ## Vulnerability in the @angular/router package of the Merchant Portal
 
@@ -458,3 +605,167 @@ Several third-party dependencies were updated to address publicly known vulnerab
 ```bash
 composer update grpc/grpc phpseclib/phpseclib symfony/config symfony/filesystem symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml
 ```
+
+## Vulnerability in the egulias/email-validator package
+
+Spryker uses the `egulias/email-validator` package to validate email addresses. In versions earlier than 4.0.5, the RFC validation of this package stops reading an address at the `]` character that closes a domain literal, such as `[127.0.0.1]`, and ignores the rest of the input. As a result, an address like `user@[127.0.0.1]>` followed by a line break and arbitrary text is reported as valid. If such an address is used in an email header, the extra text can inject additional headers into the email.
+
+### Affected packages
+
+- `egulias/email-validator`: < 4.0.5
+
+### Affected modules
+
+- `spryker/egulias`: < 1.2.0
+
+### Fix the vulnerability
+
+The fixed version of `egulias/email-validator` is a new major version. The `spryker/egulias` module supports this version starting from 1.2.0, so you need to update both packages:
+
+```bash
+composer update spryker/egulias:"^1.2.0" egulias/email-validator:"^4.0.5"
+```
+
+## Vulnerability in the lcobucci/jwt package
+
+Spryker uses the `lcobucci/jwt` package to create and validate JSON Web Tokens (JWTs) for OAuth authentication. Versions of `lcobucci/jwt` earlier than 5.6.2 have a publicly known security vulnerability.
+
+### Affected packages
+
+- `lcobucci/jwt`: < 5.6.2
+
+### Affected modules
+
+- `spryker/oauth`: < 2.20.0
+- `spryker/oauth-dummy`: < 1.2.0
+- `spryker-feature/agentic-commerce`: < 0.12.1
+
+### Fix the vulnerability
+
+The fixed version of `lcobucci/jwt` is a new major version. The Spryker modules support this version starting from the versions in the following command, so you need to update them together with `lcobucci/jwt`. If your project does not use `spryker/oauth-dummy` or `spryker-feature/agentic-commerce`, remove them from the command.
+
+```bash
+composer update spryker/oauth:"^2.20.0" spryker/oauth-dummy:"^1.2.0" spryker-feature/agentic-commerce:"^0.12.1" webmozart/assert:"^2.6.0" lcobucci/jwt:"^5.6.2"
+```
+
+## Vulnerabilities in the predis/predis package
+
+Spryker uses the `predis/predis` package to connect to Redis, which stores sessions, cache, and key-value storage data. Versions of `predis/predis` earlier than 3.7.1 have three publicly known security vulnerabilities: one critical and two low. The critical vulnerability, [CVE-2026-84372](https://github.com/advisories/GHSA-w6f5-v2h6-g786), lets an attacker inject Redis commands or cause a denial of service through line breaks in pipelined commands on aggregate connections, such as clusters and replication setups.
+
+### Affected packages
+
+- `predis/predis`: < 3.7.1
+
+### Affected modules
+
+- `spryker/redis`: < 2.17.0
+
+### Fix the vulnerability
+
+The `spryker/redis` module supports the fixed versions of `predis/predis` starting from 2.17.0, so you need to update both packages:
+
+```bash
+composer update spryker/redis:"^2.17.0" predis/predis:"^3.8.0"
+```
+
+## Vulnerabilities in third-party npm dependencies
+
+Several third-party npm dependencies were updated to address publicly known vulnerabilities present in earlier versions. The updated dependencies are listed below.
+
+### Affected packages
+
+- `vite`: >= 4.0.0 < 6.4.6, >= 7.0.0 < 7.3.8, >= 8.0.0 < 8.1.7, >= 8.2.0 < 8.2.6, >= 8.3.0 < 8.3.7. For details, see [GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7).
+
+### Affected modules
+
+- `spryker/zed-ui`: < 4.8.1
+
+### Fix the vulnerability
+
+1. Update the affected Spryker modules that define the npm dependencies:
+
+```bash
+composer update spryker/zed-ui:"^4.8.1"
+```
+
+2. Update the npm packages:
+
+```bash
+docker/sdk cli "npm update --workspaces"
+```
+
+{% info_block warningBox "Verification" %}
+
+Make sure that the audit no longer reports the affected packages:
+
+```bash
+docker/sdk cli "npm audit"
+```
+
+Build the frontend of each application your project uses, for example, the Storefront, Back Office, and Merchant Portal, and make sure the builds succeed:
+
+```bash
+docker/sdk cli "npm run yves"
+docker/sdk cli "npm run zed"
+docker/sdk cli "npm run mp:build"
+```
+
+{% endinfo_block %}
+
+## Request limits and CAPTCHA for password reset
+
+This is a security improvement, not a fix for a vulnerability.
+
+The password reset forms of the Storefront, Back Office, and Merchant Portal, and the password reset endpoints of the Storefront API and Glue REST API, sent a password reset email for every request. An automated script could send any number of requests for one email address, for example, to flood the mailbox of the account owner with reset emails. The password reset forms also had no CAPTCHA to slow down automated requests.
+
+The improvement adds the same kind of protection to password reset that the [brute-force protection of the login](#brute-force-protection-and-captcha-for-login) adds to the login forms:
+
+- **Request limit per email address:** Password reset requests are counted per email address, from any IP address, including requests for an email address without an account. After the limit is reached, no reset email is sent until the counting window ends. The Storefront, Back Office, and Merchant Portal forms show the `Too many password reset requests. Please try again later.` message, and the APIs respond with the `429 Too Many Requests` HTTP status and the `428` error code. By default, one email address can make 3 requests in 15 minutes. You can change the limits in the Back Office, in **Configuration** > **Security** > **Password Reset**.
+- **CAPTCHA on the password reset forms:** If you installed the CAPTCHA feature, the password reset forms of the Storefront, Back Office, and Merchant Portal require a CAPTCHA for every request while the **Enable CAPTCHA** setting is on. This applies in both CAPTCHA modes.
+
+For details about the settings and their behavior, see [Password Management overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/password-management-overview.html#password-reset-protection).
+
+### Apply the improvement
+
+To add the CAPTCHA to the password reset forms, you need the CAPTCHA feature with a CAPTCHA provider. If you have not installed them, see [Install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html). The request limits work without the CAPTCHA feature.
+
+1. Update the modules:
+
+```bash
+composer update spryker/captcha:"^1.1.0" spryker/customer:"^7.92.0" spryker/customers-rest-api:"^1.38.0" spryker/security-gui:"^2.13.0" spryker/security-gui-extension:"^1.7.0" spryker/security-merchant-portal-gui:"^4.10.0" spryker/security-merchant-portal-gui-extension:"^1.7.0" spryker-shop/customer-page:"^2.94.0" spryker-shop/customer-page-extension:"^1.11.0" spryker/security-blocker-backoffice:"^1.1.1" spryker/security-blocker-storefront-customer:"^1.1.1"
+```
+
+If you have not installed `spryker/captcha`, leave it out of the command.
+
+2. Register the new settings of the **Password Reset** tab:
+
+```bash
+console configuration:sync
+```
+
+3. Add the translation of the Storefront message:
+
+**data/import/common/common/glossary.csv**
+
+```csv
+customer.password.recovery.limit_reached,"Too many password reset requests. Please try again later.",en_US
+customer.password.recovery.limit_reached,"Zu viele Anfragen zum Zur체cksetzen des Passworts. Bitte versuchen Sie es sp채ter erneut.",de_DE
+```
+
+Import the glossary:
+
+```bash
+console data:import glossary
+```
+
+4. If you installed the CAPTCHA feature, register the CAPTCHA plugins of the password reset forms as described in [Install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html#set-up-the-password-reset-forms).
+
+5. Review the request limits in the Back Office, in **Configuration** > **Security** > **Password Reset**. The limit of the Back Office and Merchant Portal password reset forms applies only while the security blocker of the application is enabled: `SecurityGuiConfig::IS_BACKOFFICE_USER_SECURITY_BLOCKER_ENABLED` for the Back Office and `SecurityMerchantPortalGuiConfig::MERCHANT_PORTAL_SECURITY_BLOCKER_ENABLED` for the Merchant Portal. To enable them, see [Security release notes 202312.0](/docs/about/all/releases/security-releases/security-release-notes-202312.0.html).
+
+{% info_block warningBox "Verification" %}
+
+1. On the Storefront, request a password reset for one email address 4 times within 15 minutes. Make sure that the first 3 requests send a reset email and that the 4th request shows the `Too many password reset requests. Please try again later.` message.
+2. Repeat the previous step on the Back Office and Merchant Portal password reset pages.
+3. If you installed the CAPTCHA feature, in the Back Office, go to **Configuration** > **Security** > **CAPTCHA** and switch on **Enable CAPTCHA**. Make sure that the password reset forms of the Storefront, Back Office, and Merchant Portal show the CAPTCHA widget, and that a request without a CAPTCHA solution does not send a reset email.
+
+{% endinfo_block %}

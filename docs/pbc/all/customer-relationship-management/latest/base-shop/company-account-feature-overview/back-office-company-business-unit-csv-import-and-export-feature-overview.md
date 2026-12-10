@@ -59,7 +59,7 @@ nordwind,Nordwind GmbH,approved,yes,nordwind-hq,Nordwind Headquarters,,nordwind-
 nordwind,Nordwind GmbH,approved,yes,nordwind-sales,Nordwind Sales,nordwind-hq,nordwind-berlin,,,,,contact person
 ```
 
-The label `contact person` exists in the demo data; the labels of your shop are listed under **Customers&nbsp;> Company Unit Address Labels**.
+The label `contact person` exists in the demo data. Labels are created by the `company-unit-address-label` data import; the **Labels** column under **Customers&nbsp;> Company Unit Addresses** shows the labels of every address.
 
 ## Row and file errors
 

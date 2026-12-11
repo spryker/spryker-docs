@@ -397,7 +397,7 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
 
 #### 5.3) Register the global widgets
 
-`ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it only to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters).
+`ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it when your project's `GoogleAnalyticsConfig` changes a default, for example to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters), to report coupon codes with `isCouponReported()`, or to change the price precision or the personal data page paths.
 
 | WIDGET | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |

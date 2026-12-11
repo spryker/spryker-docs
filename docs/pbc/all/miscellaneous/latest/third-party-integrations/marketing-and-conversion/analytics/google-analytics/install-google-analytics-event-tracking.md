@@ -170,7 +170,7 @@ In the Back Office, go to **Configuration** > **Integrations** > **Google Analyt
 
 {% info_block warningBox "Verification" %}
 
-Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. If **Track Only After Shopper Consent** is on, accept the analytics cookies in the cookie banner first.
+Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. **Track Only After Shopper Consent** is on by default: until you [connect the consent management platform](#connect-the-consent-management-platform), the storefront loads no Google Analytics. To verify this step and the following steps before that, grant the consent in the browser console and reload the page: `document.cookie = 'trackingConsent=statistics; path=/'`.
 
 {% endinfo_block %}
 
@@ -247,8 +247,9 @@ vendor/bin/console translator:generate-cache
 ### 5) Set up behavior
 
 The verifications in this step check the requests the storefront sends to Google Analytics, so they need the Measurement ID from
-[Set the Measurement ID](#set-the-measurement-id). If **Track Only After Shopper Consent** is on, accept the analytics cookies in
-the storefront's cookie banner, or no requests are sent.
+[Set the Measurement ID](#set-the-measurement-id). **Track Only After Shopper Consent** is on by default, so no requests are sent
+without the shopper's consent. Until you [connect the consent management platform](#connect-the-consent-management-platform), grant
+the consent in the browser console and reload the page: `document.cookie = 'trackingConsent=statistics; path=/'`.
 
 #### 5.1) Expand cart items with the product data of the events
 
@@ -497,7 +498,7 @@ npm run yves
 
 {% info_block warningBox "Verification" %}
 
-1. In the Back Office, switch on **Track Only After Shopper Consent**.
+1. In the Back Office, make sure **Track Only After Shopper Consent** is on, which is the default.
 2. Open the storefront in a new private window and make sure no request to `googletagmanager.com/gtag/js` is sent and no `_ga` cookie is written.
 3. In the cookie banner of your CMP, accept the analytics cookies and make sure `gtag.js` loads and a `page_view` hit is sent.
 4. Withdraw the consent and make sure no further hits are sent.

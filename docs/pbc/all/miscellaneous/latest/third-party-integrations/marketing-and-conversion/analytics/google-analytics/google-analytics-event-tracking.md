@@ -72,14 +72,14 @@ All events are off by default, so a new installation or an upgrade sends nothing
 
 ### Require shopper consent
 
-In the **Tracking Consent** tab, **Require Consent** decides whether storefront tracking waits for the shopper's consent. While it
-is on, Google Analytics starts only after the shopper accepted the analytics cookies in your shop's cookie banner: until then, the
+In the **Consent Management** tab, in **Storefront Tracking**, **Track Only After Shopper Consent** decides whether storefront
+tracking waits for the shopper's consent. While it is on, Google Analytics starts only after the shopper accepted the analytics cookies in your shop's cookie banner: until then, the
 storefront loads no Google tag, writes no Google Analytics cookie, and sends no event. Consent given on a page reports that page;
 actions taken before the consent are not reported. When the shopper withdraws the consent, tracking stops at once.
 
-Switch **Require Consent** off only in an environment without real shoppers, for example a test environment.
+Switch **Track Only After Shopper Consent** off only in an environment without real shoppers, for example a test environment.
 
-![Tracking Consent settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/tracking-consent-settings.png)
+![Consent Management settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/tracking-consent-settings.png)
 
 ## What the storefront tracks
 

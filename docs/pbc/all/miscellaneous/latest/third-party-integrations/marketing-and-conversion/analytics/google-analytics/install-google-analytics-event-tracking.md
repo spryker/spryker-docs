@@ -462,7 +462,12 @@ a purpose when the shopper granted its category. Connect the CMP in one of the f
 
 **Option 1: The CMP writes a consent cookie.** By default, the component reads the granted categories from the `trackingConsent`
 cookie, comma separated, for example `trackingConsent=statistics,marketing`. If your CMP can write the shopper's choice into such a
-cookie, no code change is needed.
+cookie, have it also report the change, so that tracking starts or stops on the same page:
+
+```js
+document.cookie = 'trackingConsent=statistics; path=/; max-age=31536000; SameSite=Lax';
+document.dispatchEvent(new Event('traceable-events-consent-change'));
+```
 
 **Option 2: The component reads the CMP.** If your CMP reports consent through its own JavaScript API, override the component. The
 following example connects an imagined CMP, Acme Consent, which reports the granted categories with

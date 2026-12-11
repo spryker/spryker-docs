@@ -14,6 +14,14 @@ related:
     link: docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html
 ---
 
+<style>
+  .post-content pre {
+    white-space: pre;
+    word-break: normal;
+    overflow-x: auto;
+  }
+</style>
+
 This document describes how to try the [Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html) as a buyer. You connect an AI assistant to the shop, let it fill a cart, order the cart in the shop, and then disconnect the assistant. The steps use Claude Code as the MCP client. Any MCP client that supports OAuth works the same way.
 
 {% info_block warningBox "Early access" %}
@@ -116,7 +124,7 @@ An access token is valid for 10 minutes, and the client cannot refresh a token t
    - The page names the app that asks for access.
    - The page lists the permissions: read the company, read the catalog, and read and change carts.
    - You can choose how long the access lasts: 30 days, 7 days, or 1 day.
-3. Select **Allow access**. The page shows that the app is connected.
+3. Select **Allow access**. The shop sends the browser back to the client, and the client shows that it is connected.
 
 ## 3) Let the assistant fill a cart
 
@@ -125,7 +133,7 @@ The assistant cannot create a cart. Before you start, create a cart for the buye
 In the client, ask the assistant to find a product and put it into a cart, and to give you the link to the cart. For example:
 
 ```text
-Put one white Asus ZenPad Z380C into my cart "Office tablet", then give me the link to check it out in the shop.
+Put one white Samsung Galaxy Tab into my cart "Office tablet", then give me the link to check it out in the shop.
 ```
 
 Check that the assistant does the following:

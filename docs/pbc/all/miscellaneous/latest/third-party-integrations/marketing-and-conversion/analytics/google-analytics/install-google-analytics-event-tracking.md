@@ -57,9 +57,6 @@ Update the storefront modules used in your project to the required versions. Exc
 your project from the following command:
 
 ```bash
-# Update the storefront modules installed in your project.
-# Remove packages that are not installed in your project.
-
 composer update spryker-shop/cart-page spryker-shop/cart-reorder-page spryker-shop/catalog-page \
     spryker-shop/checkout-page spryker-shop/cms-content-widget-product-connector \
     spryker-shop/cms-content-widget-product-set-connector spryker-shop/configurable-bundle-page \
@@ -89,7 +86,7 @@ Make sure the following packages have been installed with the required versions:
 | spryker/product-storage | ^1.59.0 |
 | spryker-shop/traceable-event-widget | ^1.5.2 |
 
-Make sure the storefront modules your project uses have at least the following versions; a module the project does not install, for example `spryker-shop/product-comparison-page`, is not needed:
+Make sure the storefront modules your project uses have at least the following versions:
 
 | PACKAGE | VERSION |
 | --- | --- |
@@ -120,12 +117,10 @@ Make sure the storefront modules your project uses have at least the following v
 | spryker-shop/wishlist-page | ^1.16.0 |
 
 
-Suggested:
-```markdown
 To verify the installed package versions, run:
 
 ```bash
-composer show
+composer show spryker-eco/google-analytics spryker-shop/traceable-event-widget
 ```
 
 {% endinfo_block %}
@@ -618,9 +613,7 @@ with its own `shopping-list-table` molecule.
     | --- | --- | --- | --- |
     | `spryker-shop/catalog-page` | `templates/page-layout-catalog/page-layout-catalog.twig` | `view_item_list`, `select_item` on catalog and search pages | List markers on the product grid; `ProductTrackingDetailsWidget`. |
     | `spryker-shop/content-product-widget` | `views/cms-product-abstract-list/cms-product-abstract-list.twig`<br>`views/cms-product-abstract-list-alternative/cms-product-abstract-list-alternative.twig` | `view_item_list`, `select_item` for CMS product lists | `contentKey` in `data`; list markers with the ID `cms_product_list_<content key>`; `ProductTrackingDetailsWidget`. |
-    | Package | Template | Affected events | Required changes |
-| --- | --- | --- | --- |
-| `spryker-shop/cms-content-widget-product-connector` | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | Add list markers around the carousel and register `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/cms-content-widget-product-connector` | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | List markers around the carousel; `ProductTrackingDetailsWidget`. |
     | `spryker-shop/product-alternative-widget`<br>`spryker-shop/product-replacement-for-widget`<br>`spryker-shop/product-relation-widget` | `views/product-alternative-list/product-alternative-list.twig`<br>`views/product-replacement-for-list/product-replacement-for-list.twig`<br>`templates/similar-products/similar-products.twig` | `view_item_list`, `select_item` for alternatives, replacements, and similar products | List markers around the list; `ProductTrackingDetailsWidget`. |
     | `spryker-shop/cms-content-widget-product-set-connector`<br>`spryker-shop/content-product-set-widget`<br>`spryker-shop/product-set-detail-page` | `_product-set/product-set-cms-content-widget.twig`<br>`views/content-product-set/content-product-set.twig`<br>`views/content-product-set-alternative/content-product-set-alternative.twig`<br>`views/set-detail/set-detail.twig` | `add_to_cart` for product sets | `ProductTrackingDetailsWidget` for the products of the set. |
     | `spryker-shop/cart-page` | `components/molecules/product-cart-item/product-cart-item.twig` | `add_to_cart`, `remove_from_cart` on the cart page | The `tracking-details` attribute of the cart item. |
@@ -672,10 +665,9 @@ with its own `shopping-list-table` molecule.
 
     - **Tracking details of a row**: a cart item, order item, shopping list row, or quick order row carries its product in the `tracking-details` attribute, built by the `tracking-details` model of ShopUi.
 
-    - **Event configuration**: A page's `eventTracker` block defines the events, triggers, and page data used for tracking.
-  The block ends with `{% raw %}{{ parent() }}{% endraw %}` to preserve the parent template's configuration.
-
-  When copying the block, also copy the JavaScript classes referenced by its triggers.
+    - **Event configuration**: a page's `eventTracker` block defines the events, triggers, and page data used for tracking. The
+      block ends with `{% raw %}{{ parent() }}{% endraw %}` to keep the configuration of the parent template. When you copy the
+      block, also copy the JavaScript classes that its triggers select.
 
 {% info_block warningBox "Verification" %}
 
@@ -820,13 +812,14 @@ dimensions in your GA4 property:
 For instructions, see [Create event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
 in the Google Analytics Help Center.
 
-### 4. Turn on the search events
+### 4) Turn on the search events
 
 In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics** > **Product Events** and switch on **Search**. The storefront sends `search_results` and `zero_search_results` to GA4 only while this event is on.
 
 {% info_block warningBox "Verification" %}
 
-1. Open the storefront and perform a search that returns products.
+1. In the storefront, type a search term that returns products into the search field in the header. The search events are
+   sent with the search suggestions.
 2. In GA4 DebugView, verify that the `search_results` event appears for the configured property. For instructions, see
    [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
 3. Wait for GA4 to process the event. Processing can take up to 48 hours.

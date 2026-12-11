@@ -77,7 +77,7 @@ To turn events on or off:
 
 ![Event settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-event-settings.png)
 
-The storefront reads event settings from storage. After you save your changes, the Back Office displays a **Waiting for synchronization**
+The storefront reads event settings from storage. After you save your changes, the Back Office displays a **Waiting for synchronisation**
 badge next to the affected event and its group.
 
 The storefront continues to use the previously saved settings until synchronization completes. After synchronization, the
@@ -123,9 +123,10 @@ The following table lists the events you can turn on, and when the storefront se
 | Checkout Events | Begin Checkout | `begin_checkout` | The shopper starts the checkout. |
 | Checkout Events | Add Shipping Info | `add_shipping_info` | The shopper confirms the shipment step. The event includes the chosen shipment methods. |
 | Checkout Events | Add Payment Info | `add_payment_info` | The shopper confirms the payment step. The event includes the chosen payment method, never payment details. |
-| Checkout Events | Purchase | `purchase` | The storefront displays the order confirmation page. The event includes the order reference, shipping costs, taxes, and voucher codes. The storefront reports the event once per order, including after a page reload. |
+| Checkout Events | Purchase | `purchase` | The storefront displays the order confirmation page. The event includes the order reference, shipping costs, and taxes. The storefront reports the event once per order, including after a page reload. |
 
-The cart, checkout, and purchase events include the value of the products in the shop's currency.
+By default, the events do not include voucher codes. To report them, a developer enables coupon reporting in the project
+configuration, see [Install Google Analytics Event Tracking](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking.html#register-the-global-widgets).
 
 ### Product data in the events
 
@@ -162,7 +163,7 @@ The price of a product depends on the event:
 | `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` | The unit price after cart discounts, as displayed to the shopper. In gross price mode, the price includes tax. |
 | `purchase` | The paid unit price without tax. Shipping and tax are sent as separate values of the event. |
 
-The event value is the sum of each product's price multiplied by its quantity. Therefore, it follows the same pricing rules:
+All events except `view_item_list` and `select_item` include an event value in the shop's currency. The event value is the sum of each product's price multiplied by its quantity. Therefore, it follows the same pricing rules:
 
 - **GA4 revenue differs from the order total**: The `purchase` event reports the value of ordered products excluding tax.
   To compare GA4 revenue with your shop's revenue, use the net total of the order items rather than the order's grand total.

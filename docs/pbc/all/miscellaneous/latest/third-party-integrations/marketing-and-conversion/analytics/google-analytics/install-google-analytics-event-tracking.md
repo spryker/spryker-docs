@@ -230,6 +230,34 @@ vendor/bin/console transfer:generate
 
 ### 4) Add translations
 
+The Back Office translations of `spryker-eco/google-analytics` are collected only when the project collects the translations of
+the `spryker-eco` modules. If `getCoreTranslationFilePathPatterns()` of your project's `TranslatorConfig` doesn't add the
+`spryker-eco` pattern yet, add it:
+
+**src/Pyz/Zed/Translator/TranslatorConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Translator;
+
+use Spryker\Zed\Translator\TranslatorConfig as SprykerTranslatorConfig;
+
+class TranslatorConfig extends SprykerTranslatorConfig
+{
+    /**
+     * @return array<string>
+     */
+    public function getCoreTranslationFilePathPatterns(): array
+    {
+        $coreTranslationFilePathPatterns = parent::getCoreTranslationFilePathPatterns();
+        $coreTranslationFilePathPatterns[] = APPLICATION_VENDOR_DIR . '/spryker-eco/*/data/translation/Zed/[a-z][a-z]_[A-Z][A-Z].csv';
+
+        return $coreTranslationFilePathPatterns;
+    }
+}
+```
+
 Regenerate the Zed translator cache to pick up the Back Office translations shipped by `spryker-eco/google-analytics` and
 `spryker-shop/traceable-event-widget`:
 
@@ -240,7 +268,7 @@ vendor/bin/console translator:generate-cache
 {% info_block warningBox "Verification" %}
 
 1. In the Back Office, switch the user locale to `de_DE`.
-2. Go to **Configuration** > **Integrations** > **Google Analytics** and make sure the group and setting names are displayed in German.
+2. Go to **Configuration** > **Integrations** > **Google Analytics** and make sure the **Event Tracking** heading, the event groups, and their events are displayed in German.
 
 {% endinfo_block %}
 

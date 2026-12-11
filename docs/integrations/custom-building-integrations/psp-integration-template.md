@@ -1,7 +1,7 @@
 ---
 title: PSP Integration Template
 description: Payment provider integration template for Spryker. Complete module scaffold with OMS workflows and documentation for custom PSP development.
-last_updated: Feb 24, 2026
+last_updated: Dec 1, 2026
 template: default
 layout: custom_new
 keywords:
@@ -20,6 +20,18 @@ keywords:
   - OMS workflow
   - reusable payment module
 ---
+
+{% info_block infoBox "PCI DSS Compliance Responsibility Disclaimer" %}
+
+The Payment Service Provider integration templates provided by Spryker are provided as reference implementations only. When processing, storing, or transmitting cardholder data, your organization acts as the merchant of record under Payment Card Industry Data Security Standard (PCI DSS) guidelines. As a merchant, you are solely responsible for:
+
+- Identifying your specific PCI DSS compliance scope and merchant level.
+- Selecting and completing the appropriate Self-Assessment Questionnaire (SAQ) or undergoing a formal Audit/Report on Compliance (ROC).
+- Implementing, maintaining, and monitoring all administrative, physical, and technical controls required by PCI DSS within your overall environment.
+
+Spryker provides software products and managed infrastructure services. Spryker designs and implements technical controls specifically related to the Spryker software product and the Spryker Cloud Commerce OS to help satisfy applicable technical PCI DSS requirements. However, using Spryker products or provided integration templates does not automatically render your platform PCI DSS compliant, nor does it relieve you of your independent compliance obligations.
+
+{% endinfo_block %}
 
 ## Overview
 
@@ -132,7 +144,7 @@ After successful sandbox testing, you update the configuration with production A
 - **Hire Spryker partner agency**: Contract an agency to build and maintain a custom integration
 - **Build from scratch**: Develop a custom module architecture if your PSP requires integration patterns not covered by the template
 
-## Next steps
+## Get started with the template
 
 ### Evaluate fit for your project
 

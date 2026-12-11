@@ -1,7 +1,7 @@
 ---
 title: Vertex
 description: Spryker's third party Vertex technology partner, and how tax calculations can enhance your Spryker based project.
-last_updated: Jul 23, 2026
+last_updated: Dec 1, 2026
 template: concept-topic-template
 related:
   - title: Integrate Vertex
@@ -15,6 +15,7 @@ redirect_from:
   - /docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/vertex-faq.html
   - /docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/disconnect-vertex.html
   - /docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/troubleshooting-vertex.html
+  - /docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/install-vertex/migrate-from-acp-to-vertex.html
 ---
 
 ![vertex-hero](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/tax-management/vertex/vertex.md/vertex-hero.png)
@@ -77,9 +78,3 @@ Spryker doesn't support freight shipment in terms of big packaging support; but 
 ## Sending invoices to Vertex through OMS
 
 The Spryker OMS transition command is used as an execution point to send a full order with all existing and custom fields provided by the project. The results will be visible in the Invoice Tax Details report.
-
-
-
-## Next steps
-
-[Integrate Vertex](/docs/pbc/all/tax-management/latest/base-shop/third-party-integrations/vertex/install-vertex/integrate-vertex.html)

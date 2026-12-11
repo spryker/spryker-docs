@@ -1,7 +1,7 @@
 ---
 title: Google Analytics Event Tracking
 description: Send the storefront ecommerce events, from viewing a product list to placing an order, to Google Analytics 4, and choose each event in the Back Office, globally or per store.
-last_updated: Dec 10, 2026
+last_updated: Dec 11, 2026
 template: concept-topic-template
 related:
   - title: Install Google Analytics Event Tracking
@@ -95,7 +95,7 @@ The following table lists the events you can turn on, and when the storefront se
 | Product Events | Search | `search_results`, `zero_search_results` | The shopper searches, and the search returns products or no products. |
 | Cart Events | Add to Cart | `add_to_cart` | The shopper adds products to the cart, for example from the product details page, a product card, a shopping list, a wishlist, the quick order page, or by reordering a past order. |
 | Cart Events | Remove from Cart | `remove_from_cart` | The shopper removes products from the cart or lowers their quantity on the cart page. |
-| Cart Events | View Cart | `view_cart` | The shopper opens a cart page with at least one product. A reload is not counted. |
+| Cart Events | View Cart | `view_cart` | The shopper opens a cart page with at least one product. A reload, the browser's Back button, and the return to the cart after a cart change are not counted. |
 | Customer List Events | Add to Wishlist | `add_to_wishlist` | The shopper adds a product to a wishlist. |
 | Checkout Events | Begin Checkout | `begin_checkout` | The shopper starts the checkout. |
 | Checkout Events | Add Shipping Info | `add_shipping_info` | The shopper confirms the shipment step. The event includes the chosen shipment methods. |
@@ -119,14 +119,70 @@ Every event reports a product with the same data, so GA4 can follow a product fr
 
 To report by variant, the events also send the SKU of the variant as the custom item parameter `concrete_sku`. To use it in GA4
 reports, register it as an item-scoped custom dimension, see [Create item-scoped custom dimensions](https://support.google.com/analytics/answer/14239695)
-in the Google Analytics Help Center.
+in the Google Analytics Help Center. GA4 fills the dimension only for the events it collects after the registration.
+
+A product bundle is reported as one product with its own SKU and price. The products of the bundle are not reported again, so the
+revenue of a bundle is not counted twice.
+
+### Prices and event value
+
+The price of a product depends on the event:
+
+| EVENTS | PRICE |
+| --- | --- |
+| `view_item_list`, `select_item`, `view_item`, `add_to_wishlist` | The price shown on the product card or the product details page. |
+| `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` | The unit price after the cart discounts, as the shopper sees it. In the gross price mode, it includes tax. |
+| `purchase` | The paid unit price without tax. Shipping and tax are sent as separate values of the event. |
+
+The value of an event is the sum of the product prices multiplied by their quantities, so it follows the same rules:
+
+- **Revenue in GA4 differs from the order total**: The value of `purchase` is the value of the ordered products without tax. To
+  check GA4 revenue against the shop, compare it with the net total of the order items, not with the grand total of the order.
+- **Shoppers who are not allowed to see prices**: Their events are sent without a price and without a value. The events are still
+  counted.
+- **Products sold in a measurement unit**: A quantity such as 1.5 m is reported as a whole number of at least 1, while the value
+  uses the exact quantity.
 
 ### Product lists
 
 `view_item_list` and `select_item` name the list a product was shown in, so you can compare how well the lists of your shop
-perform. The tracked lists are the catalog and search results, similar products, the up-selling products of the cart, product
-alternatives and replacements, the products of a discount promotion, and the product lists of CMS pages and content items. Each
-product carries its position in the list.
+perform. Each product carries its position in the list. In a list with several pages, the positions continue from page to page:
+with 12 products per page, the first product of page 2 has the position 12.
+
+The storefront reports the following lists:
+
+| WHERE THE LIST IS SHOWN | LIST ID | LIST NAME |
+| --- | --- | --- |
+| Category page | `category_<category node ID>` | The name of the category in the shopper's language. |
+| Search results page | `search_results` | Search results |
+| New products page | `new_products` | New products |
+| Product group of a CMS page | `cms_product_group` | Product group |
+| Products of a CMS page | `cms_products` | Products |
+| Product list content item | `cms_product_list_<content item key>` | Product list |
+| Similar products on the product details page | `similar_products` | Similar products |
+| Alternatives of a discontinued product | `product_alternatives` | Product alternatives |
+| Products that the opened product replaces | `product_replacements` | Product replacements |
+| Up-selling products on the cart page | `cart_upselling` | Cart upselling |
+| Products of a discount promotion on the cart page | `discount_promotion_<promotion ID>` | The description of the discount from the Back Office. |
+
+When you build reports on lists, consider the following:
+
+- **Report by list ID**: The list names are fixed English texts, except the category name, which is sent in the shopper's
+  language, and the discount description, which changes when the discount is edited. The list ID stays the same in every language.
+- **IDs differ between environments**: The category node ID and the promotion ID are database IDs, so the same category or
+  promotion can have another list ID in another environment. To recognize a category in a report, or to compare it across
+  environments, use the list name, which is the category name. Because the name is sent in the shopper's language, a category
+  appears under one name per language.
+- **One list per type of CMS product block**: Two product groups on the same CMS page are reported as one list, and the positions
+  start from 0 in each of them.
+
+The following places show products without reporting a list, so they send neither `view_item_list` nor `select_item`:
+
+- Product sets, the product comparison page, merchant offers, the slots of a configurable bundle, the quick order page, and the
+  order and return pages.
+- The items of the cart, of wishlists, and of shopping lists. They are the shopper's own products, not products offered for
+  choice. The cart is reported with `view_cart`.
+- The alternatives of a discontinued product on a wishlist page.
 
 ### Search events
 
@@ -145,7 +201,9 @@ search events include the following parameters:
 
 With every event, the Google tag sends the address of the page. The storefront removes the parts that can contain personal data:
 query parameters other than the campaign parameters, such as `utm_source` or `gclid`, and personal names in the address, such as
-the name of a wishlist. As a result, GA4 site search reports, which read the search term from the page address, stay empty; use the
+the name of a wishlist. The same applies to the address of the previous page, which the Google tag sends as the referrer. Page
+reports in GA4 therefore do not tell the pages of a paginated list, sort orders, or filters apart; the positions in the list events
+still do. As a result, GA4 site search reports, which read the search term from the page address, stay empty; use the
 search events instead.
 
 ## Limitations
@@ -155,6 +213,10 @@ search events instead.
 - **No retroactive data**: Turning on an event does not recover the events that occurred while it was off.
 - **Ad blockers and browser tracking protection**: Shoppers whose browser blocks the Google tag send no events, so GA4
   underreports their visits.
+- **Browsers that block site storage**: A click on a product card and the accepted checkout steps are handed over to the next
+  page in the storage of the browser tab. In a browser that blocks this storage, for example in some private windows,
+  `select_item`, `add_shipping_info`, and `add_payment_info` can get lost, and a reloaded order confirmation page reports the
+  order again. An event is also lost when the shopper closes the tab right after the action.
 - **Add to cart counts the intention**: Outside the cart page, `add_to_cart` is sent when the shopper clicks, before the shop
   confirms the addition. An addition the shop rejects, for example because of missing stock, is still counted, so the number of
   additions can be slightly higher than the number of products that reached carts.
@@ -166,5 +228,7 @@ search events instead.
       shopping list page is tracked.
     - Reordering from the order history list. Reordering from the order details page is tracked.
     - Converting a quote request to a cart by an agent in the Agent Assist mode.
+    - Adding a product to a shopping list. Only adding to a wishlist is reported, as `add_to_wishlist`.
+    - Removing a product from a wishlist or a shopping list.
     - Clearing or deleting a cart, for example from the list of the shopper's carts. Removing products on the cart page is tracked
       as `remove_from_cart`.

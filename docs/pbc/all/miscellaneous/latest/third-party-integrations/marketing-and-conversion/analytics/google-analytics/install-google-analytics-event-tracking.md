@@ -144,6 +144,14 @@ read any more, so Search event tracking is off after the upgrade. Before the upg
 globally or for which stores. After `configuration:sync`, go to **Configuration** > **Integrations** > **Google Analytics** >
 **Product Events** and switch on **Search** again for the same scopes.
 
+Google Analytics starts only after the shopper's consent, and **Track Only After Shopper Consent** is on by default. Until you
+[connect the consent management platform](#connect-the-consent-management-platform), the storefront sends no page views and no
+events to GA4, and Search Statistics receives no new data.
+
+After the upgrade, GA4 reports and audiences that filter on a page URL query parameter other than the campaign ones, for example
+`q` or `sort`, receive no values for it. To keep a parameter, see
+[Optional: keep more page URL query parameters](#optional-keep-more-page-url-query-parameters).
+
 {% endinfo_block %}
 
 {% info_block warningBox "Verification" %}

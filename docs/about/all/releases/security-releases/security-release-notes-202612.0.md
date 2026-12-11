@@ -15,9 +15,15 @@ For additional support with this content, [contact our support](https://support.
 
 ## Brute-force protection and CAPTCHA for login
 
+{% info_block infoBox "Security improvement" %}
+
+This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the logins of your shop against automated password guessing.
+
+{% endinfo_block %}
+
 The login protection counted failed logins per IP address. An attacker who switched IP addresses was not blocked, so they could keep guessing the password of an account. This applies to the logins of the Storefront, Back Office, Merchant Portal, Agent Assist, and the APIs.
 
-### Fix the vulnerability
+### Install the security improvement
 
 The login brute-force protection also counts the login attempts per account, regardless of the IP address, and blocks the account after too many attempts.
 
@@ -25,15 +31,9 @@ To install the login brute-force protection, follow [Install the login brute-for
 
 ### Optional: Add a CAPTCHA to the login forms
 
-{% info_block infoBox "Security improvement" %}
-
-This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the logins of your shop against automated password guessing.
-
-{% endinfo_block %}
-
 The CAPTCHA feature adds a CAPTCHA to the login forms of the Storefront, Back Office, and Merchant Portal, and checks the solution before the password, which slows down automated password guessing. With the CAPTCHA feature, the login brute-force protection also requires a CAPTCHA for every login after many failed logins across all accounts. This protects against password spraying, an attack that tries one password against many accounts. As the CAPTCHA provider, you can use ALTCHA, which works without third-party services, or Google reCAPTCHA.
 
-To install the security improvement, follow these guides:
+To add the CAPTCHA, follow these guides:
 
 1. [Install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html).
 2. Install [ALTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-altcha.html) or [Google reCAPTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-google-recaptcha.html) as the CAPTCHA provider.

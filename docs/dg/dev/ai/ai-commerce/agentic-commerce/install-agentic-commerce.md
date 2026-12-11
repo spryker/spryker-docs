@@ -74,7 +74,7 @@ Make sure the following module has been installed:
 
 ### 2) Set up the configuration
 
-The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Create a key pair and an encryption key of their own for the feature.
+The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Create a separate key pair and encryption key for the feature.
 
 - **Key pair:** The Spryker demo shops reuse the key pair of their Storefront OAuth setup. Your project must not. With a key pair of its own, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. With a shared key pair, only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
 - **Encryption key:** Never use `OauthConstants::ENCRYPTION_KEY`, not even in a demo shop. With the same key, the Storefront refresh grant accepts a refresh token of an AI assistant and returns a Storefront token without the limits of the consent.
@@ -139,7 +139,7 @@ $config[AgenticCommerceConstants::REDIS_DATABASE] = 7;
 
 Make sure that the following is true:
 
-- `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`. `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin` checks this for you on every token request.
+- `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`. When you register `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin`, the feature refuses to issue tokens while its keys are the keys of `OauthConstants`.
 - `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is not `OauthConstants::ENCRYPTION_KEY`.
 - Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
 

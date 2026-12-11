@@ -397,10 +397,11 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
 
 #### 5.3) Register the global widgets
 
-`ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it when your project's `GoogleAnalyticsConfig` changes a default, for example to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters), to report coupon codes with `isCouponReported()`, or to change the price precision or the personal data page paths.
+All tracking depends on `TraceableEventWidget`: without it, no page builds its tracking data and no event is sent, and nothing reports an error. Register it if your project does not register it yet. `ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it when your project's `GoogleAnalyticsConfig` changes a default, for example to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters), to report coupon codes with `isCouponReported()`, or to change the price precision or the personal data page paths.
 
 | WIDGET | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
+| TraceableEventWidget | Renders the traceable events orchestrator and enables the tracking data of the storefront pages. |  | SprykerShop\Yves\TraceableEventWidget\Widget |
 | ProductTrackingDetailsWidget | Renders the tracking details of list products. | `TraceableEventWidget` | SprykerShop\Yves\TraceableEventWidget\Widget |
 | GoogleAnalyticsWidget | Optional: passes the project config to the Google Analytics adapter. |  | SprykerEco\Yves\GoogleAnalytics\Widget |
 
@@ -414,6 +415,7 @@ namespace Pyz\Yves\ShopApplication;
 use SprykerEco\Yves\GoogleAnalytics\Widget\GoogleAnalyticsWidget;
 use SprykerShop\Yves\ShopApplication\ShopApplicationDependencyProvider as SprykerShopApplicationDependencyProvider;
 use SprykerShop\Yves\TraceableEventWidget\Widget\ProductTrackingDetailsWidget;
+use SprykerShop\Yves\TraceableEventWidget\Widget\TraceableEventWidget;
 
 class ShopApplicationDependencyProvider extends SprykerShopApplicationDependencyProvider
 {
@@ -423,6 +425,7 @@ class ShopApplicationDependencyProvider extends SprykerShopApplicationDependency
     protected function getGlobalWidgets(): array
     {
         return [
+            TraceableEventWidget::class,
             ProductTrackingDetailsWidget::class,
             GoogleAnalyticsWidget::class,
         ];

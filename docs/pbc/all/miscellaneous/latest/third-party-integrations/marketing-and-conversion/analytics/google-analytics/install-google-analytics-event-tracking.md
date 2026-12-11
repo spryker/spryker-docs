@@ -176,10 +176,11 @@ Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` 
 
 #### 2.3) Optional: keep more page URL query parameters
 
-gtag sends the page URL and the referrer URL with every hit. The module sends them with the campaign query parameters only (`utm_*`,
-`gclid`, `gbraid`, `wbraid`, `dclid`, `_gl`), as other parameters can carry personal data. To keep more parameters, register
-`GoogleAnalyticsWidget` (see [Register the global widgets](#register-the-global-widgets)) and extend the module config. Return
-only parameters that never carry personal data.
+gtag sends the page URL and the referrer URL with every hit. The module sends them with the campaign query parameters only
+(`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `utm_source_platform`, `utm_creative_format`,
+`utm_marketing_tactic`, `gclid`, `gbraid`, `wbraid`, `dclid`, `_gl`), as other parameters can carry personal data. To keep more
+parameters, register `GoogleAnalyticsWidget` (see [Register the global widgets](#register-the-global-widgets)) and extend the
+module config. Return only parameters that never carry personal data.
 
 | CONFIGURATION | SPECIFICATION | NAMESPACE |
 | --- | --- | --- |

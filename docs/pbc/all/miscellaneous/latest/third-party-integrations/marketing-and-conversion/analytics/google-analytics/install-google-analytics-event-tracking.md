@@ -1,7 +1,7 @@
 ---
 title: Install Google Analytics Event Tracking
 description: Learn how to install Google Analytics Event Tracking, which lets Back Office users choose the storefront ecommerce events sent to Google Analytics 4.
-last_updated: Dec 10, 2026
+last_updated: Dec 11, 2026
 template: howto-guide-template
 related:
   - title: Google Analytics Event Tracking
@@ -30,12 +30,13 @@ Install the required modules using Composer:
 
 ```bash
 composer require spryker-eco/google-analytics:"^2.0.0" \
+    spryker/category:"^5.28.0" \
     spryker/configuration:"^1.12.0" \
     spryker/product-cart-connector:"^4.17.0" \
     spryker/product-category:"^4.37.2" \
     spryker/sales-product-connector:"^1.12.0" \
     spryker-shop/shop-ui:"^2.10.0" \
-    spryker-shop/traceable-event-widget:"^1.5.0" \
+    spryker-shop/traceable-event-widget:"^1.5.2" \
     --update-with-dependencies
 ```
 
@@ -69,7 +70,7 @@ Make sure the following packages have been installed with the required versions:
 | spryker/category | ^5.28.0 |
 | spryker/product-category-storage | ^2.14.0 |
 | spryker/product-storage | ^1.59.0 |
-| spryker-shop/traceable-event-widget | ^1.5.0 |
+| spryker-shop/traceable-event-widget | ^1.5.2 |
 
 Make sure the storefront modules your project uses have at least the following versions; a module the project does not install, for example `spryker-shop/product-comparison-page`, is not needed:
 
@@ -129,7 +130,7 @@ The settings are under **Configuration** > **Integrations**:
 | **Google Analytics** | **Cart Events** | **Add to Cart**, **Remove from Cart**, **View Cart**. |
 | **Google Analytics** | **Customer List Events** | **Add to Wishlist**. |
 | **Google Analytics** | **Checkout Events** | **Begin Checkout**, **Add Shipping Info**, **Add Payment Info**, **Purchase**. |
-| **Tracking Consent** | **Consent** | **Require Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
+| **Consent Management** | **Storefront Tracking** | **Track Only After Shopper Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
 
 ![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking/google-analytics-settings.png)
 
@@ -149,7 +150,7 @@ globally or for which stores. After `configuration:sync`, go to **Configuration*
 
 1. In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**.
 2. Make sure the **Product Events**, **Cart Events**, **Customer List Events** and **Checkout Events** groups are displayed, with every event switched off.
-3. Go to **Configuration** > **Integrations** > **Tracking Consent** and make sure **Require Consent** is displayed.
+3. Go to **Configuration** > **Integrations** > **Consent Management** and make sure **Track Only After Shopper Consent** is displayed in **Storefront Tracking**.
 
 {% endinfo_block %}
 
@@ -161,7 +162,7 @@ In the Back Office, go to **Configuration** > **Integrations** > **Google Analyt
 
 {% info_block warningBox "Verification" %}
 
-Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. If **Require Consent** is on, accept the analytics cookies in the cookie banner first.
+Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` with your Measurement ID. If **Track Only After Shopper Consent** is on, accept the analytics cookies in the cookie banner first.
 
 {% endinfo_block %}
 
@@ -238,7 +239,7 @@ vendor/bin/console translator:generate-cache
 ### 5) Set up behavior
 
 The verifications in this step check the requests the storefront sends to Google Analytics, so they need the Measurement ID from
-[Set the Measurement ID](#set-the-measurement-id). If **Require Consent** is on, accept the analytics cookies in
+[Set the Measurement ID](#set-the-measurement-id). If **Track Only After Shopper Consent** is on, accept the analytics cookies in
 the storefront's cookie banner, or no requests are sent.
 
 #### 5.1) Expand cart items with the product data of the events
@@ -407,7 +408,7 @@ rejects. The cart async mode is enabled by `CartPageConfig::IS_CART_ACTIONS_ASYN
 
 #### 5.4) Connect the consent management platform
 
-While **Require Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
+While **Track Only After Shopper Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
 purpose: until then, `gtag.js` is not requested, no `_ga` cookie is written, and no hit is sent. Spryker provides the consent hook,
 not the consent mechanism: the project connects its consent management platform (CMP) to the `traceable-events-consent` component
 of `spryker-shop/traceable-event-widget`.
@@ -488,7 +489,7 @@ npm run yves
 
 {% info_block warningBox "Verification" %}
 
-1. In the Back Office, switch on **Require Consent**.
+1. In the Back Office, switch on **Track Only After Shopper Consent**.
 2. Open the storefront in a new private window and make sure no request to `googletagmanager.com/gtag/js` is sent and no `_ga` cookie is written.
 3. In the cookie banner of your CMP, accept the analytics cookies and make sure `gtag.js` loads and a `page_view` hit is sent.
 4. Withdraw the consent and make sure no further hits are sent.

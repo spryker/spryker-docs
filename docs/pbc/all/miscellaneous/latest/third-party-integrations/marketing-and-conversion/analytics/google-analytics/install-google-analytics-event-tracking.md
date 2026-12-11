@@ -632,7 +632,7 @@ npm run yves
 npm run zed
 ```
 
-Turn on the events you want to send to GA4. For the available events and the Back Office procedure, see [Manage event tracking in the Back Office](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html#manage-event-tracking-in-the-back-office).
+Turn on the events you want to send to GA4. For the available events, see [Events](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html#events). For the Back Office procedure, see [Choose the tracked events](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html#choose-the-tracked-events).
 
 {% info_block warningBox "Verification" %}
 
@@ -744,6 +744,8 @@ Obtain the following parameters from Google:
 - **Service Account Credentials JSON**: see [Create and delete service account keys](https://cloud.google.com/iam/docs/keys-create-delete) in the Google Cloud documentation.
 
 In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**, and in **Data API Connection**, set the **Property ID** and paste the complete JSON content of your service account key into **Service Account Credentials JSON**.
+
+The search reports filter by store and locale, which requires two event-scoped custom dimensions in the GA4 property, with the event parameters `store` and `locale`. To create them, see [Create event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696) in the Google Analytics Help Center.
 
 ### 4) Turn on the search events
 

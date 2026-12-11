@@ -331,10 +331,10 @@ class CartDependencyProvider extends SprykerCartDependencyProvider
 
 {% info_block warningBox "Verification" %}
 
-1. In the Back Office, switch on the **Add to Cart** event.
-2. In the storefront, open the browser developer tools, and on the **Network** tab, filter the requests by `collect`.
-3. Add a product with a brand and a category to the cart. For example, in the B2B Marketplace demo shop, log in as `sonia@acme.com`, who may add products to the cart, and add the **EUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane - fork length 900 mm** from **Transport** > **Lift Carts**.
-4. Select the request that contains `en=add_to_cart`. In its payload, the `pr1` value describes the added product. For the example product, make sure it contains the following:
+1. In the Back Office, switch on the **View Cart** event.
+2. Add a product with a brand and a category to the cart. For example, in the B2B Marketplace demo shop, log in as `sonia@acme.com`, who may add products to the cart, and add the **EUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane - fork length 900 mm** from **Transport** > **Lift Carts**.
+3. Open the browser developer tools, and on the **Network** tab, filter the requests by `collect`.
+4. Open the cart page with the cart link in the header, and select the request that contains `en=view_cart`. In its payload, the `pr1` value describes the cart item. For the example product, make sure it contains the following:
     - `idM1014629`: the SKU of the product, not of its variant.
     - `nmEUROKRAFT pallet lift truck with QuickLift, blue - wheels polyurethane`: the product name, without the variant's "fork length 900 mm".
     - `brEUROKRAFT`: the brand.

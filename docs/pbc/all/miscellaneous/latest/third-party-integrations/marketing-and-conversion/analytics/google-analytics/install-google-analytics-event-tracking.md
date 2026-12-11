@@ -132,7 +132,7 @@ The settings are under **Configuration** > **Integrations**:
 | **Google Analytics** | **Checkout Events** | **Begin Checkout**, **Add Shipping Info**, **Add Payment Info**, **Purchase**. |
 | **Consent Management** | **Storefront Tracking** | **Track Only After Shopper Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
 
-![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking/google-analytics-settings.png)
+![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-settings.png)
 
 Every event is switched off by default, so the update tracks nothing new until an event is switched on. The events, the
 **Measurement ID**, and **Track Only After Shopper Consent** can be set globally or per store. The **Data API Connection** settings are global.

@@ -110,9 +110,84 @@ composer show "spryker-eco/google-analytics" "spryker/*" "spryker-shop/*"
 
 {% endinfo_block %}
 
-### 2) Set up configuration
+### 2) Set up transfer objects
 
-#### 2.1) Synchronize the Back Office settings
+The updated modules use new transfer properties, and the Back Office and the storefront fail until they are generated. Generate the transfer objects before you continue:
+
+```bash
+vendor/bin/console transfer:generate
+```
+
+### 3) Add translations
+
+The Back Office translations of `spryker-eco/google-analytics` are collected only when the project collects the translations of
+the `spryker-eco` modules. If `getCoreTranslationFilePathPatterns()` of your project's `TranslatorConfig` doesn't add the
+`spryker-eco` pattern yet, add it:
+
+**src/Pyz/Zed/Translator/TranslatorConfig.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Translator;
+
+use Spryker\Zed\Translator\TranslatorConfig as SprykerTranslatorConfig;
+
+class TranslatorConfig extends SprykerTranslatorConfig
+{
+    /**
+     * @return array<string>
+     */
+    public function getCoreTranslationFilePathPatterns(): array
+    {
+        $coreTranslationFilePathPatterns = parent::getCoreTranslationFilePathPatterns();
+        $coreTranslationFilePathPatterns[] = APPLICATION_VENDOR_DIR . '/spryker-eco/*/data/translation/Zed/[a-z][a-z]_[A-Z][A-Z].csv';
+
+        return $coreTranslationFilePathPatterns;
+    }
+}
+```
+
+Regenerate the Zed translator cache to pick up the Back Office translations shipped by `spryker-eco/google-analytics` and
+`spryker-shop/traceable-event-widget`:
+
+```bash
+vendor/bin/console translator:generate-cache
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, switch the user locale to `de_DE`.
+2. Go to **Configuration** > **Integrations** > **Google Analytics** and make sure the **Event Tracking** heading, the event groups, and their events are displayed in German.
+
+{% endinfo_block %}
+
+### 4) Build the frontend
+
+The updated modules bring newer frontend builders. Install the frontend dependencies, which also regenerates the TypeScript
+configuration of the builders, and rebuild the Yves and Zed frontends:
+
+```bash
+npm install
+npm run yves
+npm run zed
+```
+
+If a build reports a package that cannot be found, for example `Cannot find package 'autoprefixer'`, the package is installed for
+one module only. Run `npm dedupe` to install it for all modules, and build again.
+
+The storefront verifications of the following steps need the rebuilt assets: until then, the storefront runs without the tracking
+consent component of `spryker-shop/traceable-event-widget` and sends no events.
+
+{% info_block warningBox "Verification" %}
+
+Make sure `npm run yves` and `npm run zed` finish with `compiled successfully`.
+
+{% endinfo_block %}
+
+### 5) Set up configuration
+
+#### 5.1) Synchronize the Back Office settings
 
 The modules ship their Back Office settings as configuration schemas. Synchronize them:
 
@@ -162,7 +237,7 @@ After the upgrade, GA4 reports and audiences that filter on a page URL query par
 
 {% endinfo_block %}
 
-#### 2.2) Set the Measurement ID
+#### 5.2) Set the Measurement ID
 
 The storefront sends the events to the GA4 web data stream of your Measurement ID. To find it, see [Find your Measurement ID](https://support.google.com/analytics/answer/9539598) in the Google Analytics Help Center.
 
@@ -174,7 +249,7 @@ Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` 
 
 {% endinfo_block %}
 
-#### 2.3) Optional: keep more page URL query parameters
+#### 5.3) Optional: keep more page URL query parameters
 
 gtag sends the page URL and the referrer URL with every hit. The module sends them with the campaign query parameters only
 (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `utm_source_platform`, `utm_creative_format`,
@@ -221,66 +296,14 @@ carries `sort` in its `dl` parameter, while a parameter that is not listed, for 
 
 {% endinfo_block %}
 
-### 3) Set up transfer objects
-
-Generate the transfer objects:
-
-```bash
-vendor/bin/console transfer:generate
-```
-
-### 4) Add translations
-
-The Back Office translations of `spryker-eco/google-analytics` are collected only when the project collects the translations of
-the `spryker-eco` modules. If `getCoreTranslationFilePathPatterns()` of your project's `TranslatorConfig` doesn't add the
-`spryker-eco` pattern yet, add it:
-
-**src/Pyz/Zed/Translator/TranslatorConfig.php**
-
-```php
-<?php
-
-namespace Pyz\Zed\Translator;
-
-use Spryker\Zed\Translator\TranslatorConfig as SprykerTranslatorConfig;
-
-class TranslatorConfig extends SprykerTranslatorConfig
-{
-    /**
-     * @return array<string>
-     */
-    public function getCoreTranslationFilePathPatterns(): array
-    {
-        $coreTranslationFilePathPatterns = parent::getCoreTranslationFilePathPatterns();
-        $coreTranslationFilePathPatterns[] = APPLICATION_VENDOR_DIR . '/spryker-eco/*/data/translation/Zed/[a-z][a-z]_[A-Z][A-Z].csv';
-
-        return $coreTranslationFilePathPatterns;
-    }
-}
-```
-
-Regenerate the Zed translator cache to pick up the Back Office translations shipped by `spryker-eco/google-analytics` and
-`spryker-shop/traceable-event-widget`:
-
-```bash
-vendor/bin/console translator:generate-cache
-```
-
-{% info_block warningBox "Verification" %}
-
-1. In the Back Office, switch the user locale to `de_DE`.
-2. Go to **Configuration** > **Integrations** > **Google Analytics** and make sure the **Event Tracking** heading, the event groups, and their events are displayed in German.
-
-{% endinfo_block %}
-
-### 5) Set up behavior
+### 6) Set up behavior
 
 The verifications in this step check the requests the storefront sends to Google Analytics, so they need the Measurement ID from
 [Set the Measurement ID](#set-the-measurement-id). **Track Only After Shopper Consent** is on by default, so no requests are sent
 without the shopper's consent. Until you [connect the consent management platform](#connect-the-consent-management-platform), grant
 the consent in the browser console and reload the page: `document.cookie = 'trackingConsent=statistics; path=/'`.
 
-#### 5.1) Expand cart items with the product data of the events
+#### 6.1) Expand cart items with the product data of the events
 
 The events report a product by its abstract SKU and name, with its brand, variant, and category path. `ProductCartPlugin`, which every project with a cart registers, sets the abstract SKU, `abstractName`, `brand`, and `selectedVariantAttributes` on the cart items. Register the category path expander after `ProductCartPlugin` in `getExpanderPlugins()`. With Order Amendment, which requires `spryker/cart` 7.14.0 or later, register it also in `getExpanderPluginsForOrderAmendment()`, and in `getExpanderPluginsForOrderAmendmentAsync()` if your project fills it:
 
@@ -345,7 +368,7 @@ To check the events in Google Analytics instead, see [Monitor events with DebugV
 
 {% endinfo_block %}
 
-#### 5.2) Expand order items for reordering
+#### 6.2) Expand order items for reordering
 
 The order details page in the customer account sends no event of its own. When the customer clicks **Reorder all** or **Reorder
 selected items** there, the storefront sends `add_to_cart` with the products of the order, read from the order items. The events
@@ -396,7 +419,7 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
 
 {% endinfo_block %}
 
-#### 5.3) Register the global widgets
+#### 6.3) Register the global widgets
 
 All tracking depends on `TraceableEventWidget`: without it, no page builds its tracking data and no event is sent, and nothing reports an error. Register it if your project does not register it yet. `ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it when your project's `GoogleAnalyticsConfig` changes a default, for example to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters), to report coupon codes with `isCouponReported()`, or to change the price precision or the personal data page paths.
 
@@ -438,7 +461,7 @@ class ShopApplicationDependencyProvider extends SprykerShopApplicationDependency
 
 1. In the Back Office, switch on the **View Item List** event.
 2. Open a catalog page in the storefront and make sure the page contains the `traceable-events-orchestrator` and `traceable-events-google-analytics` elements.
-3. Make sure a `view_item_list` hit is sent to `google-analytics.com/g/collect`, with the abstract name and brand of the products.
+3. Make sure a `view_item_list` hit is sent to `google-analytics.com/g/collect`, with the abstract name and brand of the products. If your project overrides the catalog page template, this hit is sent only after you [adjust the project template overrides](#adjust-the-project-template-overrides).
 
 {% endinfo_block %}
 
@@ -451,7 +474,7 @@ the form is submitted, including changes the cart rejects.
 
 {% endinfo_block %}
 
-#### 5.4) Connect the consent management platform
+#### 6.4) Connect the consent management platform
 
 While **Track Only After Shopper Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
 purpose: until then, `gtag.js` is not requested, no `_ga` cookie is written, and no hit is sent. Spryker provides the consent hook,
@@ -546,12 +569,16 @@ npm run yves
 
 {% endinfo_block %}
 
-### 6) Adjust the project template overrides
+### 7) Adjust the project template overrides
 
 The core storefront templates already contain the tracking markup, so a project that uses them needs no change. A project template
 at the same path as one of the following templates replaces the core one: if it extends the core template, it misses the tracking
 markup of the blocks it overrides, otherwise all of it. Without the markup, nothing fails, but the events of that page are not sent
 or lack product data.
+
+If your project renders one of these product lists or rows with a template of its own, at a path that does not override a core
+template, add the same markup to that template too. For example, the B2B Marketplace demo shop renders the rows of a shopping list
+with its own `shopping-list-table` molecule.
 
 1. Find the overrides in your project. The templates are under `src/Pyz/Yves/<MODULE>/Theme/default/`, where the module is the
    package name in camel case, for example `src/Pyz/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig`
@@ -622,16 +649,7 @@ after **Reorder all** on the order details page.
 
 {% endinfo_block %}
 
-### 7) Build the frontend
-
-The updated modules bring newer frontend builders. Install the frontend dependencies, which also regenerates the TypeScript
-configuration of the builders, and rebuild the Yves and Zed frontends:
-
-```bash
-npm install
-npm run yves
-npm run zed
-```
+### 8) Verify the integration
 
 Turn on the events you want to send to GA4. For the available events, see [Events](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html#events). For the Back Office procedure, see [Choose the tracked events](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html#choose-the-tracked-events).
 
@@ -643,7 +661,7 @@ Turn on the events you want to send to GA4. For the available events, see [Event
 
 {% endinfo_block %}
 
-### 8) Optional: report by concrete product
+### 9) Optional: report by concrete product
 
 The events send the concrete SKU as the custom item parameter `concrete_sku`. GA4 keeps it only for an item-scoped custom dimension.
 Register it once per GA4 property as an item-scoped custom dimension with the item parameter `concrete_sku`, for example with the
@@ -754,7 +772,7 @@ In the Back Office, go to **Configuration** > **Integrations** > **Google Analyt
 
 {% info_block warningBox "Verification" %}
 
-1. Open the storefront and run a search.
+1. In the storefront, type a search term into the search field in the header. The search events are sent with the search suggestions.
 2. Verify that a `search_results` event appears in DebugView for the configured property. For instructions, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
 3. In the Back Office, go to **Analytics** > **Search Statistics** and make sure the search terms are shown after the GA4 processing delay of up to 48 hours.
 

@@ -129,6 +129,13 @@ entries:
                 url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html
               - title: Add tools to the Storefront MCP server
                 url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html
+          - title: Agentic Commerce
+            url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html
+            nested:
+              - title: Install Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
+              - title: Use and test Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
           - title: Commerce MCP Server (outdated)
             url: /docs/dg/dev/ai/ai-commerce/commerce-mcp-server/commerce-mcp-server.html
       - title: AI Dev SDK

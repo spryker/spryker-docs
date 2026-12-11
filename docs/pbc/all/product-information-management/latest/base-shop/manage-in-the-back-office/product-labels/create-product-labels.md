@@ -1,7 +1,7 @@
 ---
 title: Create product labels
 description: Learn how to create product labels directly in the Spryker Cloud Commerce OS Back Office
-last_updated: Nov 25, 2026
+last_updated: Dec 11, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/creating-product-labels
 originalArticleId: fddd9b4b-1aec-473d-922d-e56f7040ee2e
@@ -48,13 +48,13 @@ Review the [reference information](#reference-information-create-product-labels)
 10. In the **TRANSLATIONS** pane, enter a **NAME** for each locale.
 11. Click **Next**.
 
-    ![The TRANSLATIONS pane and the footer of the Settings tab on the Create a Product Label page, with Save on the left and the Next button highlighted on the right](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-next.png)
+    <img src="https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-next.png" alt="The TRANSLATIONS pane and the footer of the Settings tab on the Create a Product Label page, with Save on the left and the Next button highlighted on the right" width="800">
 
     This opens the **Products** tab.
 
 12. In the **Available products** subtab, select the checkboxes next to the products you want to assign the label to.
 
-    ![The Available products subtab of the Products tab on the Create a Product Label page, with the checkboxes of two products selected and highlighted](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-available-products.png)
+    <img src="https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-available-products.png" alt="The Available products subtab of the Products tab on the Create a Product Label page, with the checkboxes of two products selected and highlighted" width="900">
 
 13. Click **Save**.
     This opens the **Edit Product Label** page with a success message displayed.

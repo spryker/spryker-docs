@@ -74,9 +74,10 @@ Make sure the following module has been installed:
 
 ### 2) Set up the configuration
 
-The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. The Spryker demo shops reuse the keys of their Storefront OAuth setup for this. Your project must not: create a key pair and an encryption key of their own for the feature.
+The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Create a key pair and an encryption key of their own for the feature.
 
-With separate keys, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. If you share the keys, only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
+- **Key pair:** The Spryker demo shops reuse the key pair of their Storefront OAuth setup. Your project must not. With a key pair of its own, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. With a shared key pair, only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
+- **Encryption key:** Never use `OauthConstants::ENCRYPTION_KEY`, not even in a demo shop. With the same key, the Storefront refresh grant accepts a refresh token of an AI assistant and returns a Storefront token without the limits of the consent.
 
 1. Generate a key pair and an encryption key for each environment:
 
@@ -101,7 +102,7 @@ Generate your own keys for each environment. Never use a key from an example, a 
 | AgenticCommerceConstants::AUTHORIZATION_ENDPOINT | The full URL of the page on the Yves host where the buyer allows or refuses access: `/connect/authorize`. While it is empty, the OAuth endpoints answer `404`. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::PRIVATE_KEY | The private key in PEM format. Zed signs the access tokens with it. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::PUBLIC_KEY | The public key in PEM format. Glue Storefront checks the access tokens with it. Use a key pair of its own, not the key pair of the Storefront OAuth setup. | SprykerFeature\Shared\AgenticCommerce |
-| AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY | The base64-encoded key that encrypts the refresh tokens. Use a key of its own, not `OauthConstants::ENCRYPTION_KEY`. | SprykerFeature\Shared\AgenticCommerce |
+| AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY | The base64-encoded key that encrypts the refresh tokens. It must differ from `OauthConstants::ENCRYPTION_KEY`. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_ENABLED | Switches `POST /oauth/register` on, so that an AI assistant can register itself as a client. The default is `false`. You need it for the steps in [Register an OAuth client](#register-an-oauth-client). | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST | The host names that a registering client may use in its redirect addresses. A client that uses another host is refused. An empty list refuses all hosts. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED | Lets an AI assistant use the URL of its Client ID Metadata Document (CIMD) as its `client_id`, so it does not need to register first. The default is `false`. | SprykerFeature\Shared\AgenticCommerce |
@@ -139,6 +140,7 @@ $config[AgenticCommerceConstants::REDIS_DATABASE] = 7;
 Make sure that the following is true:
 
 - `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`. `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin` checks this for you on every token request.
+- `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is not `OauthConstants::ENCRYPTION_KEY`.
 - Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
 
 {% endinfo_block %}
@@ -406,7 +408,7 @@ Enable the following behaviors by registering the plugins:
 | AgenticCommerceCompanyScopeProviderPlugin | Declares the scope `company:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceCartScopeProviderPlugin | Declares the scopes `cart:read` and `cart:write`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceOrderScopeProviderPlugin | Declares the scope `order:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
-| AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin | Refuses to issue tokens while the key pair or the refresh token encryption key of the feature equals the key of the Storefront OAuth setup. The demo shops do not add it, because they reuse the Storefront keys. | Keys of their own for the feature. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
+| AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin | Refuses to issue tokens while the key pair or the refresh token encryption key of the feature equals the key of the Storefront OAuth setup. The demo shops do not add it, because they reuse the Storefront key pair. | Keys of their own for the feature. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceBackendGatewayApplicationPlugin | Makes the consent of a call available to the Zed gateway. | Add it after `CurrencyBackendGatewayApplicationPlugin`. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\Application |
 | AgenticCommerceZedRequestMetaDataProviderPlugin | Sends the consent of a call with every Zed request. | | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |
 | AgenticCommerceActingCompanyUserZedRequestMetaDataProviderPlugin | Sends the company user of the Storefront session with every Zed request, so that a consent revocation records the company user who caused it. | Company Account | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |

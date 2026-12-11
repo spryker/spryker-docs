@@ -282,7 +282,7 @@ the consent in the browser console and reload the page: `document.cookie = 'trac
 
 #### 5.1) Expand cart items with the product data of the events
 
-The events report a product by its abstract SKU and name, with its brand, variant, and category path. `ProductCartPlugin`, which every project with a cart registers, sets the abstract SKU, `abstractName`, `brand`, and `selectedVariantAttributes` on the cart items. Register the category path expander after `ProductCartPlugin`, in both `getExpanderPlugins()` and `getExpanderPluginsForOrderAmendment()`:
+The events report a product by its abstract SKU and name, with its brand, variant, and category path. `ProductCartPlugin`, which every project with a cart registers, sets the abstract SKU, `abstractName`, `brand`, and `selectedVariantAttributes` on the cart items. Register the category path expander after `ProductCartPlugin` in `getExpanderPlugins()`. With Order Amendment, which requires `spryker/cart` 7.14.0 or later, register it also in `getExpanderPluginsForOrderAmendment()`, and in `getExpanderPluginsForOrderAmendmentAsync()` if your project fills it:
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |

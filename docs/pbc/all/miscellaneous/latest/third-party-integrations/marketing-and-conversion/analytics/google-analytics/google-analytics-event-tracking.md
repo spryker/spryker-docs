@@ -258,11 +258,11 @@ GA4 site search reports also remain empty because they extract search terms from
   Products added through the cart page's quick add form are reported using their SKU only, without their name, brand, or
   category.
 - **Cart actions that are not tracked**: The following actions change the cart without triggering a tracking event:
-    - Adding products from one or more shopping lists to the cart from the shopping lists overview page. Adding products from
-      an individual shopping list page is tracked.
-    - Reordering products from the order history list. Reordering from an order details page is tracked.
-    - Converting a quote request into a cart in Agent Assist mode.
-    - Adding a product to a shopping list. Only additions to wishlists are reported as `add_to_wishlist`.
-    - Removing a product from a wishlist or shopping list.
-    - Clearing or deleting a cart, for example, from the shopper's cart list. Removing products from the cart page is tracked
-      as `remove_from_cart`.
+  - Adding products from one or more shopping lists to the cart from the shopping lists overview page. Adding products from
+    an individual shopping list page is tracked.
+  - Reordering products from the order history list. Reordering from an order details page is tracked.
+  - Converting a quote request into a cart in Agent Assist mode.
+  - Adding a product to a shopping list. Only additions to wishlists are reported as `add_to_wishlist`.
+  - Removing a product from a wishlist or shopping list.
+  - Clearing or deleting a cart, for example, from the shopper's cart list. Removing products from the cart page is tracked
+    as `remove_from_cart`.

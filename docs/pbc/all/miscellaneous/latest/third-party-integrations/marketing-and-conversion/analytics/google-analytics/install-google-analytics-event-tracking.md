@@ -664,7 +664,7 @@ reads them with the GA4 Data API.
 
 ### 1) Enable the `protobuf` PHP extension
 
-The GA4 Data API client requires the `protobuf` PHP extension. The [spryker/php](https://hub.docker.com/r/spryker/php) Docker image includes the extension but does not load it by default, so enable it in the deploy file:
+The GA4 Data API client works with the pure-PHP protobuf implementation it installs. The `protobuf` PHP extension makes it faster. The [spryker/php](https://hub.docker.com/r/spryker/php) Docker image includes the extension but does not load it by default. If your deploy file enables `otel`, the extension is already loaded. Otherwise, add `protobuf` to the enabled extensions of the deploy file:
 
 ```yaml
 image:

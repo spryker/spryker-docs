@@ -1,7 +1,7 @@
 ---
 title: Create product labels
 description: Learn how to create product labels directly in the Spryker Cloud Commerce OS Back Office
-last_updated: Jul 30, 2021
+last_updated: Dec 11, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/creating-product-labels
 originalArticleId: fddd9b4b-1aec-473d-922d-e56f7040ee2e
@@ -43,13 +43,19 @@ Review the [reference information](#reference-information-create-product-labels)
 5. To make the product label active after creating it, select the **IS ACTIVE** checkbox.
 6. In the **BEHAVIOR** pane, select a **VALID FROM** date.
 7. Select a **VALID TO** date.
-8. Select the **IS EXCLUSIVE** checkbox.
+8. Optional: To display only this label on the products it is assigned to, select the **IS EXCLUSIVE** checkbox.
 9. In the **STORE RELATION** pane, select one or more stores.
 10. In the **TRANSLATIONS** pane, enter a **NAME** for each locale.
 11. Click **Next**.
+
+    <img src="https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-settings-next.png" alt="The TRANSLATIONS pane and the footer of the Settings tab on the Create a Product Label page, with Save on the left and the Next button highlighted on the right" width="800">
+
     This opens the **Products** tab.
 
-12. In the **Available** subtab, select one or more products to assign the label to.
+12. In the **Available products** subtab, select the checkboxes next to the products you want to assign the label to.
+
+    <img src="https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/product-information-management/base-shop/manage-in-the-back-office/product-labels/create-product-labels.md/create-product-label-available-products.png" alt="The Available products subtab of the Products tab on the Create a Product Label page, with the checkboxes of two products selected and highlighted" width="900">
+
 13. Click **Save**.
     This opens the **Edit Product Label** page with a success message displayed.
 

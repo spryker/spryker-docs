@@ -6,6 +6,8 @@ template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
 related:
+  - title: Use and test the Agentic Commerce feature
+    link: docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
   - title: Install the Agentic Commerce feature
     link: docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
   - title: Storefront MCP server
@@ -22,7 +24,7 @@ This is an early-access preview. The interface, the configuration, and the packa
 
 {% endinfo_block %}
 
-The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-commerce` package. It runs on top of the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) of Glue Storefront. To install it, see [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html).
+The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-commerce` package. It runs on top of the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) of Glue Storefront. To install it, see [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html). To try it as a buyer, see [Use and test the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html).
 
 ## What the assistant can do
 

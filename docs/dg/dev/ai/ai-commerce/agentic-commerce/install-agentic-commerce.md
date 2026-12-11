@@ -6,6 +6,8 @@ template: feature-installation-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, cart hand-off, agent, install
 related:
+  - title: Use and test the Agentic Commerce feature
+    link: docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
   - title: Agentic Commerce
     link: docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html
   - title: Storefront MCP server

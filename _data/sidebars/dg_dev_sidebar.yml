@@ -134,6 +134,8 @@ entries:
             nested:
               - title: Install Agentic Commerce
                 url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
+              - title: Use and test Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
           - title: Commerce MCP Server (outdated)
             url: /docs/dg/dev/ai/ai-commerce/commerce-mcp-server/commerce-mcp-server.html
       - title: AI Dev SDK

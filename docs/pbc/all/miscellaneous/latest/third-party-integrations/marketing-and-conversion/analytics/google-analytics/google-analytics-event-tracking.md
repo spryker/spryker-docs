@@ -12,14 +12,18 @@ related:
     link: docs/dg/dev/backend-development/configuration-management.html
 ---
 
-Google Analytics Event Tracking sends storefront shopping activity to Google Analytics 4 (GA4). It tracks the products shoppers
-view in lists and open, the products they add to or remove from their carts, their progress through checkout, and their purchases.
+Google Analytics Event Tracking sends storefront shopping activity to Google Analytics 4 (GA4). It tracks which products shoppers
+view in product lists and product details pages, which products they add to or remove from their carts, how they progress through
+checkout, and which purchases they complete.
 
 These events help you analyze your shop's shopping funnel in reports such as **Purchase journey** and **Checkout journey**.
 You can also identify which product lists, products, brands, and categories perform best.
 
-Back Office users choose which events the shop sends, globally or per store, without changing code or redeploying. The storefront
-sends the events through the Google tag (`gtag.js`), and only after the shopper's consent when consent is required.
+In the Back Office, you can choose which events the storefront sends to GA4. Configure event tracking globally or separately
+for each store without changing code or redeploying the application.
+
+The storefront sends events through the Google tag (`gtag.js`). When consent is required, tracking starts only after the
+shopper grants consent.
 
 {% info_block warningBox "Legal compliance" %}
 
@@ -37,8 +41,10 @@ applicable law.
 
 You can find all settings in the Back Office under **Configuration** > **Integrations**.
 
-Each setting applies globally or to an individual store. In the scope selector, select **Default (All Stores)** to configure the
-setting for all stores. To override the global setting for an individual store, select that store, for example, **DE**.
+You can configure each setting globally or separately for an individual store.
+
+To configure a setting for all stores, select **Default (All Stores)** in the scope selector. To override the global setting
+for a specific store, select that store, for example, **DE**.
 
 ### Connect the storefront to GA4
 
@@ -71,10 +77,11 @@ To turn events on or off:
 
 ![Event settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-event-settings.png)
 
-The storefront reads event settings from storage. After you save a change, the Back Office displays a **Waiting for synchronization**
+The storefront reads event settings from storage. After you save your changes, the Back Office displays a **Waiting for synchronization**
 badge next to the affected event and its group.
 
-The storefront continues to use the previous setting until synchronization completes.
+The storefront continues to use the previously saved settings until synchronization completes. After synchronization, the
+storefront applies the updated settings.
 
 All events are disabled by default. After a new installation or an upgrade, the storefront does not send any events until you
 enable them.
@@ -87,9 +94,13 @@ When this setting is enabled, Google Analytics starts tracking only after the sh
 cookie banner. Before consent is granted, the storefront does not load the Google tag, write Google Analytics cookies, or send
 events.
 
-The storefront reports the page on which the shopper grants consent. It does not report actions performed before consent is
-granted. If the shopper withdraws consent, tracking stops immediately.
-Switch **Track Only After Shopper Consent** off only in an environment without real shoppers, for example a test environment.
+The storefront starts tracking on the page where the shopper grants consent. It does not report actions performed before
+consent is granted.
+
+If the shopper withdraws consent, the storefront immediately stops tracking.
+
+Keep **Track Only After Shopper Consent** enabled in production environments. Disable it only in environments without real
+shoppers, such as test environments.
 
 ![Consent Management settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/tracking-consent-settings.png)
 
@@ -118,7 +129,8 @@ The cart, checkout, and purchase events include the value of the products in the
 
 ### Product data in the events
 
-Each event includes consistent product data, allowing GA4 to track products throughout the shopping journey:
+Each event includes standardized product information. This information allows GA4 to identify products consistently
+throughout the shopping journey:
 
 | GA4 FIELD | VALUE |
 | --- | --- |
@@ -164,8 +176,9 @@ The event value is the sum of each product's price multiplied by its quantity. T
 The `view_item_list` and `select_item` events include the name of the list in which a product appears. This allows you to
 compare the performance of different product lists.
 
-Each product also includes its position in the list. For paginated lists, positions continue across pages. For example, if
-each page contains 12 products, the first product on page 2 has position 12.
+Each product also includes its position in the list. For paginated lists, product positions continue across pages.
+
+For example, if the first page contains 12 products and positions start at 0, the first product on page 2 has position 12.
 
 The storefront reports the following lists:
 
@@ -220,9 +233,11 @@ Both search events include the following parameters:
 
 ### Personal data in page addresses
 
-With every event, the Google tag sends the current page URL. The storefront removes URL components that can contain personal
-data, including query parameters other than campaign parameters such as `utm_source` and `gclid`, and personal names in the URL,
-such as wishlist names.
+With every event, the Google tag sends the current page URL. To prevent personal data from being sent to GA4, the storefront
+filters URL components that might contain personal information.
+
+The storefront removes query parameters other than supported campaign parameters, such as `utm_source` and `gclid`. It also
+removes personal names from URLs, such as wishlist names.
 
 The storefront applies the same filtering to the previous page URL, which the Google tag sends as the referrer.
 
@@ -239,7 +254,7 @@ GA4 site search reports also remain empty because they extract search terms from
 - **Ad blockers and browser tracking protection**: Browsers that block the Google tag prevent the storefront from sending
   events to GA4. As a result, GA4 may underreport visits.
 - **Browsers that block session storage**: The storefront temporarily stores product card clicks and completed checkout steps
-  in the browser tab's session storage before passing them to the next page.
+  in the browser tab's session storage. It uses this information to send the corresponding events on the next page.
 
   If the browser blocks session storage, for example in some private browsing windows, the storefront may lose the
   `select_item`, `add_shipping_info`, and `add_payment_info` events. Reloading an order confirmation page may also cause the

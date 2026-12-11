@@ -1,6 +1,6 @@
 ---
 title: Install Google Analytics Event Tracking
-description: Learn how to install Google Analytics Event Tracking, which lets Back Office users choose the storefront ecommerce events sent to Google Analytics 4.
+description: Learn how to install Google Analytics Event Tracking, which lets Back Office users choose the storefront e-commerce events sent to Google Analytics 4.
 last_updated: Dec 11, 2026
 template: howto-guide-template
 related:
@@ -12,7 +12,15 @@ redirect_from:
   - /docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html
 ---
 
-This document describes how to install Google Analytics Event Tracking. After the installation and configuration, the storefront sends ecommerce events to Google Analytics 4 (GA4), from viewing a product list to placing an order. Back Office users can turn each event on or off, globally or per store, and see the storefront search statistics from GA4. The reference integration is the B2B Marketplace demo shop.
+This document describes how to install and configure Google Analytics Event Tracking and Search Statistics.
+
+After installation, the storefront can send e-commerce events to Google Analytics 4 (GA4), from product list views to completed
+purchases. Back Office users can enable or disable individual events globally or for specific stores.
+
+The installation instructions also explain how to configure Search Statistics, which displays storefront search data from GA4
+in the Back Office.
+
+The reference implementation is available in the B2B Marketplace demo shop.
 
 ## Prerequisites
 
@@ -24,7 +32,7 @@ Install the required features:
 
 ## Install manually
 
-### 1) Install the required modules
+### 1. Install the required modules
 
 Install the required modules using Composer:
 
@@ -40,9 +48,18 @@ composer require spryker-eco/google-analytics:"^2.0.0" \
     --update-with-dependencies
 ```
 
-The storefront modules render the product data and the product list markers of the events on their pages. Without their minimum versions nothing fails, but the events of their pages are not sent or lack product fields. Update the storefront modules your project uses. Leave out a module the project does not install:
+The storefront modules provide the product information and product list tracking markers required by the events.
+
+If a module does not meet its minimum required version, the application continues to work, but tracking events on the
+corresponding pages might not be sent or might contain incomplete product information.
+
+Update the storefront modules used in your project to the required versions. Exclude modules that are not installed in
+your project from the following command:
 
 ```bash
+# Update the storefront modules installed in your project.
+# Remove packages that are not installed in your project.
+
 composer update spryker-shop/cart-page spryker-shop/cart-reorder-page spryker-shop/catalog-page \
     spryker-shop/checkout-page spryker-shop/cms-content-widget-product-connector \
     spryker-shop/cms-content-widget-product-set-connector spryker-shop/configurable-bundle-page \
@@ -102,15 +119,18 @@ Make sure the storefront modules your project uses have at least the following v
 | spryker-shop/shopping-list-page | ^1.13.0 |
 | spryker-shop/wishlist-page | ^1.16.0 |
 
-To check the installed versions, use the following command:
+
+Suggested:
+```markdown
+To verify the installed package versions, run:
 
 ```bash
-composer show "spryker-eco/google-analytics" "spryker/*" "spryker-shop/*"
+composer show
 ```
 
 {% endinfo_block %}
 
-### 2) Set up transfer objects
+### 2. Set up transfer objects
 
 The updated modules use new transfer properties, and the Back Office and the storefront fail until they are generated. Generate the transfer objects before you continue:
 
@@ -118,7 +138,7 @@ The updated modules use new transfer properties, and the Back Office and the sto
 vendor/bin/console transfer:generate
 ```
 
-### 3) Add translations
+### 3. Add translations
 
 The Back Office translations of `spryker-eco/google-analytics` are collected only when the project collects the translations of
 the `spryker-eco` modules. If `getCoreTranslationFilePathPatterns()` of your project's `TranslatorConfig` doesn't add the
@@ -157,12 +177,13 @@ vendor/bin/console translator:generate-cache
 
 {% info_block warningBox "Verification" %}
 
-1. In the Back Office, switch the user locale to `de_DE`.
-2. Go to **Configuration** > **Integrations** > **Google Analytics** and make sure the **Event Tracking** heading, the event groups, and their events are displayed in German.
+1. In the Back Office, change the user locale to `de_DE`.
+2. Go to **Configuration** > **Integrations** > **Google Analytics**.
+3. Verify that the event groups and their settings are displayed in German.
 
 {% endinfo_block %}
 
-### 4) Build the frontend
+### 4. Build the frontend
 
 The updated modules bring newer frontend builders. Install the frontend dependencies, which also regenerates the TypeScript
 configuration of the builders, and rebuild the Yves and Zed frontends:
@@ -185,9 +206,9 @@ Make sure `npm run yves` and `npm run zed` finish with `compiled successfully`.
 
 {% endinfo_block %}
 
-### 5) Set up configuration
+### 5. Set up configuration
 
-#### 5.1) Synchronize the Back Office settings
+#### 5.1. Synchronize the Back Office settings
 
 The modules ship their Back Office settings as configuration schemas. Synchronize them:
 
@@ -207,15 +228,17 @@ The settings are under **Configuration** > **Integrations**:
 | **Google Analytics** | **Checkout Events** | **Begin Checkout**, **Add Shipping Info**, **Add Payment Info**, **Purchase**. |
 | **Consent Management** | **Storefront Tracking** | **Track Only After Shopper Consent**: tracking starts only after the shopper's consent from the shop's consent management platform. |
 
-![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-settings.png)
+![Google Analytics integration settings showing the Storefront Tracking and Data API Connection sections in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-settings.png)
 
 Every event is switched off by default, so the update tracks nothing new until an event is switched on. The events, the
 **Measurement ID**, and **Track Only After Shopper Consent** can be set globally or per store. The **Data API Connection** settings are global.
 
 {% info_block infoBox "Upgrading from spryker-eco/google-analytics 1.4.0" %}
 
-The Back Office setting key `search_event_ebabled` is renamed to `search_event_enabled`. A value stored under the old key is not
-read any more, so Search event tracking is off after the upgrade. Before the upgrade, note in the Back Office where **Search** is on:
+The Back Office configuration key `search_event_ebabled` has been renamed to `search_event_enabled`.
+
+After the upgrade, the application no longer reads values stored under the old key. As a result, the **Search** event is
+disabled until you enable it again using the new configuration key. Before the upgrade, note in the Back Office where **Search** is on:
 globally or for which stores. After `configuration:sync`, go to **Configuration** > **Integrations** > **Google Analytics** >
 **Product Events** and switch on **Search** again for the same scopes.
 
@@ -237,9 +260,12 @@ After the upgrade, GA4 reports and audiences that filter on a page URL query par
 
 {% endinfo_block %}
 
-#### 5.2) Set the Measurement ID
+#### 5.2. Set the Measurement ID
 
-The storefront sends the events to the GA4 web data stream of your Measurement ID. To find it, see [Find your Measurement ID](https://support.google.com/analytics/answer/9539598) in the Google Analytics Help Center.
+The storefront sends events to the GA4 web data stream associated with your Measurement ID.
+
+To find your Measurement ID, follow the instructions in [Find your Measurement ID](https://support.google.com/analytics/answer/9539598)
+in the Google Analytics Help Center.
 
 In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**, and in **Storefront Tracking**, set the **Measurement ID**, for example `G-XXXXXXXXXX`.
 
@@ -249,7 +275,7 @@ Open the storefront and make sure the page loads `googletagmanager.com/gtag/js` 
 
 {% endinfo_block %}
 
-#### 5.3) Optional: keep more page URL query parameters
+#### 5.3. Optional: keep more page URL query parameters
 
 gtag sends the page URL and the referrer URL with every hit. The module sends them with the campaign query parameters only
 (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `utm_source_platform`, `utm_creative_format`,
@@ -296,14 +322,14 @@ carries `sort` in its `dl` parameter, while a parameter that is not listed, for 
 
 {% endinfo_block %}
 
-### 6) Set up behavior
+### 6. Set up behavior
 
 The verifications in this step check the requests the storefront sends to Google Analytics, so they need the Measurement ID from
 [Set the Measurement ID](#set-the-measurement-id). **Track Only After Shopper Consent** is on by default, so no requests are sent
 without the shopper's consent. Until you [connect the consent management platform](#connect-the-consent-management-platform), grant
 the consent in the browser console and reload the page: `document.cookie = 'trackingConsent=statistics; path=/'`.
 
-#### 6.1) Expand cart items with the product data of the events
+#### 6.1. Expand cart items with the product data of the events
 
 The events report a product by its abstract SKU and name, with its brand, variant, and category path. `ProductCartPlugin`, which every project with a cart registers, sets the abstract SKU, `abstractName`, `brand`, and `selectedVariantAttributes` on the cart items. Register the category path expander after `ProductCartPlugin` in `getExpanderPlugins()`. With Order Amendment, which requires `spryker/cart` 7.14.0 or later, register it also in `getExpanderPluginsForOrderAmendment()`, and in `getExpanderPluginsForOrderAmendmentAsync()` if your project fills it:
 
@@ -368,7 +394,7 @@ To check the events in Google Analytics instead, see [Monitor events with DebugV
 
 {% endinfo_block %}
 
-#### 6.2) Expand order items for reordering
+#### 6.2. Expand order items for reordering
 
 The order details page in the customer account sends no event of its own. When the customer clicks **Reorder all** or **Reorder
 selected items** there, the storefront sends `add_to_cart` with the products of the order, read from the order items. The events
@@ -419,7 +445,7 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
 
 {% endinfo_block %}
 
-#### 6.3) Register the global widgets
+#### 6.3. Register the global widgets
 
 All tracking depends on `TraceableEventWidget`: without it, no page builds its tracking data and no event is sent, and nothing reports an error. Register it if your project does not register it yet. `ProductTrackingDetailsWidget` adds the product name, brand, variant, and categories to product lists that render without them, for example search results. `GoogleAnalyticsWidget` is optional: register it when your project's `GoogleAnalyticsConfig` changes a default, for example to [keep more page URL query parameters](#optional-keep-more-page-url-query-parameters), to report coupon codes with `isCouponReported()`, or to change the price precision or the personal data page paths.
 
@@ -474,12 +500,15 @@ the form is submitted, including changes the cart rejects.
 
 {% endinfo_block %}
 
-#### 6.4) Connect the consent management platform
+#### 6.4. Connect the consent management platform
 
-While **Track Only After Shopper Consent** is on, Google Analytics starts only after the shopper granted the `statistics` consent
-purpose: until then, `gtag.js` is not requested, no `_ga` cookie is written, and no hit is sent. Spryker provides the consent hook,
-not the consent mechanism: the project connects its consent management platform (CMP) to the `traceable-events-consent` component
-of `spryker-shop/traceable-event-widget`.
+When **Track Only After Shopper Consent** is enabled, Google Analytics starts tracking only after the shopper grants the
+`statistics` consent purpose.
+
+Until consent is granted, the storefront does not request `gtag.js`, write the `_ga` cookie, or send tracking events. Spryker provides the consent integration hook, but not the consent management mechanism itself.
+
+You must connect your project's consent management platform (CMP) to the `traceable-events-consent` component provided by
+`spryker-shop/traceable-event-widget`.
 
 The component maps each consent purpose, `statistics`, `marketing`, and `preferences`, to a consent category of the CMP, and grants
 a purpose when the shopper granted its category. Connect the CMP in one of the following ways.
@@ -571,9 +600,10 @@ npm run yves
 
 ### 7) Adjust the project template overrides
 
-The core storefront templates already contain the tracking markup, so a project that uses them needs no change. A project template
-at the same path as one of the following templates replaces the core one: if it extends the core template, it misses the tracking
-markup of the blocks it overrides, otherwise all of it. Without the markup, nothing fails, but the events of that page are not sent
+The core storefront templates already contain the tracking markup, so a project that uses them needs no change. A project template stored at the same path as a core template overrides the core template.
+
+If your project template extends the core template, it does not automatically include the tracking markup from the blocks
+that it overrides. If it replaces the core template entirely, it does not include any of the original tracking markup. Without the markup, nothing fails, but the events of that page are not sent
 or lack product data.
 
 If your project renders one of these product lists or rows with a template of its own, at a path that does not override a core
@@ -588,7 +618,9 @@ with its own `shopping-list-table` molecule.
     | --- | --- | --- | --- |
     | `spryker-shop/catalog-page` | `templates/page-layout-catalog/page-layout-catalog.twig` | `view_item_list`, `select_item` on catalog and search pages | List markers on the product grid; `ProductTrackingDetailsWidget`. |
     | `spryker-shop/content-product-widget` | `views/cms-product-abstract-list/cms-product-abstract-list.twig`<br>`views/cms-product-abstract-list-alternative/cms-product-abstract-list-alternative.twig` | `view_item_list`, `select_item` for CMS product lists | `contentKey` in `data`; list markers with the ID `cms_product_list_<content key>`; `ProductTrackingDetailsWidget`. |
-    | `spryker-shop/cms-content-widget-product-connector` | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | List markers around the carousel; `ProductTrackingDetailsWidget`. |
+    | Package | Template | Affected events | Required changes |
+| --- | --- | --- | --- |
+| `spryker-shop/cms-content-widget-product-connector` | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | Add list markers around the carousel and register `ProductTrackingDetailsWidget`. |
     | `spryker-shop/product-alternative-widget`<br>`spryker-shop/product-replacement-for-widget`<br>`spryker-shop/product-relation-widget` | `views/product-alternative-list/product-alternative-list.twig`<br>`views/product-replacement-for-list/product-replacement-for-list.twig`<br>`templates/similar-products/similar-products.twig` | `view_item_list`, `select_item` for alternatives, replacements, and similar products | List markers around the list; `ProductTrackingDetailsWidget`. |
     | `spryker-shop/cms-content-widget-product-set-connector`<br>`spryker-shop/content-product-set-widget`<br>`spryker-shop/product-set-detail-page` | `_product-set/product-set-cms-content-widget.twig`<br>`views/content-product-set/content-product-set.twig`<br>`views/content-product-set-alternative/content-product-set-alternative.twig`<br>`views/set-detail/set-detail.twig` | `add_to_cart` for product sets | `ProductTrackingDetailsWidget` for the products of the set. |
     | `spryker-shop/cart-page` | `components/molecules/product-cart-item/product-cart-item.twig` | `add_to_cart`, `remove_from_cart` on the cart page | The `tracking-details` attribute of the cart item. |
@@ -614,7 +646,8 @@ with its own `shopping-list-table` molecule.
     | `spryker-shop/product-comparison-page`<br>`spryker-shop/product-search-widget` | `views/product-comparison/product-comparison.twig`<br>`views/product-concrete-search-list/product-concrete-search-list.twig` | Product fields of the product card events | `ProductTrackingDetailsWidget`. |
     | `spryker-shop/shop-ui` | `templates/page-layout-main/page-layout-main.twig` | All events | The `traceable-events-google-analytics` molecule of `GoogleAnalytics` and the `traceable-item-list-view-tracker` molecule; in the `eventTracker` block, the `ITEM_LIST_VIEW` event, the `ADD_TO_CART` triggers, the list data of `PRODUCT_CLICK`, and the `CHECKOUT_START` event. |
 
-2. For each override, compare it with the core template of the installed module, for example:
+2. For each overridden template, compare your project template with the corresponding core template in the installed module.
+   For example, run:
 
     ```bash
     diff vendor/spryker-shop/catalog-page/src/SprykerShop/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig \
@@ -639,7 +672,10 @@ with its own `shopping-list-table` molecule.
 
     - **Tracking details of a row**: a cart item, order item, shopping list row, or quick order row carries its product in the `tracking-details` attribute, built by the `tracking-details` model of ShopUi.
 
-    - **Event configuration**: a page's `eventTracker` block merges its events, triggers, and page data into `events` and ends with `{% raw %}{{ parent() }}{% endraw %}`. Copy the block together with the JS classes its triggers select.
+    - **Event configuration**: A page's `eventTracker` block defines the events, triggers, and page data used for tracking.
+  The block ends with `{% raw %}{{ parent() }}{% endraw %}` to preserve the parent template's configuration.
+
+  When copying the block, also copy the JavaScript classes referenced by its triggers.
 
 {% info_block warningBox "Verification" %}
 
@@ -677,12 +713,16 @@ After a day of tracking, make sure the `Concrete SKU` dimension can be added to 
 
 ## Set up Search Statistics
 
-Search Statistics shows the storefront searches from GA4 in the Back Office: the search terms and the searches without results. It
-reads them with the GA4 Data API.
+Search Statistics displays storefront search data from Google Analytics 4 (GA4) in the Back Office.
+
+It uses the GA4 Data API to retrieve search terms and identify searches that return no results.
 
 ### 1) Enable the `protobuf` PHP extension
 
-The GA4 Data API client works with the pure-PHP protobuf implementation it installs. The `protobuf` PHP extension makes it faster. The [spryker/php](https://hub.docker.com/r/spryker/php) Docker image includes the extension but does not load it by default. If your deploy file enables `otel`, the extension is already loaded. Otherwise, add `protobuf` to the enabled extensions of the deploy file:
+The GA4 Data API client includes a pure-PHP implementation of Protocol Buffers (protobuf). You can improve its performance
+by enabling the native `protobuf` PHP extension.
+
+The [spryker/php](https://hub.docker.com/r/spryker/php) Docker image includes this extension but does not enable it by default. If your deploy file enables `otel`, the extension is already loaded. Otherwise, add `protobuf` to the enabled extensions of the deploy file:
 
 ```yaml
 image:
@@ -712,9 +752,11 @@ The command returns the extension information, including its version, instead of
 
 {% endinfo_block %}
 
-### 2) Configure navigation
+### 2. Configure navigation
 
-Update the `analytics` navigation entry in `config/Zed/navigation.xml` to add **Search Statistics** as a sub-page. Replace the existing `<analytics>` entry with the following:
+To add **Search Statistics** to the Back Office navigation, update the `analytics` entry in `config/Zed/navigation.xml`.
+
+Replace the existing `<analytics>` entry with the following configuration:
 
 **config/Zed/navigation.xml**
 
@@ -755,25 +797,39 @@ Log in to the Back Office and make sure **Analytics** > **Search Statistics** is
 
 {% endinfo_block %}
 
-### 3) Configure the GA4 Data API connection
+### 4 Configure the GA4 Data API connection
 
 Obtain the following parameters from Google:
 
 - **Property ID**: see [GA4 Property ID](https://developers.google.com/analytics/devguides/reporting/data/v1/property-id) in the Google Analytics Data API documentation.
 - **Service Account Credentials JSON**: see [Create and delete service account keys](https://cloud.google.com/iam/docs/keys-create-delete) in the Google Cloud documentation.
 
-In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**, and in **Data API Connection**, set the **Property ID** and paste the complete JSON content of your service account key into **Service Account Credentials JSON**.
+In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics**.
 
-The search reports filter by store and locale, which requires two event-scoped custom dimensions in the GA4 property, with the event parameters `store` and `locale`. To create them, see [Create event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696) in the Google Analytics Help Center.
+Under **Data API Connection**:
 
-### 4) Turn on the search events
+1. Enter the GA4 **Property ID**.
+2. Paste the complete JSON content of your Google Cloud service account key into **Service Account Credentials JSON**.
+
+Search Statistics filters search data by store and locale. To enable these filters, create the following event-scoped custom
+dimensions in your GA4 property:
+
+- `store`
+- `locale`
+
+For instructions, see [Create event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
+in the Google Analytics Help Center.
+
+### 4. Turn on the search events
 
 In the Back Office, go to **Configuration** > **Integrations** > **Google Analytics** > **Product Events** and switch on **Search**. The storefront sends `search_results` and `zero_search_results` to GA4 only while this event is on.
 
 {% info_block warningBox "Verification" %}
 
-1. In the storefront, type a search term into the search field in the header. The search events are sent with the search suggestions.
-2. Verify that a `search_results` event appears in DebugView for the configured property. For instructions, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
-3. In the Back Office, go to **Analytics** > **Search Statistics** and make sure the search terms are shown after the GA4 processing delay of up to 48 hours.
+1. Open the storefront and perform a search that returns products.
+2. In GA4 DebugView, verify that the `search_results` event appears for the configured property. For instructions, see
+   [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
+3. Wait for GA4 to process the event. Processing can take up to 48 hours.
+4. In the Back Office, go to **Analytics** > **Search Statistics** and verify that the search term appears in the report.
 
 {% endinfo_block %}

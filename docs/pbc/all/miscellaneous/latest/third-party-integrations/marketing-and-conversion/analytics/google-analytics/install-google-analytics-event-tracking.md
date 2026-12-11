@@ -443,10 +443,10 @@ class ShopApplicationDependencyProvider extends SprykerShopApplicationDependency
 
 {% info_block infoBox "Cart changes and the cart mode" %}
 
-With the cart async mode, `add_to_cart` and `remove_from_cart` for changes made on the cart page are sent after the cart confirmed the
-change, with the quantity that actually changed. Without it, they are sent when the form is submitted, including changes the cart
-rejects. The cart async mode is enabled by `CartPageConfig::IS_CART_ACTIONS_ASYNC_MODE_ENABLED`, see
-[Install the Cart feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-cart-feature.html).
+With `spryker-shop/cart-page` 4.0.0 or later, the cart page is always async: `add_to_cart` and `remove_from_cart` for changes made
+on the cart page are sent after the cart confirmed the change, with the quantity that actually changed. With cart-page 3.x, this
+needs the cart async mode, enabled by `CartPageConfig::IS_CART_ACTIONS_ASYNC_MODE_ENABLED`. Without it, the events are sent when
+the form is submitted, including changes the cart rejects.
 
 {% endinfo_block %}
 

@@ -347,12 +347,14 @@ To check the events in Google Analytics instead, see [Monitor events with DebugV
 #### 5.2) Expand order items for reordering
 
 The order details page in the customer account sends no event of its own. When the customer clicks **Reorder all** or **Reorder
-selected items** there, the storefront sends `add_to_cart` with the products of the order, read from the order items. Register the
-order item expander that adds the variant of each product. It needs `ProductIdOrderItemExpanderPlugin`, which every project with orders registers:
+selected items** there, the storefront sends `add_to_cart` with the products of the order, read from the order items. The events
+take the abstract SKU and the product ID of each item from `ProductIdOrderItemExpanderPlugin`, which every project with orders
+registers and which sets the abstract SKU since `spryker/sales-product-connector` 1.12.0. Register the order item expander that
+adds the variant of each product:
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| SelectedVariantAttributesOrderItemExpanderPlugin | Adds the variant attributes to the order items. | `ProductIdOrderItemExpanderPlugin` | Spryker\Zed\SalesProductConnector\Communication\Plugin\Sales |
+| SelectedVariantAttributesOrderItemExpanderPlugin | Adds the variant attributes to the order items. | None | Spryker\Zed\SalesProductConnector\Communication\Plugin\Sales |
 
 **src/Pyz/Zed/Sales/SalesDependencyProvider.php**
 
@@ -362,6 +364,7 @@ order item expander that adds the variant of each product. It needs `ProductIdOr
 namespace Pyz\Zed\Sales;
 
 use Spryker\Zed\Sales\SalesDependencyProvider as SprykerSalesDependencyProvider;
+use Spryker\Zed\SalesProductConnector\Communication\Plugin\Sales\ProductIdOrderItemExpanderPlugin;
 use Spryker\Zed\SalesProductConnector\Communication\Plugin\Sales\SelectedVariantAttributesOrderItemExpanderPlugin;
 
 class SalesDependencyProvider extends SprykerSalesDependencyProvider
@@ -372,6 +375,7 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
     protected function getOrderItemExpanderPlugins(): array
     {
         return [
+            new ProductIdOrderItemExpanderPlugin(),
             new SelectedVariantAttributesOrderItemExpanderPlugin(),
         ];
     }

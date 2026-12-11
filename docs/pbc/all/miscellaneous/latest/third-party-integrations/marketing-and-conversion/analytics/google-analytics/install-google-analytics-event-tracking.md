@@ -391,7 +391,7 @@ class SalesDependencyProvider extends SprykerSalesDependencyProvider
 4. In the customer account, open the order on the order details page and click **Reorder all**.
 5. Select the request that contains `en=add_to_cart` and make sure its `pr1` value contains the following:
     - `id` followed by the SKU of the product, not of its variant.
-    - `va` followed by the variant, for example `va64 GB`.
+    - `va` followed by the variant, for example `va50 mm` for **Temperature Sensor PT100 (50 mm)** in the B2B Marketplace demo shop.
 6. Open the order again, select one product, and click **Reorder selected items**. Make sure a new `add_to_cart` request is sent with only the selected product.
 
 {% endinfo_block %}

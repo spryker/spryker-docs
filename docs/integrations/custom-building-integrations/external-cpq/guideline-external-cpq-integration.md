@@ -1,7 +1,7 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - see which system owns configuration, price, stock and quotes, choose the configurator and quote patterns, and learn the rules that always hold.
-last_updated: Dec 10, 2026
+last_updated: Dec 11, 2026
 template: concept-topic-template
 ---
 
@@ -134,10 +134,15 @@ The first decision is **who renders the configuration UI**. Each configurator pa
 ### Embedded
 
 {% comment %}
-Diagram source (Mermaid). The SVG is hosted on S3.
-After editing, update the handwritten SVG to match this source,
-then re-upload it under the same file name.
+The SVG is hosted on S3. After editing the Mermaid source in the details block below the image,
+update the handwritten SVG to match it, then re-upload it under the same file name.
+{% endcomment %}
+![Embedded configurator pattern, sequence: the buyer starts to configure in the storefront; the configurator gateway requests the redirect URL from the adapter, which prepares the session with the CPQ engine; the gateway redirects the buyer to the configurator UI, which gets the rules, the price and the stock from the CPQ engine; the buyer's browser posts the signed, time-stamped result to the gateway, which adds or replaces the line in Zed; with On-demand validation, Zed validates, prices and checks the stock with the CPQ engine](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-embedded-configurator-sequence.svg)
 
+<details>
+<summary>Diagram Configurator pattern: Embedded source (Mermaid)</summary>
+
+```mermaid
 sequenceDiagram
     actor Buyer
     box Spryker
@@ -163,8 +168,9 @@ sequenceDiagram
         Z->>E: Validate, price, check stock
         E->>Z: Validity, current price, stock
     end
-{% endcomment %}
-![Embedded configurator pattern, sequence: the buyer starts to configure in the storefront; the configurator gateway requests the redirect URL from the adapter, which prepares the session with the CPQ engine; the gateway redirects the buyer to the configurator UI, which gets the rules, the price and the stock from the CPQ engine; the buyer's browser posts the signed, time-stamped result to the gateway, which adds or replaces the line in Zed; with On-demand validation, Zed validates, prices and checks the stock with the CPQ engine](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-embedded-configurator-sequence.svg)
+```
+
+</details>
 
 The configurator gateway is the Spryker storefront component that sends the buyer to the configurator and receives
 the result. The buyer configures in the CPQ's configurator UI, and the configurator posts a signed, time-stamped result back
@@ -178,10 +184,15 @@ shop.
 ### Headless
 
 {% comment %}
-Diagram source (Mermaid). The SVG is hosted on S3.
-After editing, update the handwritten SVG to match this source,
-then re-upload it under the same file name.
+The SVG is hosted on S3. After editing the Mermaid source in the details block below the image,
+update the handwritten SVG to match it, then re-upload it under the same file name.
+{% endcomment %}
+![Headless CPQ pattern, sequence: for each selection, Yves or the Storefront API sends the selection to the CPQ API server-side and gets back the valid options, the completeness, the price and the stock; on commit, they add the configured product to the cart in Zed; at checkout, they place the order in Zed; with On-demand validation, Zed validates, prices and checks the stock with the CPQ API before order placement by default, and at cart write as an alternative scenario](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless-sequence.svg)
 
+<details>
+<summary>Diagram Configurator pattern: Headless source (Mermaid)</summary>
+
+```mermaid
 sequenceDiagram
     actor Buyer
     box Spryker
@@ -208,8 +219,9 @@ sequenceDiagram
         Z->>E: Validate, price, check stock
         E->>Z: Validity, current price, stock
     end
-{% endcomment %}
-![Headless CPQ pattern, sequence: for each selection, Yves or the Storefront API sends the selection to the CPQ API server-side and gets back the valid options, the completeness, the price and the stock; on commit, they add the configured product to the cart in Zed; at checkout, they place the order in Zed; with On-demand validation, Zed validates, prices and checks the stock with the CPQ API before order placement by default, and at cart write as an alternative scenario](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-headless-sequence.svg)
+```
+
+</details>
 
 The storefront or the Storefront API calls the CPQ server-side for each selection, so the CPQ credentials never reach
 the browser. On commit, Spryker adds the configuration to the cart line. From there, the line behaves like an embedded
@@ -243,10 +255,15 @@ order. The buyer cannot change the lines or prices of a locked cart.
 ### Spryker request for quote
 
 {% comment %}
-Diagram source (Mermaid). The SVG is hosted on S3.
-After editing, update the handwritten SVG to match this source,
-then re-upload it under the same file name.
+The SVG is hosted on S3. After editing the Mermaid source in the details block below the image,
+update the handwritten SVG to match it, then re-upload it under the same file name.
+{% endcomment %}
+![Spryker request for quote, sequence: the buyer prepares the cart and configures a product in the CPQ configurator, which returns the configuration result with the price and the stock to Spryker; the buyer sends a request for quote; in the quote negotiation loop, Sales revises the price and the quantity, as an optional suggested project solution Sales re-configures a product of the request in the configurator, and the buyer gets the revised request and revises it again or agrees; the buyer converts the request to a locked cart, reviews the locked cart, and places the order; with On-demand validation, Spryker validates the configuration with the CPQ; Spryker places the order and closes the request](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-spryker-rfq-sequence.svg)
 
+<details>
+<summary>Diagram Quote pattern: Spryker request for quote source (Mermaid)</summary>
+
+```mermaid
 sequenceDiagram
     actor Buyer
     actor Sales
@@ -277,8 +294,9 @@ sequenceDiagram
         CFG->>K: Validation result
     end
     Note over K: Order placed, request closed
-{% endcomment %}
-![Spryker request for quote, sequence: the buyer prepares the cart and configures a product in the CPQ configurator, which returns the configuration result with the price and the stock to Spryker; the buyer sends a request for quote; in the quote negotiation loop, Sales revises the price and the quantity, as an optional suggested project solution Sales re-configures a product of the request in the configurator, and the buyer gets the revised request and revises it again or agrees; the buyer converts the request to a locked cart, reviews the locked cart, and places the order; with On-demand validation, Spryker validates the configuration with the CPQ; Spryker places the order and closes the request](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-spryker-rfq-sequence.svg)
+```
+
+</details>
 
 The buyer configures each product in the CPQ, and the cart stores the configuration result. With Configuration
 pricing and Configuration stock, the result carries the price and the stock of the configuration. The buyer sends a
@@ -300,10 +318,15 @@ The request then gets the `Closed` status.
 ### CPQ quote
 
 {% comment %}
-Diagram source (Mermaid). The SVG is hosted on S3.
-After editing, update the handwritten SVG to match this source,
-then re-upload it under the same file name.
+The SVG is hosted on S3. After editing the Mermaid source in the details block below the image,
+update the handwritten SVG to match it, then re-upload it under the same file name.
+{% endcomment %}
+![CPQ quote, sequence: the quote starts from the cart, where the buyer requests a CPQ quote and Spryker creates it in the CPQ from the whole cart, or Sales creates it in the CPQ; in the quote negotiation loop, Sales negotiates in the CPQ with the approval workflow and proposal documents, and the CPQ sends each quote status change to Spryker; Sales releases the quote; the buyer accepts it, and Spryker reads the quote reference, status and validity into a locked cart; the buyer reviews the locked cart and places the order; Spryker checks the quote status in the CPQ before it places the order](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-cpq-quote-sequence.svg)
 
+<details>
+<summary>Diagram Quote pattern: CPQ quote source (Mermaid)</summary>
+
+```mermaid
 sequenceDiagram
     actor Buyer
     actor Sales
@@ -335,8 +358,9 @@ sequenceDiagram
     K->>CQ: Check the quote status
     CQ->>K: Quote status
     Note over K: Order placed
-{% endcomment %}
-![CPQ quote, sequence: the quote starts from the cart, where the buyer requests a CPQ quote and Spryker creates it in the CPQ from the whole cart, or Sales creates it in the CPQ; in the quote negotiation loop, Sales negotiates in the CPQ with the approval workflow and proposal documents, and the CPQ sends each quote status change to Spryker; Sales releases the quote; the buyer accepts it, and Spryker reads the quote reference, status and validity into a locked cart; the buyer reviews the locked cart and places the order; Spryker checks the quote status in the CPQ before it places the order](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-quote-cpq-quote-sequence.svg)
+```
+
+</details>
 
 Sales negotiates in the CPQ, with its approval workflow and proposal documents. The quote starts in one
 of two ways:

@@ -1,7 +1,7 @@
 ---
 title: "Integrating an external CPQ with Spryker: technical deep dive"
 description: Technical detail of a CPQ integration with Spryker - behavior per step, data contracts, pricing, quoting, revalidation, failure handling, security, build steps and extension points.
-last_updated: Dec 7, 2026
+last_updated: Dec 11, 2026
 template: concept-topic-template
 ---
 
@@ -187,10 +187,15 @@ as for any other cancelled order. An outage longer than the limit cancels every 
 limit from the longest CPQ outage the business accepts.
 
 {% comment %}
-Diagram source (Mermaid). The SVG is hosted on S3.
-After editing, update the handwritten SVG to match this source,
-then re-upload it under the same file name.
+The SVG is hosted on S3. After editing the Mermaid source in the details block below the image,
+update the handwritten SVG to match it, then re-upload it under the same file name.
+{% endcomment %}
+![CPQ validation subprocess of the order state machine: on enter of new, the order moves to cpq start; a valid order moves to handoff, any other order to cpq needs validation; on enter, the command CPQ Validate moves it to cpq validated; a valid order moves to handoff, any other order to on hold; from on hold, a timeout checks whether the order is stuck longer than allowed: a stuck order is cancelled, any other order returns to cpq needs validation](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-outage-order-states.svg)
 
+<details>
+<summary>Diagram Order state machine: CPQ validation subprocess source (Mermaid)</summary>
+
+```mermaid
 stateDiagram-v2
     [*] --> new
     new --> cpq_validation : (onEnter)
@@ -214,8 +219,9 @@ stateDiagram-v2
     is_valid_at_start --> handoff : Yes
     is_valid_after_validation --> handoff : Yes
     is_stuck --> cancelled : Yes
-{% endcomment %}
-![CPQ validation subprocess of the order state machine: on enter of new, the order moves to cpq start; a valid order moves to handoff, any other order to cpq needs validation; on enter, the command CPQ Validate moves it to cpq validated; a valid order moves to handoff, any other order to on hold; from on hold, a timeout checks whether the order is stuck longer than allowed: a stuck order is cancelled, any other order returns to cpq needs validation](https://spryker.s3.eu-central-1.amazonaws.com/docs/integrations/external-cpq/cpq-outage-order-states.svg)
+```
+
+</details>
 
 The project builds and configures these pieces:
 

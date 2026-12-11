@@ -1,6 +1,6 @@
 ---
 title: Google Analytics Event Tracking
-description: Send the storefront ecommerce events, from viewing a product list to placing an order, to Google Analytics 4, and choose each event in the Back Office, globally or per store.
+description: Send storefront e-commerce events to Google Analytics 4, from viewing product lists to placing orders. Configure event tracking globally or per store in the Back Office.
 last_updated: Dec 11, 2026
 template: concept-topic-template
 related:
@@ -12,10 +12,11 @@ related:
     link: docs/dg/dev/backend-development/configuration-management.html
 ---
 
-Google Analytics Event Tracking sends what shoppers do in the storefront to Google Analytics 4 (GA4): which products they see in
-lists and open, what they add to and remove from the cart, how far they get in the checkout, and what they buy. With these
-events, GA4 shows the shopping funnel of your shop, for example in the **Purchase journey** and **Checkout journey** reports, and
-which product lists, products, brands, and categories perform best.
+Google Analytics Event Tracking sends storefront shopping activity to Google Analytics 4 (GA4). It tracks the products shoppers
+view in lists and open, the products they add to or remove from their carts, their progress through checkout, and their purchases.
+
+These events help you analyze your shop's shopping funnel in reports such as **Purchase journey** and **Checkout journey**.
+You can also identify which product lists, products, brands, and categories perform best.
 
 Back Office users choose which events the shop sends, globally or per store, without changing code or redeploying. The storefront
 sends the events through the Google tag (`gtag.js`), and only after the shopper's consent when consent is required.
@@ -34,26 +35,32 @@ applicable law.
 
 ## Configure Google Analytics in the Back Office
 
-All settings are in the Back Office under **Configuration** > **Integrations**. Each setting applies to all stores or to one store:
-in the scope selector, select **Default (All Stores)** to set the value for all stores, or a store, for example **DE**, to
-override it for that store.
+You can find all settings in the Back Office under **Configuration** > **Integrations**.
+
+Each setting applies globally or to an individual store. In the scope selector, select **Default (All Stores)** to configure the
+setting for all stores. To override the global setting for an individual store, select that store, for example, **DE**.
 
 ### Connect the storefront to GA4
 
-In the **Google Analytics** tab, in **Storefront Tracking**, enter the **Measurement ID** of your GA4 web data stream, for example
-`G-XXXXXXXXXX`. To find it, see [Find your Measurement ID](https://support.google.com/analytics/answer/9539598) in the Google
-Analytics Help Center. The storefront loads the Google tag only while a Measurement ID is set.
+In the **Google Analytics** tab, under **Storefront Tracking**, enter the **Measurement ID** of your GA4 web data stream, for
+example, `G-XXXXXXXXXX`.
+
+To find your Measurement ID, see [Find your Measurement ID](https://support.google.com/analytics/answer/9539598) in the Google
+Analytics Help Center.
+
+The storefront loads the Google tag only when a Measurement ID is configured.
 
 **Data API Connection** connects the Back Office to GA4 for [Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/search-statistics.html).
-Event tracking does not need it.
+Google Analytics Event Tracking does not require this connection.
 
-![Google Analytics settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-settings.png)
+![Google Analytics configuration settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-settings.png)
 
 ### Choose the tracked events
 
-In **Event Tracking**, the events are grouped by the part of the shopping journey they belong to: **Product Events**, **Cart
-Events**, **Customer List Events**, and **Checkout Events**. Each group shows how many of its events are on, for example
-**1 of 3 on**.
+In **Event Tracking**, events are grouped by the stage of the shopping journey they represent: **Product Events**, **Cart
+Events**, **Customer List Events**, and **Checkout Events**.
+
+Each group displays the number of enabled events, for example, **1 of 3 on**.
 
 To turn events on or off:
 
@@ -64,19 +71,24 @@ To turn events on or off:
 
 ![Event settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/google-analytics-event-settings.png)
 
-The storefront reads the settings from storage. After you save a change, the Back Office shows a **Waiting for synchronisation**
-badge next to the changed event and its group until the storefront has received the change. Until then, the storefront uses the
-previous value.
+The storefront reads event settings from storage. After you save a change, the Back Office displays a **Waiting for synchronization**
+badge next to the affected event and its group.
 
-All events are off by default, so a new installation or an upgrade sends nothing new until you turn the events on.
+The storefront continues to use the previous setting until synchronization completes.
+
+All events are disabled by default. After a new installation or an upgrade, the storefront does not send any events until you
+enable them.
 
 ### Require shopper consent
 
-In the **Consent Management** tab, in **Storefront Tracking**, **Track Only After Shopper Consent** decides whether storefront
-tracking waits for the shopper's consent. While it is on, Google Analytics starts only after the shopper accepted the analytics cookies in your shop's cookie banner: until then, the
-storefront loads no Google tag, writes no Google Analytics cookie, and sends no event. Consent given on a page reports that page;
-actions taken before the consent are not reported. When the shopper withdraws the consent, tracking stops at once.
+In the **Consent Management** tab, in **Storefront Tracking**, **Track Only After Shopper Consent** determines whether storefront tracking requires the shopper's consent.
 
+When this setting is enabled, Google Analytics starts tracking only after the shopper accepts analytics cookies in your shop's
+cookie banner. Before consent is granted, the storefront does not load the Google tag, write Google Analytics cookies, or send
+events.
+
+The storefront reports the page on which the shopper grants consent. It does not report actions performed before consent is
+granted. If the shopper withdraws consent, tracking stops immediately.
 Switch **Track Only After Shopper Consent** off only in an environment without real shoppers, for example a test environment.
 
 ![Consent Management settings in the Back Office](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking/tracking-consent-settings.png)
@@ -89,40 +101,44 @@ The following table lists the events you can turn on, and when the storefront se
 
 | GROUP | SETTING | GA4 EVENT | SENT WHEN |
 | --- | --- | --- | --- |
-| Product Events | View Item List | `view_item_list` | Product cards are shown in a product list. Each card is reported once per list and page, as soon as half of it is in view. |
+| Product Events | View Item List | `view_item_list` | The storefront displays a product card in a product list, and at least half of the card is visible. Each card is reported once per list and page. |
 | Product Events | Select Item | `select_item` | The shopper clicks a product card in a product list. |
 | Product Events | View Item | `view_item` | The shopper opens a product details page. |
 | Product Events | Search | `search_results`, `zero_search_results` | The shopper searches, and the search returns products or no products. |
-| Cart Events | Add to Cart | `add_to_cart` | The shopper adds products to the cart, for example from the product details page, a product card, a shopping list, a wishlist, the quick order page, or by reordering a past order. |
+| Cart Events | Add to Cart | `add_to_cart` | The shopper adds products to the cart from a product details page, product card, shopping list, wishlist, quick order page, or by reordering a previous order. |
 | Cart Events | Remove from Cart | `remove_from_cart` | The shopper removes products from the cart or lowers their quantity on the cart page. |
-| Cart Events | View Cart | `view_cart` | The shopper opens a cart page with at least one product. A reload, the browser's Back button, and the return to the cart after a cart change are not counted. |
+| Cart Events | View Cart | `view_cart` | The shopper opens a cart page containing at least one product. Reloading the page, using the browser's Back button, or returning to the cart after changing it does not trigger the event. |
 | Customer List Events | Add to Wishlist | `add_to_wishlist` | The shopper adds a product to a wishlist. |
 | Checkout Events | Begin Checkout | `begin_checkout` | The shopper starts the checkout. |
 | Checkout Events | Add Shipping Info | `add_shipping_info` | The shopper confirms the shipment step. The event includes the chosen shipment methods. |
 | Checkout Events | Add Payment Info | `add_payment_info` | The shopper confirms the payment step. The event includes the chosen payment method, never payment details. |
-| Checkout Events | Purchase | `purchase` | The order confirmation page is shown. The event includes the order reference, shipping, tax, and voucher codes, and is reported once per order, also after a reload. |
+| Checkout Events | Purchase | `purchase` | The storefront displays the order confirmation page. The event includes the order reference, shipping costs, taxes, and voucher codes. The storefront reports the event once per order, including after a page reload. |
 
 The cart, checkout, and purchase events include the value of the products in the shop's currency.
 
 ### Product data in the events
 
-Every event reports a product with the same data, so GA4 can follow a product from the list to the purchase:
+Each event includes consistent product data, allowing GA4 to track products throughout the shopping journey:
 
 | GA4 FIELD | VALUE |
 | --- | --- |
 | Item ID | The SKU of the product, the same for all its variants. |
 | Item name | The name of the product, the same for all its variants. |
 | Item brand | The brand of the product. |
-| Item variant | The attribute values the selected variant differs in, for example `Red / 64 GB`. |
-| Item category, Item category 2 to 5 | The categories of the product, top level first. For example, a product in **Transport** > **Lift Carts** has the item category `Transport` and the item category 2 `Lift Carts`. |
+| Item variant | The attribute values that distinguish the selected variant, for example, `Red / 64 GB`. |
+| Item category, Item category 2 to 5 | The product's categories, ordered from the top-level category to the most specific category. For example, a product in **Transport** > **Lift Carts** has `Transport` as its item category and `Lift Carts` as its item category 2. |
 | Price, Quantity | The unit price and the quantity of the action. |
 
-To report by variant, the events also send the SKU of the variant as the custom item parameter `concrete_sku`. To use it in GA4
-reports, register it as an item-scoped custom dimension, see [Create item-scoped custom dimensions](https://support.google.com/analytics/answer/14239695)
-in the Google Analytics Help Center. GA4 fills the dimension only for the events it collects after the registration.
+To report on individual product variants, events also include the variant SKU in the custom item parameter `concrete_sku`.
 
-A product bundle is reported as one product with its own SKU and price. The products of the bundle are not reported again, so the
-revenue of a bundle is not counted twice.
+To use this parameter in GA4 reports, register it as an item-scoped custom dimension. For instructions, see
+[Create item-scoped custom dimensions](https://support.google.com/analytics/answer/14239695) in the Google Analytics Help
+Center.
+
+GA4 populates the dimension only for events collected after you register it.
+
+The storefront reports a product bundle as a single product with its own SKU and price. It does not report the bundle's
+individual products separately, preventing double-counting of revenue.
 
 ### Prices and event value
 
@@ -131,23 +147,25 @@ The price of a product depends on the event:
 | EVENTS | PRICE |
 | --- | --- |
 | `view_item_list`, `select_item`, `view_item`, `add_to_wishlist` | The price shown on the product card or the product details page. |
-| `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` | The unit price after the cart discounts, as the shopper sees it. In the gross price mode, it includes tax. |
+| `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` | The unit price after cart discounts, as displayed to the shopper. In gross price mode, the price includes tax. |
 | `purchase` | The paid unit price without tax. Shipping and tax are sent as separate values of the event. |
 
-The value of an event is the sum of the product prices multiplied by their quantities, so it follows the same rules:
+The event value is the sum of each product's price multiplied by its quantity. Therefore, it follows the same pricing rules:
 
-- **Revenue in GA4 differs from the order total**: The value of `purchase` is the value of the ordered products without tax. To
-  check GA4 revenue against the shop, compare it with the net total of the order items, not with the grand total of the order.
+- **GA4 revenue differs from the order total**: The `purchase` event reports the value of ordered products excluding tax.
+  To compare GA4 revenue with your shop's revenue, use the net total of the order items rather than the order's grand total.
 - **Shoppers who are not allowed to see prices**: Their events are sent without a price and without a value. The events are still
   counted.
-- **Products sold in a measurement unit**: A quantity such as 1.5 m is reported as a whole number of at least 1, while the value
-  uses the exact quantity.
+- **Products sold in measurement units**: A quantity such as 1.5 m is reported as a whole number of at least 1, while the event
+  value uses the exact quantity.
 
 ### Product lists
 
-`view_item_list` and `select_item` name the list a product was shown in, so you can compare how well the lists of your shop
-perform. Each product carries its position in the list. In a list with several pages, the positions continue from page to page:
-with 12 products per page, the first product of page 2 has the position 12.
+The `view_item_list` and `select_item` events include the name of the list in which a product appears. This allows you to
+compare the performance of different product lists.
+
+Each product also includes its position in the list. For paginated lists, positions continue across pages. For example, if
+each page contains 12 products, the first product on page 2 has position 12.
 
 The storefront reports the following lists:
 
@@ -167,16 +185,17 @@ The storefront reports the following lists:
 
 When you build reports on lists, consider the following:
 
-- **Report by list ID**: The list names are fixed English texts, except the category name, which is sent in the shopper's
-  language, and the discount description, which changes when the discount is edited. The list ID stays the same in every language.
+- **Use list IDs for reporting**: List names are fixed English text, except for category names, which are sent in the shopper's
+  language, and discount descriptions, which can change when a discount is edited. List IDs remain the same across languages.
 - **IDs differ between environments**: The category node ID and the promotion ID are database IDs, so the same category or
   promotion can have another list ID in another environment. To recognize a category in a report, or to compare it across
   environments, use the list name, which is the category name. Because the name is sent in the shopper's language, a category
   appears under one name per language.
-- **One list per type of CMS product block**: Two product groups on the same CMS page are reported as one list, and the positions
-  start from 0 in each of them.
+- **One list per CMS product block type**: Product groups of the same type on a CMS page are reported as one list. Product
+  positions start at 0 in each group.
 
-The following places show products without reporting a list, so they send neither `view_item_list` nor `select_item`:
+The storefront does not report product lists displayed in the following places. Therefore, it does not send `view_item_list` or
+`select_item` events for these products:
 
 - Product sets, the product comparison page, merchant offers, the slots of a configurable bundle, the quick order page, and the
   order and return pages.
@@ -187,8 +206,10 @@ The following places show products without reporting a list, so they send neithe
 ### Search events
 
 [Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/search-statistics.html)
-reports on the search events. While **Search** is off, Search Statistics receives no new data for the affected stores. Both
-search events include the following parameters:
+uses the search events to generate reports. When **Search** is disabled, Search Statistics receives no new data for the
+affected stores.
+
+Both search events include the following parameters:
 
 | PARAMETER | DESCRIPTION |
 | --- | --- |
@@ -199,36 +220,49 @@ search events include the following parameters:
 
 ### Personal data in page addresses
 
-With every event, the Google tag sends the address of the page. The storefront removes the parts that can contain personal data:
-query parameters other than the campaign parameters, such as `utm_source` or `gclid`, and personal names in the address, such as
-the name of a wishlist. The same applies to the address of the previous page, which the Google tag sends as the referrer. Page
-reports in GA4 therefore do not tell the pages of a paginated list, sort orders, or filters apart; the positions in the list events
-still do. As a result, GA4 site search reports, which read the search term from the page address, stay empty; use the
-search events instead.
+With every event, the Google tag sends the current page URL. The storefront removes URL components that can contain personal
+data, including query parameters other than campaign parameters such as `utm_source` and `gclid`, and personal names in the URL,
+such as wishlist names.
+
+The storefront applies the same filtering to the previous page URL, which the Google tag sends as the referrer.
+
+As a result, GA4 page reports cannot distinguish between pages of a paginated list, sort orders, or filters. However, the
+product positions included in list events remain available.
+
+GA4 site search reports also remain empty because they extract search terms from page URLs. Use the search events instead.
 
 ## Limitations
 
 - **Data delay**: GA4 processes incoming events with a delay of up to 48 hours. To check events in real time, use
   [DebugView](https://support.google.com/analytics/answer/7201382).
 - **No retroactive data**: Turning on an event does not recover the events that occurred while it was off.
-- **Ad blockers and browser tracking protection**: Shoppers whose browser blocks the Google tag send no events, so GA4
-  underreports their visits.
-- **Browsers that block site storage**: A click on a product card and the accepted checkout steps are handed over to the next
-  page in the storage of the browser tab. In a browser that blocks this storage, for example in some private windows,
-  `select_item`, `add_shipping_info`, and `add_payment_info` can get lost, and a reloaded order confirmation page reports the
-  order again. An event is also lost when the shopper closes the tab right after the action.
-- **Add to cart counts the intention**: Outside the cart page, `add_to_cart` is sent when the shopper clicks, before the shop
-  confirms the addition. An addition the shop rejects, for example because of missing stock, is still counted, so the number of
-  additions can be slightly higher than the number of products that reached carts.
-- **Cart page without the cart async mode**: When the shop reloads the cart page after every change, changes on the cart page are
-  reported when the shopper submits them, also when the cart rejects them, for example a quantity above the available stock. A
-  product added with the quick add form of the cart page is reported by its SKU only, without name, brand, or category.
-- **Actions that are not tracked**: The following actions change the cart without sending an event:
-    - Adding the products of one or more shopping lists to the cart from the shopping lists overview page. Adding them from a
-      shopping list page is tracked.
-    - Reordering from the order history list. Reordering from the order details page is tracked.
-    - Converting a quote request to a cart by an agent in the Agent Assist mode.
-    - Adding a product to a shopping list. Only adding to a wishlist is reported, as `add_to_wishlist`.
-    - Removing a product from a wishlist or a shopping list.
-    - Clearing or deleting a cart, for example from the list of the shopper's carts. Removing products on the cart page is tracked
+- **Ad blockers and browser tracking protection**: Browsers that block the Google tag prevent the storefront from sending
+  events to GA4. As a result, GA4 may underreport visits.
+- **Browsers that block session storage**: The storefront temporarily stores product card clicks and completed checkout steps
+  in the browser tab's session storage before passing them to the next page.
+
+  If the browser blocks session storage, for example in some private browsing windows, the storefront may lose the
+  `select_item`, `add_shipping_info`, and `add_payment_info` events. Reloading an order confirmation page may also cause the
+  storefront to report the order again.
+
+  The storefront also loses an event if the shopper closes the tab immediately after performing the action.
+- **Add to Cart counts the shopper's action**: Outside the cart page, the storefront sends `add_to_cart` when the shopper
+  clicks the add-to-cart button, before the shop confirms the addition.
+
+  The event is still sent if the shop rejects the addition, for example, because the product is out of stock. Therefore, the
+  reported number of additions can be higher than the number of products actually added to carts.
+- **Cart page without asynchronous cart updates**: When the storefront reloads the cart page after every change, the tracking
+  events are sent when the shopper submits the changes, even if the cart rejects them. For example, this can happen when the
+  shopper enters a quantity that exceeds the available stock.
+
+  Products added through the cart page's quick add form are reported using their SKU only, without their name, brand, or
+  category.
+- **Cart actions that are not tracked**: The following actions change the cart without triggering a tracking event:
+    - Adding products from one or more shopping lists to the cart from the shopping lists overview page. Adding products from
+      an individual shopping list page is tracked.
+    - Reordering products from the order history list. Reordering from an order details page is tracked.
+    - Converting a quote request into a cart in Agent Assist mode.
+    - Adding a product to a shopping list. Only additions to wishlists are reported as `add_to_wishlist`.
+    - Removing a product from a wishlist or shopping list.
+    - Clearing or deleting a cart, for example, from the shopper's cart list. Removing products from the cart page is tracked
       as `remove_from_cart`.

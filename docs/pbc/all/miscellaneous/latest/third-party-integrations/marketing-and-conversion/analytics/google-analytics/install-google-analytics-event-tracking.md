@@ -637,7 +637,7 @@ Turn on the events you want to send to GA4. For the available events, see [Event
 
 {% info_block warningBox "Verification" %}
 
-1. Turn on every event for a store and wait until the **Waiting for synchronisation** badge disappears.
+1. Turn on every event for a store, and reload the page until the **Waiting for synchronisation** badge disappears.
 2. In that store's storefront, open a category page, open a product, add it to the cart, and place an order.
 3. In DebugView for the configured GA4 property, verify that `view_item_list`, `select_item`, `view_item`, `add_to_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info`, and `purchase` appear. For instructions, see [Monitor events with DebugView](https://support.google.com/analytics/answer/7201382) in the Google Analytics Help Center.
 

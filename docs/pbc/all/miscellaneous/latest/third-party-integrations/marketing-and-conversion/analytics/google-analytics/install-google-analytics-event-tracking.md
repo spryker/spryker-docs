@@ -584,7 +584,7 @@ or lack product data.
     | `spryker-shop/product-new-page` | `views/new-product/new-product.twig` | `view_item_list`, `select_item` for new products | `itemListId` and `itemListName` in `data`. |
     | `spryker-shop/product-set-widget` | `components/organisms/product-set-cms-content/product-set-cms-content.twig` | `add_to_cart` for product sets on CMS pages | The `tracking-products` attribute of the add-to-cart button. |
     | `spryker-shop/product-comparison-page`<br>`spryker-shop/product-search-widget` | `views/product-comparison/product-comparison.twig`<br>`views/product-concrete-search-list/product-concrete-search-list.twig` | Product fields of the product card events | `ProductTrackingDetailsWidget`. |
-    | `spryker-shop/shop-ui` | `templates/page-layout-main/page-layout-main.twig` | All events | The `traceable-events-google-analytics` molecule of `GoogleAnalytics` and the `traceable-item-list-view-tracker` molecule. |
+    | `spryker-shop/shop-ui` | `templates/page-layout-main/page-layout-main.twig` | All events | The `traceable-events-google-analytics` molecule of `GoogleAnalytics` and the `traceable-item-list-view-tracker` molecule; in the `eventTracker` block, the `ITEM_LIST_VIEW` event, the `ADD_TO_CART` triggers, the list data of `PRODUCT_CLICK`, and the `CHECKOUT_START` event. |
 
 2. For each override, compare it with the core template of the installed module, for example:
 

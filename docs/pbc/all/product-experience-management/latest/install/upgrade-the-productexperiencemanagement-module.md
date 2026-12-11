@@ -1,9 +1,91 @@
 ---
 title: Upgrade the ProductExperienceManagement module
-description: Learn how to upgrade the ProductExperienceManagement module to the version that moves the Back Office CSV import and export engine to the DataExchange module.
-last_updated: Nov 6, 2026
+description: Learn how to upgrade the ProductExperienceManagement module to the version with a separate Approval Status column in the product CSV, and to the version that moves the Back Office CSV import and export engine to the DataExchange module.
+last_updated: Nov 17, 2026
 template: module-migration-guide-template
 ---
+
+## Upgrade from version 5.* to version 6.0.0
+
+*Estimated migration time: 1 hour*
+
+Up to version 5.*, the product CSV of the *products-csv-import* job type had one status column, *Product Status*, with a meaning that depended on the row type: the approval status (`draft`, `waiting_for_approval`, `approved`, `denied`) in an abstract product row, the active state (`active`, `inactive`) in a concrete product row. From version 6.0.0, the schema has a separate *Approval Status* column after *Concrete SKU*: an abstract product row carries its approval status there, and *Product Status* is the status of the concrete product only. The export writes the approval status of an abstract product into *Approval Status*. The new *simple-product-csv-import* job type, where one row describes both products, uses the same two columns; see [Back Office product CSV import and export feature overview](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html#product-statuses).
+
+Version 6.0.0 also renames the product schema plugin, moves and renames the import and export classes, requires `spryker/data-exchange-extension` 1.0.0, makes *Abstract SKU* required, and changes how prices are read. To upgrade, follow the steps below.
+
+### 1) Update the modules
+
+```bash
+composer require spryker-feature/product-experience-management:"^6.0.0" spryker/data-exchange:"^0.8.0" spryker/data-exchange-extension:"^1.0.0" --update-with-dependencies
+```
+
+The new version of `spryker/data-exchange` adds the `configuration` column of `spy_import_job`, new transfer objects, and the **Options** tab of the job form. Regenerate the code and build the Back Office frontend:
+
+```bash
+console transfer:generate
+console propel:install
+console translator:generate-cache
+console frontend:zed:build
+```
+
+### 2) Update the plugin registration
+
+`Communication\Plugin\ProductCsvImportSchemaPlugin` was renamed to `Communication\Plugin\DataExchange\ProductCsvSchemaPlugin`. Replace the import and the registrations in `getImportSchemaPlugins()` and `getExportSchemaPlugins()` of `src/Pyz/Zed/DataExchange/DataExchangeDependencyProvider.php`:
+
+```php
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\ProductCsvSchemaPlugin;
+```
+
+To offer the new *simple-product-csv-import* type as well, register `SimpleProductCsvSchemaPlugin` from the same namespace in both stacks; see [Install the Back Office Product CSV Import and Export feature](/docs/pbc/all/product-experience-management/latest/install/install-the-back-office-product-csv-import-and-export-feature.html).
+
+### 3) Update the import files
+
+Add the *Approval Status* column to the CSV files of the *products-csv-import* type and move the value of every abstract product row from *Product Status* to *Approval Status*; leave *Product Status* empty in abstract product rows and *Approval Status* empty in concrete product rows:
+
+Before 6.0.0:
+
+| ABSTRACT SKU | CONCRETE SKU | PRODUCT STATUS |
+| --- | --- | --- |
+| 001 |  | approved |
+| 001 | 001_25904006 | active |
+
+From 6.0.0:
+
+| ABSTRACT SKU | CONCRETE SKU | APPROVAL STATUS | PRODUCT STATUS |
+| --- | --- | --- | --- |
+| 001 |  | approved |  |
+| 001 | 001_25904006 |  | active |
+
+A file in the old format is rejected row by row: every abstract product row is reported with an empty *Approval Status*, and the concrete product rows that follow it in the same batch are reported with `Abstract product '001' is not imported because its row 2 has errors. Fix that row and try again.`
+
+Check the files for the following rules that changed in 6.0.0 as well:
+
+- *Abstract SKU* is required: a file without the column is rejected, and a concrete product row with an empty *Abstract SKU* is rejected. Up to 5.*, the concrete SKU was used as the abstract SKU in that case.
+- A filled *Stores* cell is the full list of stores of the abstract product: the stores it does not list are unassigned.
+- A URL that another product already has, in the shop or in an earlier row of the file, rejects the row.
+
+Existing jobs need no change: the import, the template, and the export use the current schema of the plugin. Also update the import files of end-to-end tests that import products through the Back Office.
+
+### 4) Check the price format of the jobs
+
+Up to 5.*, a price cell was cast to an integer in cents, so `12.99` was imported as 12 cents. From 6.0.0, every product import job has the **Prices&nbsp;> Price format** option, set in the **Options** tab when the job is created. A job created before 6.0.0 has no price format and reads prices in cents, digits only: a value with a separator, such as `12.99`, rejects the row. To import prices with a decimal separator, create a new job with the *Decimal point* or *Decimal comma* format, or seed it with the configuration `{"prices":{"price_format":"."}}`; see [Price format](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html#price-format).
+
+### 5) Update custom import steps, export steps, and overrides
+
+If a project step extends `AbstractProductCsvImportStep`, extend `SprykerFeature\Zed\ProductExperienceManagement\Business\DataImport\ImportStep\Product\AbstractProductImportStep` instead. Read the approval status of an abstract product row with `getApprovalStatus()` and the status of a concrete product with `getProductStatus()`; both return the lowercased value. The `DataExchangeExtension` 1.0.0 interfaces pass request transfers instead of arrays: implement `executeBatch(ImportStepRequestTransfer $importStepRequestTransfer)` and read the rows with `getRows()`, the headers with `getPropertyNamesInFile()`, and the job type with `getImportType()`. Custom export steps implement `exportRows(ExportStepRequestTransfer $exportStepRequestTransfer)`, and export data providers implement `getBatch(ExportDataProviderRequestTransfer $exportDataProviderRequestTransfer)`.
+
+The import and export classes moved from `Business\ImportStep\ProductCsvImport\*` and `Business\ExportStep\ProductCsv\*` to `Business\DataImport\*` and `Business\DataExport\*`, and the factory methods were renamed: `createProductCsvImportSteps()` to `createProductImportSteps()`, `createProductCsvExportSteps()` to `createProductExportSteps()`, and `createProductCsvExportDataProvider()` to `createProductExportDataProvider()`. A project override of an old method name is ignored without an error, so rename it. `ProductExperienceManagementDependencyProvider::FACADE_CATEGORY` was removed; remove project code that references it.
+
+{% info_block warningBox "Verification" %}
+
+Log in to the Back Office and verify the following:
+
+- **Import & Export&nbsp;> Import&nbsp;> Create Import Job** offers **products-csv-import** as a type, and the **Options** tab of the form shows **Price format**.
+- The template of a *products-csv-import* job, downloaded from **Import & Export&nbsp;> Import**, contains the *Approval Status* column after *Concrete SKU*.
+- A file with an abstract product row that has `approved` in *Approval Status* and an empty *Product Status* is imported without errors.
+- An export of the job fills *Approval Status* in the abstract product rows and *Product Status* in the concrete product rows.
+
+{% endinfo_block %}
 
 ## Upgrade from version 4.0.* to version 5.0.0
 
@@ -89,7 +171,7 @@ Rename the two entries under `FileSystemConstants::FILESYSTEM_SERVICE` in every 
 | `product-experience-management-imports` | `data-exchange-imports` |
 | `product-experience-management-exports` | `data-exchange-exports` |
 
-Keep the adapter, bucket, and path settings of each entry. If the entries read the bucket from environment variables, rename `SPRYKER_S3_PEM_IMPORT_BUCKET` and `SPRYKER_S3_PEM_EXPORT_BUCKET` to `SPRYKER_S3_DATA_EXCHANGE_IMPORT_BUCKET` and `SPRYKER_S3_DATA_EXCHANGE_EXPORT_BUCKET` in the configuration and in every environment that sets them; the `key` and `secret` settings are not used by the IAM adapter and can be dropped. The engine reads the files of existing import runs from the renamed entries, so the files remain accessible as long as the new entries point at the same storage. If you prefer to keep the old names, override `getImportFileSystemName()` and `getExportFileSystemName()` in `Pyz\Zed\DataExchange\DataExchangeConfig` instead.
+Keep the adapter, bucket, and path settings of each entry. The environment variables that provide the buckets, `SPRYKER_S3_PEM_IMPORT_BUCKET` and `SPRYKER_S3_PEM_EXPORT_BUCKET`, keep their names; the `key` and `secret` settings are not used by the IAM adapter and can be dropped. The engine reads the files of existing import runs from the renamed entries, so the files remain accessible as long as the new entries point at the same storage. If you prefer to keep the old names, override `getImportFileSystemName()` and `getExportFileSystemName()` in `Pyz\Zed\DataExchange\DataExchangeConfig` instead.
 
 ### 4) Update the navigation
 

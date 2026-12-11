@@ -1,11 +1,11 @@
 ---
 title: Add a custom data type to Data Exchange Jobs
 description: Learn how to import and export your own data with Data Exchange Jobs by implementing a schema plugin for the DataExchange engine.
-last_updated: Nov 3, 2026
+last_updated: Dec 8, 2026
 template: howto-guide-template
 ---
 
-The *Data Exchange Jobs* feature is driven by the `DataExchange` module, a type-agnostic engine that does not know what data it moves. It stores import jobs and runs, reads uploaded CSV files in batches, records per-row errors, and writes export files. The data itself is handled by *schema plugins*: one plugin per job type that tells the engine which columns the file has and which steps process each batch of rows. The product CSV workflow is one such plugin, `ProductCsvImportSchemaPlugin` of the `ProductExperienceManagement` module.
+The *Data Exchange Jobs* feature is driven by the `DataExchange` module, a type-agnostic engine that does not know what data it moves. It stores import jobs and runs, reads uploaded CSV files in batches, records per-row errors, and writes export files. The data itself is handled by *schema plugins*: one plugin per job type that tells the engine which columns the file has and which steps process each batch of rows. The product CSV workflow is one such plugin, `ProductCsvSchemaPlugin` of the `ProductExperienceManagement` module.
 
 This document shows how to add a second job type, using a customer import as the example. A new type costs one schema plugin class, one import step class per concern, and one line in the project's dependency provider. Neither the engine nor the product module changes.
 
@@ -22,11 +22,11 @@ The schema plugin implements `ImportSchemaPluginInterface` from the `DataExchang
 | METHOD | RETURNS |
 | --- | --- |
 | `getType()` | The unique job type. Back Office users pick it in the **Type** field when creating an import job, and the engine uses it to find the plugin for a run. |
-| `getSchema()` | The columns of the file: for every column, the header as it appears in the file (`property_name_in_file`) and the system property name the import steps work with (`system_property_name`). |
+| `getSchema()` | The columns of the file: for every column, the header as it appears in the file (`property_name_in_file`) and the system property name the import steps work with (`system_property_name`). The optional key `'is_required' => true` marks a column every file must have. A file without it is rejected before any row is read. Use the key on a header without placeholders. It checks the header, not the cells: the step validates the value, as the email check in section 2 does. |
 | `getImportSteps()` | The import steps in processing order. |
 | `getPlaceholderProvider()` | The values of the placeholders used in the column headers; see [Placeholders in column headers](#placeholders-in-column-headers). |
 
-The engine stores the schema on the import job when the job is created, so changing `getSchema()` affects jobs created afterwards.
+The engine reads `getSchema()` each time it builds the CSV template, checks and maps an uploaded file, or writes an export, so a change applies at once to every job of the type, including existing ones. The copy of the schema stored on the job (`definition`) is not used to process files.
 
 **src/Pyz/Zed/CustomerDataExchange/Communication/Plugin/DataExchange/CustomerCsvImportSchemaPlugin.php**
 
@@ -56,7 +56,7 @@ class CustomerCsvImportSchemaPlugin extends AbstractPlugin implements ImportSche
     public function getSchema(): array
     {
         return [
-            ['property_name_in_file' => 'Email', 'system_property_name' => 'email'],
+            ['property_name_in_file' => 'Email', 'system_property_name' => 'email', 'is_required' => true],
             ['property_name_in_file' => 'First Name', 'system_property_name' => 'first_name'],
             ['property_name_in_file' => 'Last Name', 'system_property_name' => 'last_name'],
             ['property_name_in_file' => 'Salutation', 'system_property_name' => 'salutation'],
@@ -107,7 +107,7 @@ class LocalePlaceholderProvider implements ColumnPlaceholderProviderInterface
 }
 ```
 
-A placeholder with no values removes every column that uses it. If the schema has no placeholders, as in the customer example, return an empty array:
+The engine also checks the header of an uploaded file against these values: a column whose placeholder value the provider does not list rejects the whole file. A placeholder whose values are all whole numbers, such as an image number, accepts any whole number. A placeholder with no values removes every column that uses it. If the schema has no placeholders, as in the customer example, return an empty array:
 
 **src/Pyz/Zed/CustomerDataExchange/Business/PlaceholderProvider/EmptyPlaceholderProvider.php**
 
@@ -137,9 +137,9 @@ An import step implements `ImportStepInterface`: `executeBatch()` receives every
 | TRANSFER | PURPOSE |
 | --- | --- |
 | `ImportStepErrorTransfer` (`csvRowNumber`, `errorMessage`) | Reports that a row failed. The engine stores the error with the row number and counts the row as failed. |
-| `ImportPublishEventTransfer` (`eventName`, `entityId`) | Asks the engine to trigger a publish event for an entity after the whole file has been processed. |
+| `ImportPublishEventTransfer` (`eventName`, `entityId`) | Asks the engine to trigger a publish event for an entity after the current batch has passed through every step. |
 
-The `$rows` argument is indexed by the row number in the file, and each row is indexed by the system property names of the schema. The `$propertyNamesInFile` argument maps every system property name back to the header in the file, so that error messages can name the column the user sees.
+`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number in the file, and each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none. Placeholder values in the system property names are lowercase, with `-` replaced by `_`: the header `Name (de_DE)` reaches the step as `name.de_de`.
 
 **src/Pyz/Zed/CustomerDataExchange/Business/ImportStep/CustomerCsvImportStep.php**
 
@@ -151,32 +151,30 @@ namespace Pyz\Zed\CustomerDataExchange\Business\ImportStep;
 use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\ImportPublishEventTransfer;
 use Generated\Shared\Transfer\ImportStepErrorTransfer;
+use Generated\Shared\Transfer\ImportStepRequestTransfer;
 use Generated\Shared\Transfer\ImportStepResponseTransfer;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ImportStepInterface;
 
 class CustomerCsvImportStep implements ImportStepInterface
 {
-    protected const string EVENT_CUSTOMER_PUBLISH = 'Customer.customer.publish';
+    protected const string EVENT_CUSTOMER_PUBLISH = 'Entity.spy_customer.update';
 
     public function __construct(protected CustomerFacadeInterface $customerFacade)
     {
     }
 
-    /**
-     * @param array<int, array<string, string>> $rows
-     * @param array<string, string> $propertyNamesInFile
-     */
-    public function executeBatch(array $rows, array $propertyNamesInFile = []): ImportStepResponseTransfer
+    public function executeBatch(ImportStepRequestTransfer $importStepRequestTransfer): ImportStepResponseTransfer
     {
         $response = (new ImportStepResponseTransfer())->setIsSuccessful(true);
+        $propertyNamesInFile = $importStepRequestTransfer->getPropertyNamesInFile();
 
-        foreach ($rows as $rowNumber => $row) {
+        foreach ($importStepRequestTransfer->getRows() as $rowNumber => $row) {
             if ($row['email'] === '') {
                 $response->setIsSuccessful(false);
                 $response->addError((new ImportStepErrorTransfer())
                     ->setCsvRowNumber($rowNumber)
-                    ->setErrorMessage(sprintf('Column "%s" must not be empty.', $propertyNamesInFile['email'] ?? 'email')));
+                    ->setErrorMessage(sprintf('Column \'%s\' has no value for this row. This column cannot be empty, provide a value and try again.', $propertyNamesInFile['email'] ?? 'email')));
 
                 continue;
             }
@@ -184,9 +182,9 @@ class CustomerCsvImportStep implements ImportStepInterface
             $customerResponseTransfer = $this->customerFacade->addCustomer(
                 (new CustomerTransfer())
                     ->setEmail($row['email'])
-                    ->setFirstName($row['first_name'])
-                    ->setLastName($row['last_name'])
-                    ->setSalutation($row['salutation']),
+                    ->setFirstName($row['first_name'] ?? null)
+                    ->setLastName($row['last_name'] ?? null)
+                    ->setSalutation(($row['salutation'] ?? '') ?: null),
             );
 
             if (!$customerResponseTransfer->getIsSuccess()) {
@@ -211,13 +209,16 @@ class CustomerCsvImportStep implements ImportStepInterface
 }
 ```
 
+The example only inserts: `addCustomer()` rejects an email that already exists, so rows imported by an earlier attempt of the run fail when the run is imported again. A production step looks the customer up by email first and calls `updateCustomer()` for an existing one.
+
 Keep the following engine rules in mind when writing a step:
 
 - **Steps run in the order of `getImportSteps()`.** A step that needs entities another step creates, for example the address step after the customer step, must be registered after it.
 - **Every step sees every batch.** Split the work by concern, for example one step for the customer and one for its addresses, and let each step read only the columns it needs.
 - **A row fails as soon as one step reports an error for it**, but the remaining steps still receive the row. Validate before you persist.
 - **Steps are stateless.** A step must not depend on data from a previous batch or from another step. The only state a step may keep is a lookup cache that lives for one batch; see [Lookup caches](#lookup-caches).
-- **Entity events are off while rows are written.** The engine disables the `EventBehavior` events for the duration of the run and triggers the publish events the steps returned once, after the last row. A step must not call `EventBehaviorConfig::enableEvent()` itself. Report a publish event for every entity you create or change, or Storefront data is not updated.
+- **Entity events are off while rows are written.** The engine disables the `EventBehavior` events for the duration of the run and triggers the publish events the steps returned after each batch has passed through every step, once per entity and batch. A step must not call `EventBehaviorConfig::enableEvent()` itself. Report a publish event for every entity you create or change, or Storefront data is not updated. Use the event that your entity's storage publisher subscribes to; for customers, that is `\Spryker\Shared\CustomerStorage\CustomerStorageConfig::ENTITY_SPY_CUSTOMER_UPDATE`.
+- **A step must be safe to run again.** A run whose worker stopped is imported again from the first row by the next worker. Rows persisted by the earlier attempt are already in the database, so a step must update existing data instead of inserting it a second time.
 - **There is no per-run setup or tear-down hook on a step.** Work that runs once per run, before or after the rows, goes into an `ImportPreProcessorPluginInterface` or `ImportPostProcessorPluginInterface` plugin (section 4).
 - **An exception fails the run.** If a step throws, the engine marks the run as *failed*, records the exception message as a run error, and re-enables the entity events.
 
@@ -242,7 +243,7 @@ class CustomerCsvImportStep implements ImportStepInterface, CacheResettableImpor
 }
 ```
 
-This keeps the lookup caches from growing with the file, and it prevents a value cached as *missing* in one batch from shadowing an entity that another step creates in a later batch. The engine also calls `resetCache()` when a run fails with an exception, so the cache of a failed run does not survive into the next run the same process picks up. Cache plain values such as IDs, never Propel entities or transfers: an entity holds its whole row and its relations, which defeats the memory goal (the engine disables Propel instance pooling for the duration of the run for the same reason). A step without caches implements `ImportStepInterface` only, as in the example above; the engine skips it when resetting caches. The product steps of the `ProductExperienceManagement` module inherit a no-op `resetCache()` from their base class, `AbstractProductCsvImportStep`, and the steps that cache override it.
+This keeps the lookup caches from growing with the file, and it prevents a value cached as *missing* in one batch from shadowing an entity that another step creates in a later batch. The engine also calls `resetCache()` when a run fails with an exception, so the cache of a failed run does not survive into the next run the same process picks up. Cache plain values such as IDs, never Propel entities or transfers: an entity holds its whole row and its relations, which defeats the memory goal (the engine disables Propel instance pooling for the duration of the run for the same reason). A step without caches implements `ImportStepInterface` only, as in the example above; the engine skips it when resetting caches. The product steps of the `ProductExperienceManagement` module inherit a no-op `resetCache()` from their base class, `AbstractProductImportStep`, and the steps that cache override it.
 
 ## 3. Optional: Make the type exportable
 
@@ -250,8 +251,8 @@ A job type is exportable when its schema plugin also implements `ExportSchemaPlu
 
 | INTERFACE | PURPOSE |
 | --- | --- |
-| `ExportDataProviderInterface` | Returns the rows to export in batches. `getBatch(array $columns, int $limit, int $lastId)` returns up to `$limit` rows whose primary key is greater than `$lastId`, sorted by the primary key in ascending order, each with the key `ExportDataProviderInterface::INTERNAL_COLUMN_CURSOR_ID` set to the primary key. The engine takes the cursor of the last row of a batch as the `$lastId` of the next call, so an unsorted batch skips rows; it stops at the first empty array, so the provider must return an empty array at the end. The cursor key never reaches the file: the engine writes only the requested `$columns` of every row. |
-| `ExportStepInterface` | Fills the columns of its concern. `exportRows(array $rows, array $columns)` receives the batch and the resolved column headers and returns the rows with the columns filled. The first step initializes the row structure. |
+| `ExportDataProviderInterface` | Returns the rows to export in batches. `getBatch(ExportDataProviderRequestTransfer $exportDataProviderRequestTransfer)` receives `columns`, `limit`, `cursor`, and `importJobConfiguration`, and returns up to `limit` rows whose primary key is greater than `cursor`, sorted by the primary key in ascending order, each with the key `ExportDataProviderInterface::INTERNAL_COLUMN_CURSOR_ID` set to the primary key. The engine takes the cursor of the last row of a batch as the `cursor` of the next call, so an unsorted batch skips rows; it stops at the first empty array, so the provider must return an empty array at the end. The cursor key never reaches the file: the engine writes only the requested `columns` of every row. |
+| `ExportStepInterface` | Fills the columns of its concern. `exportRows(ExportStepRequestTransfer $exportStepRequestTransfer)` receives the batch in `rows`, the resolved column headers in `columns`, and the job configuration in `importJobConfiguration`, and returns the rows with the columns filled. The first step initializes the row structure. Key every row by the column headers in `columns` (the `property_name_in_file` values with placeholders expanded, for example `Email`), not by the system property names: the engine writes `$row[$header]` and leaves any other key out of the file. |
 
 ```php
     /**
@@ -272,6 +273,69 @@ A job type is exportable when its schema plugin also implements `ExportSchemaPlu
 
 If the type is not exportable, register the plugin in `getImportSchemaPlugins()` only. The CSV template is still available for its import jobs; an export of such a job is rejected with an error.
 
+### Optional: Make a step configurable
+
+When the behavior of a step depends on a choice the job creator makes, for example the format of the prices in the file, make the step configurable. The Back Office then shows the options of the step in the **Options** tab of the job creation form, and the chosen values are stored on the job when it is created. They can't be changed afterward.
+
+An import step becomes configurable by implementing `\Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ConfigurableDataExchangeStepInterface`. Its `getStepConfiguration()` returns a `DataExchangeStepConfigurationCollectionTransfer` with a `stepKey`, a name and description of the step, and one `DataExchangeStepConfigurationTransfer` per configuration:
+
+| CONFIGURATION TYPE | CONSTANT | REQUIREMENTS |
+| --- | --- | --- |
+| `radio` | `CONFIGURATION_TYPE_RADIO` | One radio button per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. |
+| `autocomplete` | `CONFIGURATION_TYPE_AUTOCOMPLETE` | A searchable select that loads its options from `optionsDataSourceUrl`, a select2 endpoint that returns `{"results":[{"id":"...","text":"..."}]}`. Any string value is accepted when the job is created, so the step must validate the value at run time. |
+
+The `stepKey` must be unique within the job type, and every `configurationKey` must be unique within its step.
+
+```php
+use Generated\Shared\Transfer\DataExchangeStepConfigurationCollectionTransfer;
+use Generated\Shared\Transfer\DataExchangeStepConfigurationOptionTransfer;
+use Generated\Shared\Transfer\DataExchangeStepConfigurationTransfer;
+use Spryker\Zed\DataExchangeExtension\Dependency\Plugin\ConfigurableDataExchangeStepInterface;
+
+class CustomerCsvImportStep implements ImportStepInterface, ConfigurableDataExchangeStepInterface
+{
+    public function getStepConfiguration(): DataExchangeStepConfigurationCollectionTransfer
+    {
+        $newsletterOption = (new DataExchangeStepConfigurationOptionTransfer())
+            ->setValue('subscribe')
+            ->setLabel('Subscribe to the newsletter');
+
+        return (new DataExchangeStepConfigurationCollectionTransfer())
+            ->setStepKey('customers')
+            ->setStepName('Customers')
+            ->setStepDescription('How imported customers are created.')
+            ->addConfiguration((new DataExchangeStepConfigurationTransfer())
+                ->setConfigurationKey('newsletter')
+                ->setConfigurationName('Newsletter')
+                ->setConfigurationType(static::CONFIGURATION_TYPE_RADIO)
+                ->setIsConfigurationRequired(true)
+                ->setDefaultConfigurationOption($newsletterOption)
+                ->addConfigurationOption($newsletterOption)
+                ->addConfigurationOption((new DataExchangeStepConfigurationOptionTransfer())
+                    ->setValue('skip')
+                    ->setLabel('Do not subscribe')));
+    }
+
+    // executeBatch() reads $importStepRequestTransfer->getImportJobConfiguration()['customers']['newsletter'] ?? null
+}
+```
+
+The values are stored on the job as `{stepKey: {configurationKey: value}}` and passed to every step in the `importJobConfiguration` property of `ImportStepRequestTransfer`, `ExportDataProviderRequestTransfer`, and `ExportStepRequestTransfer`. When the job has no configuration, the property is an empty array, so read a value with a fallback, as shown in the example.
+
+`DataExchangeFacade::createImportJobCollection()` validates the configuration of a new job and returns the following errors:
+
+| PROBLEM | ERROR MESSAGE |
+| --- | --- |
+| The job type has no configurable step with the step key. | Step "%s" has no configuration for this job type. |
+| The value of a step key is not a JSON object. | Configuration of step "%s" must be an object. |
+| The step has no configuration with the configuration key. | Configuration "%s" does not exist for this job type. |
+| A required configuration has no value. | Configuration "%s" is required. |
+| A `radio` configuration has a value that is not one of its options. | Value "%s" is not allowed for configuration "%s". |
+| A job with the same reference exists. | An import job with the reference "%s" already exists. Choose a different name. |
+| The job type has no schema plugin, and the job has no column definition. | No schema found for job type "%s". |
+
+In *Step "%s" has no configuration for this job type.* and *Configuration of step "%s" must be an object.*, `%s` is the step key, for example `prices`. In *Configuration "%s" does not exist for this job type.* and *Configuration "%s" is required.*, it's `stepKey.configurationKey`, for example `prices.price_format`. *Value "%s" is not allowed for configuration "%s".* names the rejected value first.
+
 ## 4. Register the schema plugin
 
 Register the plugin in the `DataExchange` dependency provider of your project:
@@ -285,7 +349,7 @@ namespace Pyz\Zed\DataExchange;
 
 use Pyz\Zed\CustomerDataExchange\Communication\Plugin\DataExchange\CustomerCsvImportSchemaPlugin;
 use Spryker\Zed\DataExchange\DataExchangeDependencyProvider as SprykerDataExchangeDependencyProvider;
-use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\ProductCsvImportSchemaPlugin;
+use SprykerFeature\Zed\ProductExperienceManagement\Communication\Plugin\DataExchange\ProductCsvSchemaPlugin;
 
 class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvider
 {
@@ -295,7 +359,8 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getImportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
+            // ... the other schema plugins of the project
             new CustomerCsvImportSchemaPlugin(),
         ];
     }
@@ -306,8 +371,9 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
     protected function getExportSchemaPlugins(): array
     {
         return [
-            new ProductCsvImportSchemaPlugin(),
-            new CustomerCsvImportSchemaPlugin(),
+            new ProductCsvSchemaPlugin(),
+            // ... the other schema plugins of the project
+            new CustomerCsvImportSchemaPlugin(), // only when the plugin implements ExportSchemaPluginInterface, see section 3
         ];
     }
 }
@@ -315,11 +381,11 @@ class DataExchangeDependencyProvider extends SprykerDataExchangeDependencyProvid
 
 Register the plugin in `getExportSchemaPlugins()` only if it implements `ExportSchemaPluginInterface` (section 3).
 
-The same dependency provider offers two optional hooks that run once per import run, before and after the rows are processed: `getImportPreProcessorPlugins()` with `ImportPreProcessorPluginInterface` and `getImportPostProcessorPlugins()` with `ImportPostProcessorPluginInterface`. Both receive the `ImportJobRunTransfer` of the run.
+The same dependency provider offers two optional hooks that run once per import run, before and after the rows are processed: `getImportPreProcessorPlugins()` with `ImportPreProcessorPluginInterface` and `getImportPostProcessorPlugins()` with `ImportPostProcessorPluginInterface`. Both receive the `ImportJobRunTransfer` of the run. Post-processors run only when the run finished, not when it failed with an exception or was taken over by another worker. The plugins run for the runs of every job type, and `ImportJobRunTransfer` doesn't carry the type: a plugin for one type reads the job by its `importJobReference` with `DataExchangeFacade::getImportJobCollection()` and returns early for the other types.
 
 ## 5. Verify the new type
 
-1. In the Back Office, go to **Import & Export&nbsp;> Import** and click **Create Import Job**. Make sure that **customers-csv-import** is offered in the **Type** field, and create a job with it.
+1. In the Back Office, go to **Import & Export&nbsp;> Import** and click **Create Import Job**. Make sure that **customers-csv-import** is offered in the **Type** field, and create a job with it. To ship the job with the project instead, add a row for it to `data/import/common/common/import_job.csv` and run `console data:import:import-job`; see [Install the Data Exchange Jobs feature](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html#import-data).
 2. In the job row, click **Create Run**. Under *Step 1: Download Template*, click **Download CSV Template**. The file contains one header row with the columns of `getSchema()`.
 3. Fill in a few rows, upload the file under *Step 2: Upload Filled CSV* with **Upload & Queue Import**, and process the run:
 
@@ -327,7 +393,7 @@ The same dependency provider offers two optional hooks that run once per import 
 console import:job:run
 ```
 
-4. Open the run. The status is *done*, the counters show the processed, successful, and failed rows, and rows rejected by the step are listed with their row number and message.
+4. On the page of the job, which opens after the upload, click **Details** next to the run in **Run history**. The status is **Imported with errors** when the step rejected some rows, for example a row without an email, **Failed** when it rejected every row, and **Done** only when every row succeeded. The counters show the processed, successful, and failed rows, and rows rejected by the step are listed with their row number and message.
 
 ## Related topics
 

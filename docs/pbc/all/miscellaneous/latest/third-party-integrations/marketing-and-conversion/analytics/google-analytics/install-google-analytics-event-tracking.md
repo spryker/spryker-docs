@@ -548,27 +548,43 @@ npm run yves
 ### 6) Adjust the project template overrides
 
 The core storefront templates already contain the tracking markup, so a project that uses them needs no change. A project template
-that overrides one of the following templates replaces the core template completely, so it misses the markup. Without it, nothing
-fails, but the events of that page are not sent or lack product data.
+at the same path as one of the following templates replaces the core one: if it extends the core template, it misses the tracking
+markup of the blocks it overrides, otherwise all of it. Without the markup, nothing fails, but the events of that page are not sent
+or lack product data.
 
-1. Find the overrides in your project. The templates are under `src/Pyz/Yves/<MODULE>/Theme/default/`, for example
-   `src/Pyz/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig`.
+1. Find the overrides in your project. The templates are under `src/Pyz/Yves/<MODULE>/Theme/default/`, where the module is the
+   package name in camel case, for example `src/Pyz/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig`
+   for `spryker-shop/catalog-page`.
 
-    | MODULE | TEMPLATE | AFFECTED EVENTS | WHAT TO ADD |
+    | PACKAGE | TEMPLATE | AFFECTED EVENTS | WHAT TO ADD |
     | --- | --- | --- | --- |
-    | CatalogPage | `templates/page-layout-catalog/page-layout-catalog.twig` | `view_item_list`, `select_item` on catalog and search pages | List markers on the product grid; `ProductTrackingDetailsWidget`. |
-    | ContentProductWidget | `views/cms-product-abstract-list/cms-product-abstract-list.twig`<br>`views/cms-product-abstract-list-alternative/cms-product-abstract-list-alternative.twig`<br>`views/cms-product-abstract-slider/cms-product-abstract-slider.twig` | `view_item_list`, `select_item` for CMS product lists | `contentKey` in `data`; list markers with the ID `cms_product_list_<content key>`; `ProductTrackingDetailsWidget`. |
-    | CmsContentWidgetProductConnector | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | List markers around the carousel; `ProductTrackingDetailsWidget`. |
-    | ProductAlternativeWidget, ProductReplacementForWidget, ProductRelationWidget | `views/product-alternative-list/product-alternative-list.twig`<br>`views/product-replacement-for-list/product-replacement-for-list.twig`<br>`templates/similar-products/similar-products.twig` | `view_item_list`, `select_item` for alternatives, replacements, and similar products | List markers around the list; `ProductTrackingDetailsWidget`. |
-    | CmsContentWidgetProductSetConnector, ContentProductSetWidget, ProductSetDetailPage | `_product-set/product-set-cms-content-widget.twig`<br>`views/content-product-set/content-product-set.twig`<br>`views/content-product-set-alternative/content-product-set-alternative.twig`<br>`views/set-detail/set-detail.twig` | `add_to_cart` for product sets | `ProductTrackingDetailsWidget` for the products of the set. |
-    | CartPage | `components/molecules/product-cart-item/product-cart-item.twig` | `add_to_cart`, `remove_from_cart` on the cart page | The `tracking-details` attribute of the cart item. |
-    | CartPage | `templates/page-layout-cart/page-layout-cart.twig` | `add_to_cart` on the cart page | Remove project `ADD_TO_CART` and `ADD_TO_SHOPPING_LIST` triggers: the core template provides them, and a copy reports the action twice. |
-    | CheckoutPage | `templates/page-layout-order-submitted/page-layout-order-submitted.twig` | `purchase` | The `purchase` and `purchaseProducts` data of the order confirmation page. |
-    | CustomerPage | `components/molecules/order-detail-table/order-detail-table.twig`<br>`components/molecules/order-detail/order-detail.twig`<br>`views/order-detail/order-detail.twig` | `add_to_cart` for **Reorder all** and **Reorder selected items** | The `tracking-details` attribute of the order items; the `js-cart-reorder-all` class of **Reorder all**. |
-    | ShoppingListPage | `components/molecules/shopping-list-table/shopping-list-table.twig`<br>`views/shopping-list/shopping-list.twig` | `add_to_cart` from shopping lists | The `tracking-details` attribute of the rows; `ProductTrackingDetailsWidget`; the `ADD_TO_CART` triggers of the add-to-cart buttons. |
-    | QuickOrderPage | `components/molecules/quick-order-row-partial/quick-order-row-partial.twig` | `add_to_cart` from the quick order page | The `tracking-details` attribute of the row. |
-    | ConfigurableBundleWidget | `components/molecules/configured-bundle/configured-bundle.twig` | `add_to_cart` for configured bundles | The component JS class name in the `extraClass` block. |
-    | ShopUi | `templates/page-layout-main/page-layout-main.twig` | All events | The `traceable-events-google-analytics` molecule of `GoogleAnalytics` and the `traceable-item-list-view-tracker` molecule. |
+    | `spryker-shop/catalog-page` | `templates/page-layout-catalog/page-layout-catalog.twig` | `view_item_list`, `select_item` on catalog and search pages | List markers on the product grid; `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/content-product-widget` | `views/cms-product-abstract-list/cms-product-abstract-list.twig`<br>`views/cms-product-abstract-list-alternative/cms-product-abstract-list-alternative.twig`<br>`views/cms-product-abstract-slider/cms-product-abstract-slider.twig` | `view_item_list`, `select_item` for CMS product lists | `contentKey` in `data`; list markers with the ID `cms_product_list_<content key>`; `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/cms-content-widget-product-connector` | `views/cms-product/cms-product.twig` | `view_item_list`, `select_item` for CMS product carousels | List markers around the carousel; `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/product-alternative-widget`<br>`spryker-shop/product-replacement-for-widget`<br>`spryker-shop/product-relation-widget` | `views/product-alternative-list/product-alternative-list.twig`<br>`views/product-replacement-for-list/product-replacement-for-list.twig`<br>`templates/similar-products/similar-products.twig` | `view_item_list`, `select_item` for alternatives, replacements, and similar products | List markers around the list; `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/cms-content-widget-product-set-connector`<br>`spryker-shop/content-product-set-widget`<br>`spryker-shop/product-set-detail-page` | `_product-set/product-set-cms-content-widget.twig`<br>`views/content-product-set/content-product-set.twig`<br>`views/content-product-set-alternative/content-product-set-alternative.twig`<br>`views/set-detail/set-detail.twig` | `add_to_cart` for product sets | `ProductTrackingDetailsWidget` for the products of the set. |
+    | `spryker-shop/cart-page` | `components/molecules/product-cart-item/product-cart-item.twig` | `add_to_cart`, `remove_from_cart` on the cart page | The `tracking-details` attribute of the cart item. |
+    | `spryker-shop/cart-page` | `templates/page-layout-cart/page-layout-cart.twig` | `add_to_cart` on the cart page | Remove project `ADD_TO_CART` and `ADD_TO_SHOPPING_LIST` triggers: the core template provides them, and a copy reports the action twice. |
+    | `spryker-shop/checkout-page` | `templates/page-layout-order-submitted/page-layout-order-submitted.twig` | `purchase` | The `purchase` and `purchaseProducts` data of the order confirmation page. |
+    | `spryker-shop/customer-page` | `components/molecules/order-detail-table/order-detail-table.twig`<br>`components/molecules/order-detail/order-detail.twig`<br>`views/order-detail/order-detail.twig` | `add_to_cart` for **Reorder all** and **Reorder selected items** | The `tracking-details` attribute of the order items; the `js-cart-reorder-all` class of **Reorder all**. |
+    | `spryker-shop/shopping-list-page` | `components/molecules/shopping-list-table/shopping-list-table.twig`<br>`views/shopping-list/shopping-list.twig` | `add_to_cart` from shopping lists | The `tracking-details` attribute of the rows; `ProductTrackingDetailsWidget`; the `ADD_TO_CART` triggers of the add-to-cart buttons. |
+    | `spryker-shop/quick-order-page` | `components/molecules/quick-order-row-partial/quick-order-row-partial.twig` | `add_to_cart` from the quick order page | The `tracking-details` attribute of the row. |
+    | `spryker-shop/configurable-bundle-widget` | `components/molecules/configured-bundle/configured-bundle.twig` | `add_to_cart` for configured bundles | The component JS class name in the `extraClass` block. |
+    | `spryker-shop/shop-ui` | `components/molecules/product-item/product-item.twig` | Name, brand, variant, and categories of every product card event | The tracking fields of the product card. |
+    | `spryker-shop/product-detail-page` | `views/pdp/pdp.twig` | `view_item`, `add_to_cart`, `add_to_wishlist` | The `eventTracker` block; `ProductTrackingDetailsWidget` for the product. |
+    | `spryker-shop/checkout-page` | `templates/page-layout-checkout/page-layout-checkout.twig` | `begin_checkout`, `add_shipping_info`, `add_payment_info` | The `eventTracker` block. |
+    | `spryker-shop/wishlist-page` | `components/molecules/wishlist-detail-table/wishlist-detail-table.twig`<br>`views/wishlist-detail/wishlist-detail.twig` | `add_to_cart` from a wishlist | The `tracking-details` attribute of the rows; the `ADD_TO_CART` event in the `eventTracker` block. |
+    | `spryker-shop/quote-request-page` | `views/quote-request-details/quote-request-details.twig` | `add_to_cart` when a quote request is converted to a cart | The `eventTracker` block. |
+    | `spryker-shop/configurable-bundle-page` | `views/summary/summary.twig` | `add_to_cart` of a configured bundle | The `ADD_TO_CART` event in the `eventTracker` block. |
+    | `spryker-shop/quick-order-page` | `views/quick-order/quick-order.twig`<br>`components/molecules/quick-order-rows/quick-order-rows.twig`<br>`views/quick-order-row-async/quick-order-row-async.twig` | `add_to_cart` from the quick order page | The `eventTracker` block of the page; `ProductTrackingDetailsWidget` for the rows. |
+    | `spryker-shop/cart-reorder-page` | `views/cart-reorder/cart-reorder.twig` | `add_to_cart` for **Reorder all** | The `js-cart-reorder-all` class of the **Reorder all** button. |
+    | `spryker-shop/product-relation-widget` | `views/pdp-similar-products-carousel/pdp-similar-products-carousel.twig`<br>`views/cart-similar-products-carousel/cart-similar-products-carousel.twig` | `view_item_list`, `select_item` for similar products and the up-selling products of the cart | `itemListId` and `itemListName` in `data`. |
+    | `spryker-shop/discount-promotion-widget` | `views/cart-discount-promotion-products-list/cart-discount-promotion-products-list.twig` | `view_item_list`, `select_item` for promotional products | List markers with the ID `discount_promotion_<promotion ID>`; `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/cms-content-widget-product-connector` | `views/cms-product-group/cms-product-group.twig` | `view_item_list`, `select_item` for CMS product groups | List markers around the products; `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/product-new-page` | `views/new-product/new-product.twig` | `view_item_list`, `select_item` for new products | `itemListId` and `itemListName` in `data`. |
+    | `spryker-shop/product-set-widget` | `components/organisms/product-set-cms-content/product-set-cms-content.twig` | `add_to_cart` for product sets on CMS pages | The `tracking-products` attribute of the add-to-cart button. |
+    | `spryker-shop/product-comparison-page`<br>`spryker-shop/product-search-widget` | `views/product-comparison/product-comparison.twig`<br>`views/product-concrete-search-list/product-concrete-search-list.twig` | Product fields of the product card events | `ProductTrackingDetailsWidget`. |
+    | `spryker-shop/shop-ui` | `templates/page-layout-main/page-layout-main.twig` | All events | The `traceable-events-google-analytics` molecule of `GoogleAnalytics` and the `traceable-item-list-view-tracker` molecule. |
 
 2. For each override, compare it with the core template of the installed module, for example:
 
@@ -577,7 +593,7 @@ fails, but the events of that page are not sent or lack product data.
         src/Pyz/Yves/CatalogPage/Theme/default/templates/page-layout-catalog/page-layout-catalog.twig
     ```
 
-3. Copy the tracking markup from the core template into the override. The changes follow three patterns:
+3. Copy the tracking markup from the core template into the override. The changes follow four patterns:
 
     - **List markers**: the element around the product cards of a list carries the list ID and name. Use constant English values, as a translated title would split the list by locale in the GA4 reports:
 
@@ -594,6 +610,8 @@ fails, but the events of that page are not sent or lack product data.
         ```
 
     - **Tracking details of a row**: a cart item, order item, shopping list row, or quick order row carries its product in the `tracking-details` attribute, built by the `tracking-details` model of ShopUi.
+
+    - **Event configuration**: a page's `eventTracker` block merges its events, triggers, and page data into `events` and ends with `{% raw %}{{ parent() }}{% endraw %}`. Copy the block together with the JS classes its triggers select.
 
 {% info_block warningBox "Verification" %}
 

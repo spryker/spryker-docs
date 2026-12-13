@@ -1,11 +1,11 @@
 ---
 title: Search Statistics
 description: Use Search Statistics in the Spryker Back Office to analyze search behavior and identify zero-result searches powered by Google Analytics 4.
-last_updated: Oct 21, 2026
+last_updated: Dec 13, 2026
 template: concept-topic-template
 related:
-  - title: Install Search Statistics
-    link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking.html#set-up-search-statistics
+  - title: Install Google Analytics Event Tracking
+    link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking.html
   - title: Google Analytics Event Tracking
     link: docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html
 ---

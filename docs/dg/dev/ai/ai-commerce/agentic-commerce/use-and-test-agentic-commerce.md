@@ -249,6 +249,12 @@ Until you fix the pattern, open the cart in the shop: in the cart menu of the he
 
 **Solution:** Repeat steps 2–6 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http) in the same terminal window, and copy only the value of the `code` parameter.
 
+### Claude Code shows "Version negotiation probe timed out after 5000ms"
+
+**Cause:** Claude Code waits 5 seconds for the first answer of the MCP server. On a local environment that has just started, the first request to `/mcp` can take longer.
+
+**Solution:** Start Claude Code again with the same command. The following requests are faster. The token stays valid for 10 minutes after the token request.
+
 ### The client lists no tools of the shop
 
 **Cause:** The access token ended, or the buyer disconnected the app.

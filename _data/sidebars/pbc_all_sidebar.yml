@@ -4096,8 +4096,6 @@ entries:
                     url: /docs/pbc/all/search/base-shop/tutorials-and-howtos/expand-search-data.html
                   - title: Facet filter overview and configuration
                     url: /docs/pbc/all/search/base-shop/tutorials-and-howtos/facet-filter-overview-and-configuration.html
-                  - title: "Tutorial: Integrate any search engine into a project"
-                    url: /docs/pbc/all/search/base-shop/tutorials-and-howtos/tutorial-integrate-any-search-engine-into-a-project.html
               - title: Third-party integrations
                 nested:
                 - title: Algolia

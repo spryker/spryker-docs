@@ -41,22 +41,26 @@ This is an early-access preview. The interface, the configuration, and the packa
 
 The assistant cannot place orders, and you cannot set spending limits yet. For the full list, see [Current limitations](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#current-limitations).
 
+## Choose how you connect
+
+| WHERE THE SHOP RUNS | WHAT YOU DO |
+| --- | --- |
+| A deployed shop with `https`, for example a cloud environment | Add the shop to the client with one command, as described in [1) Connect the assistant](#1-connect-the-assistant), and follow the steps of this document in order. |
+| Your own machine with `http`, for example a local Docker environment | For developers: get the token in a terminal, as described in [Connect on a local environment with http](#connect-on-a-local-environment-with-http). Then continue with [3) Let the assistant fill a cart](#3-let-the-assistant-fill-a-cart). |
+
 ## Prerequisites
 
 - The feature is installed as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html), and dynamic client registration is on.
 - You have a buyer for the test: a customer with a company user who signs in with a password. A buyer who uses a Single Sign-On login cannot connect an app, because the consent page needs a sign-in with a password.
 - You have Claude Code, or another MCP client that supports OAuth.
-- On a local environment with `http`, you have `curl`, `openssl`, and `jq`.
 
-The examples use the host names of the local Docker environment of the B2B Demo Marketplace: [yves.eu.spryker.local](http://yves.eu.spryker.local) for the shop and `glue-storefront.eu.spryker.local` for Glue Storefront. Replace them with the host names of your environment.
+On a local environment with `http`, you also need `curl`, `openssl`, and `jq`.
+
+The examples use `www.mysprykershop.com` for the shop and `glue-storefront.mysprykershop.com` for Glue Storefront. On the local Docker environment of the B2B Demo Marketplace, the host names are [yves.eu.spryker.local](http://yves.eu.spryker.local) and `glue-storefront.eu.spryker.local`. Replace them with the host names of your environment.
 
 ## 1) Connect the assistant
 
-How you connect the assistant depends on whether Glue Storefront runs with `https`.
-
-### Connect on an environment with https
-
-On a cloud environment, add the MCP endpoint and sign in from the client:
+Add the MCP endpoint of the shop to the client:
 
 ```bash
 claude mcp add --transport http spryker-shop https://glue-storefront.mysprykershop.com/mcp
@@ -64,13 +68,62 @@ claude mcp add --transport http spryker-shop https://glue-storefront.mysprykersh
 
 In Claude Code, run `/mcp`, select `spryker-shop`, and select **Authenticate**. The browser opens the authorization page of the shop. Continue with [2) Allow access as the buyer](#2-allow-access-as-the-buyer).
 
-### Connect on a local environment with http
+If the shop runs on your own machine over `http`, connect as described in [Connect on a local environment with http](#connect-on-a-local-environment-with-http) instead.
+
+## 2) Allow access as the buyer
+
+1. On the authorization page, sign in as the buyer.
+2. On the consent page, check the following:
+   - The page names the app that asks for access.
+   - The page lists the permissions: read the company, read the catalog, and read and change carts.
+   - You can choose how long the access lasts: 30 days, 7 days, or 1 day.
+3. Select **Allow access**. The shop sends the browser back to the client, and the client shows that it is connected. On a local environment with `http`, the browser shows that the page cannot be reached instead. Continue with step 3 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
+
+## 3) Let the assistant fill a cart
+
+The assistant cannot create a cart. Before you start, create a cart for the buyer in the shop, for example `Office tablet`.
+
+In the client, ask the assistant to find a product and put it into a cart, and to give you the link to the cart. For example:
+
+```text
+Put one white Samsung Galaxy Tab into my cart "Office tablet", then give me the link to check it out in the shop.
+```
+
+Check that the assistant does the following:
+
+- It finds the product with `search_products` and reads its variants with `get_product`.
+- It reads the cart with `get_cart` and adds the product with `update_cart`.
+- It gives you a link in the form `https://www.mysprykershop.com/agentic-commerce/cart-handoff/<token>` from `get_cart_handoff_link`.
+
+## 4) Open the cart and order it in the shop
+
+1. Open the link in the browser within 15 minutes. If you are not signed in, the shop asks you to sign in and then continues with the link.
+2. Check that the shop shows the cart with the product that the assistant added. The cart is now your active cart.
+3. Check out and place the order as usual.
+
+The link works one time. When you open it a second time, the shop shows that the cart cannot be opened.
+
+## 5) Disconnect the assistant
+
+1. Open the **Connected apps** page of the shop, `/customer/connected-apps`. On the local environment of the B2B Demo Marketplace, this is [http://yves.eu.spryker.local/customer/connected-apps](http://yves.eu.spryker.local/customer/connected-apps). Check that the app is in the list with its permissions.
+2. Select **Disconnect** for the app.
+3. In the client, ask the assistant to show your carts. Check that the shop refuses the request and that the assistant tells you that it has no access anymore.
+
+To try the company view, sign in as a company administrator with the permission to manage the connected apps of the company, and open `/company/connected-apps`. On the local environment of the B2B Demo Marketplace, this is [http://yves.eu.spryker.local/company/connected-apps](http://yves.eu.spryker.local/company/connected-apps). The page lists the apps of all company users and lets the administrator revoke them.
+
+## Connect on a local environment with http
 
 MCP clients send OAuth tokens only over `https`, or to `localhost`, `127.0.0.1`, and `[::1]`. A local Docker environment serves Glue Storefront over `http`, so the sign-in of the client fails with this message:
 
 ```text
 Refusing to send credentials to non-https token endpoint 'http://glue-storefront.eu.spryker.local/oauth/token'.
 ```
+
+{% info_block infoBox "For developers" %}
+
+You need this section only when the shop runs on your own machine over `http`. On a deployed shop with `https`, connect as described in [1) Connect the assistant](#1-connect-the-assistant).
+
+{% endinfo_block %}
 
 On a local environment, get the token yourself and give it to the client as a header.
 
@@ -174,50 +227,13 @@ claude --strict-mcp-config --mcp-config spryker-shop-mcp.json
 
 An access token is valid for 10 minutes, and the client cannot refresh a token that it got as a header. When the token ends, repeat steps 2–6 in the same terminal window. The file holds a valid token, so delete it after the test.
 
-## 2) Allow access as the buyer
-
-1. On the authorization page, sign in as the buyer.
-2. On the consent page, check the following:
-   - The page names the app that asks for access.
-   - The page lists the permissions: read the company, read the catalog, and read and change carts.
-   - You can choose how long the access lasts: 30 days, 7 days, or 1 day.
-3. Select **Allow access**. The shop sends the browser back to the client, and the client shows that it is connected. On a local environment with `http`, the browser shows that the page cannot be reached instead. Continue with step 3 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
-
-## 3) Let the assistant fill a cart
-
-The assistant cannot create a cart. Before you start, create a cart for the buyer in the shop, for example `Office tablet`.
-
-In the client, ask the assistant to find a product and put it into a cart, and to give you the link to the cart. For example:
-
-```text
-Put one white Samsung Galaxy Tab into my cart "Office tablet", then give me the link to check it out in the shop.
-```
-
-Check that the assistant does the following:
-
-- It finds the product with `search_products` and reads its variants with `get_product`.
-- It reads the cart with `get_cart` and adds the product with `update_cart`.
-- It gives you a link in the form `http://yves.eu.spryker.local/agentic-commerce/cart-handoff/<token>` from `get_cart_handoff_link`.
-
-## 4) Open the cart and order it in the shop
-
-1. Open the link in the browser within 15 minutes. If you are not signed in, the shop asks you to sign in and then continues with the link.
-2. Check that the shop shows the cart with the product that the assistant added. The cart is now your active cart.
-3. Check out and place the order as usual.
-
-The link works one time. When you open it a second time, the shop shows that the cart cannot be opened.
-
-## 5) Disconnect the assistant
-
-1. Open [http://yves.eu.spryker.local/customer/connected-apps](http://yves.eu.spryker.local/customer/connected-apps). Check that the app is in the list with its permissions.
-2. Select **Disconnect** for the app.
-3. In the client, ask the assistant to show your carts. Check that the shop refuses the request and that the assistant tells you that it has no access anymore.
-
-To try the company view, sign in as a company administrator with the permission to manage the connected apps of the company, and open [http://yves.eu.spryker.local/company/connected-apps](http://yves.eu.spryker.local/company/connected-apps). The page lists the apps of all company users and lets the administrator revoke them.
+Continue with [3) Let the assistant fill a cart](#3-let-the-assistant-fill-a-cart).
 
 ## Troubleshooting
 
+<!-- vale Spryker.over-politeness = NO -->
 ### The cart link shows "You are already logged in as customer, please logout first, then proceed"
+<!-- vale Spryker.over-politeness = YES -->
 
 **Cause:** The project has the AgentPage module. Up to and including the current release, the default path pattern of the agent area, `\/agent(.+)?\/(?!login$).+`, also matches `/agentic-commerce/cart-handoff/<token>`. The shop then sends the buyer to the agent login instead of the cart.
 
@@ -235,11 +251,15 @@ Until you fix the pattern, open the cart in the shop: in the cart menu of the he
 
 ### The client shows "Refusing to send credentials to non-https token endpoint"
 
+This happens only on a local environment with `http`.
+
 **Cause:** Glue Storefront runs with `http`, and the client sends tokens only over `https`.
 
 **Solution:** Get the token yourself, as described in [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
 
 ### Claude Code shows "MCP config is not a valid JSON"
+
+This happens only on a local environment with `http`.
 
 **Cause:** `spryker-shop-mcp.json` holds an error response instead of a token, because the token request failed. The token request returns `invalid_grant` in these cases:
 
@@ -251,6 +271,8 @@ Until you fix the pattern, open the cart in the shop: in the cart menu of the he
 
 ### Claude Code shows "Version negotiation probe timed out after 5000ms"
 
+This happens only on a local environment with `http`.
+
 **Cause:** Claude Code waits 5 seconds for the first answer of the MCP server. On a local environment that has just started, the first request to `/mcp` can take longer.
 
 **Solution:** Start Claude Code again with the same command. The following requests are faster. The token stays valid for 10 minutes after the token request.
@@ -259,4 +281,4 @@ Until you fix the pattern, open the cart in the shop: in the cart menu of the he
 
 **Cause:** The access token ended, or the buyer disconnected the app.
 
-**Solution:** Get a new token and start the client again.
+**Solution:** On a deployed shop, run `/mcp` in Claude Code, select `spryker-shop`, and select **Authenticate** again. On a local environment, repeat steps 2–6 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http).

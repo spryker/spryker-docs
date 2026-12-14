@@ -42,10 +42,10 @@ Install the required features and Glue APIs:
 
 | NAME | VERSION | INSTALLATION GUIDE |
 | --- | --- | --- |
-| Spryker Core | {VERSION} | [Install the Spryker Core feature](/docs/pbc/all/miscellaneous/latest/install-and-upgrade/install-features/install-the-spryker-core-feature.html) |
-| Customer Account Management | {VERSION} | [Install the Customer Account Management feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-customer-account-management-feature.html) |
-| Multi-Cart | {VERSION} | [Install the Multiple Carts feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-multiple-carts-feature.html) |
-| Company Account | {VERSION} | [Install the Company Account feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html) |
+| Spryker Core | {{page.release_tag}} | [Install the Spryker Core feature](/docs/pbc/all/miscellaneous/latest/install-and-upgrade/install-features/install-the-spryker-core-feature.html) |
+| Customer Account Management | {{page.release_tag}} | [Install the Customer Account Management feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-customer-account-management-feature.html) |
+| Multi-Cart | {{page.release_tag}} | [Install the Multiple Carts feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-multiple-carts-feature.html) |
+| Company Account | {{page.release_tag}} | [Install the Company Account feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html) |
 | Storefront MCP server | not versioned | [Install the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html) |
 
 In addition, check the following:
@@ -59,7 +59,7 @@ In addition, check the following:
 Install the required modules using Composer:
 
 ```bash
-composer require spryker-feature/agentic-commerce:"{VERSION}" --update-with-dependencies
+composer require spryker-feature/agentic-commerce:"^0.14.0" --update-with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -134,11 +134,27 @@ $config[AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED] = true;
 
 In this example, the `__LINE__` text stands for a line break. It lets you pass a multi-line PEM key in one line of an environment variable.
 
-3. The feature keeps its runtime state, such as rate limit counters and cached consent checks, in Redis. By default, it uses the Redis connection of `SecurityBlocker`. To use another connection or another database index, set the `AgenticCommerceConstants::REDIS_*` constants. The following example uses a separate database index:
+3. The feature keeps its runtime state, such as rate limit counters and cached consent checks, in Redis. By default, it uses the Redis connection of `SecurityBlocker`. To use another connection or another database index, set the `AgenticCommerceConstants::REDIS_*` constants.
+
+A database index usually differs between environments, so read it from an environment variable that the deploy file sets. Without the variable, the feature keeps using the connection of `SecurityBlocker`:
+
+**config/Shared/config_default.php**
 
 ```php
-$config[AgenticCommerceConstants::REDIS_DATABASE] = 7;
+if (getenv('SPRYKER_AGENTIC_COMMERCE_REDIS_DATABASE') !== false) {
+    $config[AgenticCommerceConstants::REDIS_DATABASE] = (int)getenv('SPRYKER_AGENTIC_COMMERCE_REDIS_DATABASE');
+}
 ```
+
+**deploy.yml**
+
+```yaml
+image:
+    environment:
+        SPRYKER_AGENTIC_COMMERCE_REDIS_DATABASE: 9
+```
+
+Set a fixed value in `config_default.php` only when it is the same on every environment.
 
 {% info_block warningBox "Verification" %}
 
@@ -211,6 +227,15 @@ The check for this step is part of [Register an OAuth client](#register-an-oauth
 
 {% endinfo_block %}
 
+6. Optional: change how long a cart hand-off link is valid. By default, a link is valid for 15 minutes. Override the method in `src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php` and return the time in seconds:
+
+```php
+public function getCartHandoffLifetimeInSeconds(): int
+{
+    return 1800;
+}
+```
+
 ### 3) Set up database schema and transfer objects
 
 Apply the database changes and generate the entity and transfer changes:
@@ -250,13 +275,20 @@ Make sure the following transfer objects have been generated:
 
 The consent page and the pages for connected apps use glossary keys. The glossary keys of the scopes are the text that the buyer reads next to each permission.
 
-1. The glossary keys are delivered with the AgenticCommerce package. Append them to the glossary file of your project:
+1. The glossary keys are delivered with the AgenticCommerce package. A project can import the glossary from more than one file, for example one file per data import configuration. Find the glossary files that your data import configurations use. The `source` line under each match names a file:
+
+```bash
+grep -rn -A1 'data_entity: glossary' data/import
+```
+
+2. Append the glossary keys to each of these files. Make sure that each file ends with a line break, so that the first key does not join the last line of the file. For example, the B2B Demo Marketplace uses two glossary files:
 
 ```bash
 cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/common/common/glossary.csv
+cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/b2b_common/common/glossary.csv
 ```
 
-2. Import the data:
+3. Import the data:
 
 ```bash
 console data:import glossary
@@ -380,13 +412,28 @@ curl https://glue-storefront.mysprykershop.com/.well-known/oauth-protected-resou
 
 Make sure the response is a JSON document that lists `https://glue-storefront.mysprykershop.com/mcp` as the `resource` and the issuer as an authorization server.
 
-Then call `/mcp` without a token:
+Then send an MCP request to `/mcp` without a token. The endpoint checks the token only for a valid MCP request, so the request needs a JSON-RPC body and the MCP headers:
 
 ```bash
-curl -i -X POST https://glue-storefront.mysprykershop.com/mcp
+curl -i -X POST https://glue-storefront.mysprykershop.com/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2026-07-28",
+      "capabilities": {},
+      "clientInfo": {"name": "installation-check", "version": "1.0"}
+    }
+  }'
 ```
 
-Make sure the response status is `401` and the `WWW-Authenticate` header names the metadata URL of the protected resource.
+Make sure the response status is `401` and the `WWW-Authenticate` header names the metadata URL of the protected resource. A `400` response with a parse error means that the request body did not arrive.
+
+On a local Docker environment, use `http://glue-storefront.eu.spryker.local` instead of `https://glue-storefront.mysprykershop.com`.
 
 {% endinfo_block %}
 
@@ -938,7 +985,7 @@ Install the required features and Glue APIs:
 
 | NAME | VERSION | INSTALLATION GUIDE |
 | --- | --- | --- |
-| Agentic Commerce feature core | {VERSION} | [Install feature core](#install-feature-core) |
+| Agentic Commerce feature core | ^0.14.0 | [Install feature core](#install-feature-core) |
 
 ### 1) Enable controllers
 

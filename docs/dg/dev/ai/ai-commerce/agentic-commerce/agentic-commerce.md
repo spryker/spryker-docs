@@ -1,7 +1,7 @@
 ---
 title: Agentic Commerce
 description: Learn how the Agentic Commerce feature lets an AI assistant act for a buyer in a Spryker shop, with OAuth consent, scopes, MCP tools, and a cart hand-off link.
-last_updated: Dec 10, 2026
+last_updated: Dec 14, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
@@ -82,7 +82,7 @@ A scope is one permission, written as `area:action`. A token has only the scopes
 
 ## MCP tools
 
-The tools are on the MCP endpoint `/mcp` of Glue Storefront. Only a token of the feature reaches this endpoint. Before a tool runs, the shop checks that the token has the scope of the tool. A tool never reads data on its own. It calls the same Storefront API operation that the shop uses for this principal. A buyer sees only their own carts and orders.
+The tools are on the MCP endpoint `/mcp` of Glue Storefront, for example `https://glue-storefront.mysprykershop.com/mcp`, or `http://glue-storefront.eu.spryker.local/mcp` on a local Docker environment. A browser cannot open this address, because the endpoint answers only MCP requests with a token. Only a token of the feature reaches this endpoint. Before a tool runs, the shop checks that the token has the scope of the tool. A tool never reads data on its own. It calls the same Storefront API operation that the shop uses for this principal. A buyer sees only their own carts and orders.
 
 | TOOL | SCOPE | WHAT IT DOES |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ The tools are on the MCP endpoint `/mcp` of Glue Storefront. Only a token of the
 
 The cart hand-off moves the buyer from the assistant to the shop. The assistant calls `get_cart_handoff_link` for a cart. The shop answers with a link in the form `https://www.mysprykershop.com/agentic-commerce/cart-handoff/<token>`.
 
-- The link works one time and is valid for 15 minutes.
+- The link works one time and is valid for 15 minutes. A project can change this time with `AgenticCommerceConfig::getCartHandoffLifetimeInSeconds()` in Zed.
 - The buyer opens the link in a browser. If the buyer is not signed in, the shop asks for a sign-in and then continues with the link.
 - The shop checks that the link belongs to the signed-in buyer, makes the cart the active cart, and shows it.
 - Every other case, for example an old link or a link of another buyer, shows a message that the cart cannot be opened.
@@ -108,7 +108,7 @@ The cart hand-off moves the buyer from the assistant to the shop. The assistant 
 - The consent page cannot be shown in a frame of another site.
 - A client must register, or use a Client ID Metadata Document, before it is used. A client that registers itself is marked as not verified on the consent page. A client that uses a Client ID Metadata Document shows the host of its document instead. The project decides which scopes such clients may ask for, and which redirect hosts are allowed.
 - Rate limits can protect the registration, token, and authorization requests.
-- A kill switch turns delegated access off for one store. While it is off, the authorization, consent, and cart hand-off pages show that connecting apps is temporarily unavailable.
+- A kill switch turns delegated access off for one store. While it is off, the authorization, consent, and cart hand-off pages show that connecting apps is temporarily unavailable. In the current release, there is no Back Office page for the kill switch. Switch it from code with `AgenticCommerceClient::disableAgenticCommerce()` and `AgenticCommerceClient::enableAgenticCommerce()`, which take the store name.
 - The shop never gives a token of the feature to a Storefront endpoint, and never accepts a Storefront token on the endpoints of the feature.
 
 ## Current limitations

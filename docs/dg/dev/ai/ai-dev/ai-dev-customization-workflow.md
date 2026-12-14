@@ -1,7 +1,7 @@
 ---
 title: Customization Workflow
 description: Turn a feature idea into a working, reviewed Spryker feature on a committed branch — driven by the spryker-customization orchestrator
-last_updated: Oct 23, 2026
+last_updated: Dec 14, 2026
 label: early-access
 keywords: ai, ai-dev, claude, claude code, spryker-customization, workflow, prd, customization, automation, cypress
 template: concept-topic-template
@@ -42,7 +42,8 @@ Each phase delegates to specific skills (pale yellow) and agents (deep amber) �
 - Code in your project layer only — your vendor directory is never edited
 - A clean refresh — caches, transfers, and frontend builds are all up to date
 - Per-criterion verification results with real evidence from the running app — what passed, what did not, why
-- A code-review report against the staged diff
+- An implementation report that the skill builds from the run log and checks against it before the commit question (plugin version 0.11.0 or later)
+- A code-review report against the final diff (when you switch on the code review phase)
 - Tests (when you pick the MVP bar)
 - Cypress end-to-end coverage for the feature (when you pick the MVP bar)
 - The commit waits for your approval; nothing is pushed
@@ -88,9 +89,13 @@ The skill runs autonomously between three decision points where it pauses for yo
 
 1. **Before planning** — you pick PoC or MVP, and which optional phases run (tests, demo screenshots, etc.).
 2. **Before any code is written** — the orchestrator presents the acceptance criteria, the list of files it intends to edit, and one consolidated round of clarifying questions. Nothing touches the disk until you confirm.
-3. **Before the commit** — the final diff is staged for you to review. You approve, refuse, or adjust. Branches stay local; pushing is your call.
+3. **Before the commit** — the skill lists the changed files, unstaged, with the implementation report, and asks whether to stage and commit them. You approve, refuse, or adjust. On approval, it stages only the listed files and makes one commit with the acceptance criteria in the message. Branches stay local; pushing is your call.
 
 If verification fails on an acceptance criterion and the skill cannot fix it after a few tries, it surfaces what was attempted and asks you how to proceed rather than silently giving up.
+
+## Verdicts and run log
+
+Each acceptance criterion gets one verdict from the `spryker-verifier` agent — PASS, FAIL, or BLOCKED — with its evidence (plugin version 0.11.0 or later). The feature counts as checked only when every criterion is PASS. A script records every step, every self-correction attempt, and every verdict in `.ai-dev/spryker-customization/<feature-slug>/run.log`, and each decision that the skill made without asking in `decisions.md` in the same folder. The implementation report is built from these files, not from memory, and names the path of the run log, so you can audit the commit decision.
 
 ## Requirements
 

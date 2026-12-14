@@ -84,7 +84,7 @@ Search Statistics brings native search analytics to the Back Office for customer
 
 **Documentation:**
 - [Search Statistics Feature Overview](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/search-statistics)
-- [Install Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics)
+- [Install Search Statistics](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-google-analytics-event-tracking.html#set-up-search-statistics)
 
 ### Back Office usability improvements {% include badge.html type="improvement" %}
 

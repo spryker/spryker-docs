@@ -1,7 +1,7 @@
 ---
 title: Install Visual Add to Cart
 description: Learn how to install the Visual Add to Cart feature that lets buyers upload a product image or a PDF order form on the Quick Order page to automatically populate the order form.
-last_updated: Nov 23, 2026
+last_updated: Dec 14, 2026
 template: feature-integration-guide-template
 redirect_from:
   - /docs/en/cart
@@ -141,7 +141,7 @@ $config[\Spryker\Shared\AiFoundation\AiFoundationConstants::AI_CONFIGURATIONS][\
         'model' => \Spryker\Shared\AiFoundation\AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . \Pyz\Shared\AiCommerce\AiCommerceConstants::CONFIGURATION_KEY_QUICK_ORDER_VISUAL_ADD_TO_CART_OPENAI_MODEL,
         'parameters' => [
             'reasoning' => [
-                'effort' => 'minimal',
+                'effort' => 'none',
             ],
         ],
     ],
@@ -219,7 +219,7 @@ features:
                         name: OpenAI Model
                         description: The OpenAI model used for the Quick Order Visual add to cart AI configuration. Model must support image and PDF input and structured output.
                         type: select
-                        default_value: 'gpt-5-nano'
+                        default_value: 'gpt-6-luna'
                         enabled: true
                         secret: false
                         storefront: false
@@ -227,10 +227,10 @@ features:
                         scopes:
                             - global
                         options:
-                            - value: 'gpt-5-nano'
-                              label: GPT-5 nano
-                            - value: 'gpt-5-mini'
-                              label: GPT-5 mini
+                            - value: 'gpt-6-luna'
+                              label: GPT-6 Luna
+                            - value: 'gpt-6.1-terra'
+                              label: GPT-6.1 Terra
                         dependencies:
                             - when:
                                   any:

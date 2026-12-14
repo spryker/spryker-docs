@@ -1,7 +1,7 @@
 ---
 title: Install Smart CMS Content Assistant
 description: Learn how to install the Smart CMS Content Assistant feature that provides an AI-powered panel in the Back Office CMS Page and CMS Block glossary editors.
-last_updated: Nov 13, 2026
+last_updated: Dec 14, 2026
 template: feature-integration-guide-template
 ---
 
@@ -79,7 +79,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS][AiCommerceConstants::AI_CONFIG
         'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SMART_CMS_OPENAI_MODEL,
         'parameters' => [
             'reasoning' => [
-                'effort' => 'minimal',
+                'effort' => 'none',
             ],
         ],
     ],
@@ -113,7 +113,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS][AiCommerceConstants::AI_CONFIG
 The model configured for Smart CMS Content Assistant must support both image input and structured output.
 
 Default model values:
-- OpenAI: `gpt-5-nano`
+- OpenAI: `gpt-6-luna`
 - AWS Bedrock: `eu.anthropic.claude-haiku-5-5`
 - Anthropic: `claude-haiku-5-5`
 
@@ -401,7 +401,7 @@ features:
                         name: OpenAI Model
                         description: The OpenAI model used for the Smart CMS AI configuration. Model must support image input and structured output.
                         type: select
-                        default_value: 'gpt-5-nano'
+                        default_value: 'gpt-6-luna'
                         enabled: true
                         secret: false
                         storefront: false
@@ -409,10 +409,10 @@ features:
                         scopes:
                             - global
                         options:
-                            - value: 'gpt-5-nano'
-                              label: GPT-5 nano
-                            - value: 'gpt-5-mini'
-                              label: GPT-5 mini
+                            - value: 'gpt-6-luna'
+                              label: GPT-6 Luna
+                            - value: 'gpt-6.1-terra'
+                              label: GPT-6.1 Terra
                         dependencies:
                             - when:
                                   any:

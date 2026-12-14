@@ -48,7 +48,7 @@ The assistant cannot place orders, and you cannot set spending limits yet. For t
 - You have Claude Code, or another MCP client that supports OAuth.
 - On a local environment with `http`, you have `curl`, `openssl`, and `jq`.
 
-The examples use the host names of the local Docker environment of the B2B Demo Marketplace: `yves.eu.spryker.local` for the shop and `glue-storefront.eu.spryker.local` for Glue Storefront. Replace them with the host names of your environment.
+The examples use the host names of the local Docker environment of the B2B Demo Marketplace: [yves.eu.spryker.local](http://yves.eu.spryker.local) for the shop and `glue-storefront.eu.spryker.local` for Glue Storefront. Replace them with the host names of your environment.
 
 ## 1) Connect the assistant
 
@@ -209,11 +209,11 @@ The link works one time. When you open it a second time, the shop shows that the
 
 ## 5) Disconnect the assistant
 
-1. Open `http://yves.eu.spryker.local/customer/connected-apps`. Check that the app is in the list with its permissions.
+1. Open [http://yves.eu.spryker.local/customer/connected-apps](http://yves.eu.spryker.local/customer/connected-apps). Check that the app is in the list with its permissions.
 2. Select **Disconnect** for the app.
 3. In the client, ask the assistant to show your carts. Check that the shop refuses the request and that the assistant tells you that it has no access anymore.
 
-To try the company view, sign in as a company administrator with the permission to manage the connected apps of the company, and open `/company/connected-apps`. The page lists the apps of all company users and lets the administrator revoke them.
+To try the company view, sign in as a company administrator with the permission to manage the connected apps of the company, and open [http://yves.eu.spryker.local/company/connected-apps](http://yves.eu.spryker.local/company/connected-apps). The page lists the apps of all company users and lets the administrator revoke them.
 
 ## Troubleshooting
 

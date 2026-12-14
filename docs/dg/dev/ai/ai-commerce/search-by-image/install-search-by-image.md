@@ -1,7 +1,7 @@
 ---
 title: Install Search by Image
 description: Learn how to install the Search by Image feature that lets customers upload a photo to search for products using AI-powered image analysis.
-last_updated: Nov 13, 2026
+last_updated: Dec 14, 2026
 template: feature-integration-guide-template
 ---
 
@@ -195,7 +195,7 @@ $config[\Spryker\Shared\AiFoundation\AiFoundationConstants::AI_CONFIGURATIONS][\
         'model' => \Spryker\Shared\AiFoundation\AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . \Pyz\Shared\AiCommerce\AiCommerceConstants::CONFIGURATION_KEY_SEARCH_BY_IMAGE_OPENAI_MODEL,
         'parameters' => [
             'reasoning' => [
-                'effort' => 'minimal',
+                'effort' => 'none',
             ],
         ],
     ],
@@ -273,7 +273,7 @@ features:
                         name: OpenAI Model
                         description: The OpenAI model used for the Search by Image AI configuration. Model must support image input and structured output.
                         type: select
-                        default_value: 'gpt-5-nano'
+                        default_value: 'gpt-6-luna'
                         enabled: true
                         secret: false
                         storefront: false
@@ -281,10 +281,10 @@ features:
                         scopes:
                             - global
                         options:
-                            - value: 'gpt-5-nano'
-                              label: GPT-5 nano
-                            - value: 'gpt-5-mini'
-                              label: GPT-5 mini
+                            - value: 'gpt-6-luna'
+                              label: GPT-6 Luna
+                            - value: 'gpt-6.1-terra'
+                              label: GPT-6.1 Terra
                         dependencies:
                             - when:
                                   any:

@@ -1,7 +1,7 @@
 ---
 title: Install the Agentic Commerce feature
 description: Learn how to install the Agentic Commerce feature, so that an AI assistant can act for a buyer in your Spryker shop with the buyer's consent.
-last_updated: Dec 10, 2026
+last_updated: Dec 14, 2026
 template: feature-installation-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, cart hand-off, agent, install
@@ -84,6 +84,11 @@ The feature signs the access tokens of the AI assistant with a key pair and encr
 ```bash
 openssl genrsa -out agentic_commerce_private.key 2048
 openssl rsa -in agentic_commerce_private.key -pubout -out agentic_commerce_public.key
+```
+
+Generate the encryption key. The command prints the key:
+
+```bash
 openssl rand -base64 32
 ```
 

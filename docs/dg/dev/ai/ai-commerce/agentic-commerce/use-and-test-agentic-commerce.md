@@ -1,7 +1,7 @@
 ---
 title: Use and test the Agentic Commerce feature
 description: Learn how to try the Agentic Commerce feature as a buyer, from connecting an AI assistant to ordering the cart in the shop, on a local or a cloud environment.
-last_updated: Dec 11, 2026
+last_updated: Dec 14, 2026
 template: howto-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, consent, cart hand-off, test, try, claude code, local environment
@@ -46,6 +46,7 @@ The assistant cannot place orders, and you cannot set spending limits yet. For t
 - The feature is installed as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html), and dynamic client registration is on.
 - You have a buyer for the test: a customer with a company user who signs in with a password. A buyer who uses a Single Sign-On login cannot connect an app, because the consent page needs a sign-in with a password.
 - You have Claude Code, or another MCP client that supports OAuth.
+- On a local environment with `http`, you have `curl`, `openssl`, and `jq`.
 
 The examples use the host names of the local Docker environment of the B2B Demo Marketplace: `yves.eu.spryker.local` for the shop and `glue-storefront.eu.spryker.local` for Glue Storefront. Replace them with the host names of your environment.
 
@@ -71,51 +72,107 @@ MCP clients send OAuth tokens only over `https`, or to `localhost`, `127.0.0.1`,
 Refusing to send credentials to non-https token endpoint 'http://glue-storefront.eu.spryker.local/oauth/token'.
 ```
 
-On a local environment, get the token yourself and give it to the client as a header:
+On a local environment, get the token yourself and give it to the client as a header.
 
-1. Register a test client. The redirect address does not need to answer.
+{% info_block warningBox "Use one terminal" %}
+
+Run all the following commands in the same terminal window. The commands keep values in shell variables, and each step uses the values of the steps before it. In a new terminal window, the variables are empty, and the token request fails.
+
+{% endinfo_block %}
+
+1. Set the address of Glue Storefront:
 
 ```bash
 GLUE=http://glue-storefront.eu.spryker.local
-CLIENT_ID=$(curl -s -X POST "$GLUE/oauth/register" \
-  -H 'Content-Type: application/json' \
-  -d '{"client_name": "Claude", "redirect_uris": ["http://127.0.0.1:33418/callback"], "token_endpoint_auth_method": "none", "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "scope": "catalog:read company:read cart:read cart:write"}' \
-  | sed -E 's/.*"client_id":"([^"]+)".*/\1/')
-echo "$CLIENT_ID"
 ```
 
-2. Create the PKCE values and print the address of the authorization page:
+Register a test client. The redirect address does not need to answer.
+
+```bash
+REGISTRATION=$(curl -s -X POST "$GLUE/oauth/register" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "client_name": "Claude",
+    "redirect_uris": ["http://127.0.0.1:33418/callback"],
+    "token_endpoint_auth_method": "none",
+    "grant_types": ["authorization_code", "refresh_token"],
+    "response_types": ["code"],
+    "scope": "catalog:read company:read cart:read cart:write"
+  }')
+CLIENT_ID=$(printf '%s' "$REGISTRATION" | jq -er '.client_id // empty') \
+  && echo "Client ID: $CLIENT_ID" \
+  || echo "Registration failed: $REGISTRATION"
+```
+
+Make sure the output starts with `Client ID:`.
+
+2. Create the PKCE values:
 
 ```bash
 VERIFIER=$(openssl rand -hex 32)
 CHALLENGE=$(printf '%s' "$VERIFIER" | openssl dgst -sha256 -binary | openssl base64 | tr '+/' '-_' | tr -d '=\n')
-echo "http://yves.eu.spryker.local/connect/authorize?response_type=code&client_id=$CLIENT_ID&redirect_uri=http%3A%2F%2F127.0.0.1%3A33418%2Fcallback&scope=catalog%3Aread+company%3Aread+cart%3Aread+cart%3Awrite&state=test&code_challenge=$CHALLENGE&code_challenge_method=S256&resource=http%3A%2F%2Fglue-storefront.eu.spryker.local%2Fmcp"
 ```
 
-3. Open the printed address in the browser, and allow access as described in [2) Allow access as the buyer](#2-allow-access-as-the-buyer). The browser then goes to `http://127.0.0.1:33418/callback` and shows that the page cannot be reached. This is expected. Copy the value of the `code` parameter from the address bar.
-
-4. Exchange the code for a token and write the MCP configuration:
+Print the address of the authorization page:
 
 ```bash
-CODE=<code from the address bar>
-TOKEN=$(curl -s -X POST "$GLUE/oauth/token" \
+echo "http://yves.eu.spryker.local/connect/authorize?response_type=code\
+&client_id=$CLIENT_ID\
+&redirect_uri=http%3A%2F%2F127.0.0.1%3A33418%2Fcallback\
+&scope=catalog%3Aread+company%3Aread+cart%3Aread+cart%3Awrite\
+&state=test\
+&code_challenge=$CHALLENGE\
+&code_challenge_method=S256\
+&resource=http%3A%2F%2Fglue-storefront.eu.spryker.local%2Fmcp"
+```
+
+The token request in step 4 works only with the PKCE values that belong to this address. If you create the PKCE values again, print and open the address again.
+
+3. Open the printed address in the browser, and allow access as described in [2) Allow access as the buyer](#2-allow-access-as-the-buyer). The browser then goes to `http://127.0.0.1:33418/callback` and shows that the page cannot be reached. This is expected. In the address bar, copy only the value of the `code` parameter: the text after `code=` and before `&state=test`.
+
+Store the code. Replace `paste-the-code-here` with the copied value:
+
+```bash
+CODE='paste-the-code-here'
+```
+
+A code works one time and only for a short time. Continue with the next step at once.
+
+4. Exchange the code for a token:
+
+```bash
+RESPONSE=$(curl -s -X POST "$GLUE/oauth/token" \
   --data-urlencode grant_type=authorization_code \
   --data-urlencode "code=$CODE" \
   --data-urlencode redirect_uri=http://127.0.0.1:33418/callback \
   --data-urlencode "client_id=$CLIENT_ID" \
   --data-urlencode "code_verifier=$VERIFIER" \
-  --data-urlencode "resource=$GLUE/mcp" \
-  | sed -E 's/.*"access_token":"([^"]+)".*/\1/')
-printf '{"mcpServers":{"spryker-shop":{"type":"http","url":"%s/mcp","headers":{"Authorization":"Bearer %s"}}}}\n' "$GLUE" "$TOKEN" > spryker-shop-mcp.json
+  --data-urlencode "resource=$GLUE/mcp")
+TOKEN=$(printf '%s' "$RESPONSE" | jq -er '.access_token // empty') \
+  && echo "Token received." \
+  || echo "Token request failed: $RESPONSE"
 ```
 
-5. Start Claude Code with only the shop as MCP server:
+Make sure the output is `Token received.` If the token request fails, repeat steps 2–4.
+
+5. Write the MCP configuration:
+
+```bash
+[ -n "$TOKEN" ] \
+  && jq -n --arg url "$GLUE/mcp" --arg token "$TOKEN" \
+    '{mcpServers: {"spryker-shop": {type: "http", url: $url, headers: {Authorization: ("Bearer " + $token)}}}}' \
+    > spryker-shop-mcp.json \
+  && echo "Wrote spryker-shop-mcp.json" \
+  || echo "No token. Repeat steps 2-4."
+```
+
+6. In the same folder, start Claude Code with only the shop as MCP server:
 
 ```bash
 claude --strict-mcp-config --mcp-config spryker-shop-mcp.json
 ```
 
-An access token is valid for 10 minutes, and the client cannot refresh a token that it got as a header. When the token ends, repeat steps 2–5. The file holds a valid token, so delete it after the test.
+An access token is valid for 10 minutes, and the client cannot refresh a token that it got as a header. When the token ends, repeat steps 2–6 in the same terminal window. The file holds a valid token, so delete it after the test.
 
 ## 2) Allow access as the buyer
 
@@ -124,7 +181,7 @@ An access token is valid for 10 minutes, and the client cannot refresh a token t
    - The page names the app that asks for access.
    - The page lists the permissions: read the company, read the catalog, and read and change carts.
    - You can choose how long the access lasts: 30 days, 7 days, or 1 day.
-3. Select **Allow access**. The shop sends the browser back to the client, and the client shows that it is connected.
+3. Select **Allow access**. The shop sends the browser back to the client, and the client shows that it is connected. On a local environment with `http`, the browser shows that the page cannot be reached instead. Continue with step 3 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
 
 ## 3) Let the assistant fill a cart
 
@@ -181,6 +238,16 @@ Until you fix the pattern, open the cart in the shop: in the cart menu of the he
 **Cause:** Glue Storefront runs with `http`, and the client sends tokens only over `https`.
 
 **Solution:** Get the token yourself, as described in [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
+
+### Claude Code shows "MCP config is not a valid JSON"
+
+**Cause:** `spryker-shop-mcp.json` holds an error response instead of a token, because the token request failed. The token request returns `invalid_grant` in these cases:
+
+- The code was already used, or it expired.
+- The PKCE values or the client ID changed after you opened the authorization page, for example because you ran a step again or used a new terminal window.
+- The copied code includes more than the value of the `code` parameter, for example `&state=test`.
+
+**Solution:** Repeat steps 2–6 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http) in the same terminal window, and copy only the value of the `code` parameter.
 
 ### The client lists no tools of the shop
 

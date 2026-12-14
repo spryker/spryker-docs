@@ -78,6 +78,7 @@ A scope is one permission, written as `area:action`. A token has only the scopes
 | `cart:read` | Read carts. |
 | `cart:write` | Add products to a cart or remove them, and get a link that opens a cart in the shop. Opening the link makes the cart the active cart of the buyer, so the link needs this scope and not `cart:read`. |
 | `order:read` | Read orders. |
+| `order:place` | Reserved for placing orders. No tool uses it in the current release, so the assistant cannot place orders even with this scope. |
 | `agentic-commerce:principal-read` | Read who the token acts for: the consent, the client, the principal, and the scopes. |
 
 ## MCP tools
@@ -108,8 +109,25 @@ The cart hand-off moves the buyer from the assistant to the shop. The assistant 
 - The consent page cannot be shown in a frame of another site.
 - A client must register, or use a Client ID Metadata Document, before it is used. A client that registers itself is marked as not verified on the consent page. A client that uses a Client ID Metadata Document shows the host of its document instead. The project decides which scopes such clients may ask for, and which redirect hosts are allowed.
 - Rate limits can protect the registration, token, and authorization requests.
-- A kill switch turns delegated access off for one store. While it is off, the authorization, consent, and cart hand-off pages show that connecting apps is temporarily unavailable. In the current release, there is no Back Office page for the kill switch. Switch it from code with `AgenticCommerceClient::disableAgenticCommerce()` and `AgenticCommerceClient::enableAgenticCommerce()`, which take the store name.
+- A kill switch turns delegated access off for one store. For details, see [Kill switch](#kill-switch).
 - The shop never gives a token of the feature to a Storefront endpoint, and never accepts a Storefront token on the endpoints of the feature.
+
+### Kill switch
+
+The kill switch turns delegated access off for one store, for example when an AI client misbehaves. While it is off, the following happens in this store:
+
+- Glue Storefront refuses every MCP call, the token requests, and the client registrations. It answers with status `503`, the OAuth error `temporarily_unavailable`, and the header `Retry-After: 300`. Assistants that are already connected lose their access at once. Their consents stay valid.
+- The authorization, consent, and cart hand-off pages in Yves show that connecting apps is temporarily unavailable, with status `503`.
+- The pages for connected apps, the revocation endpoint, and the metadata documents stay available, so buyers can still disconnect apps.
+
+The switch is a key per store in the Redis database of the feature. Yves and Glue Storefront read the same key, so a change applies to both at once. The switch stays off until you switch it on again.
+
+In the current release, there is no Back Office page and no console command for the kill switch. Call the methods of `AgenticCommerceClient` from your project code, for example from a console command of your own. Get the client through the dependency provider of your module, as for any other client, and pass the store name:
+
+```php
+$agenticCommerceClient->disableAgenticCommerce('DE');
+$agenticCommerceClient->enableAgenticCommerce('DE');
+```
 
 ## Current limitations
 

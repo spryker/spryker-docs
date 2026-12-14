@@ -113,17 +113,17 @@ To try the company view, sign in as a company administrator with the permission 
 
 ## Connect on a local environment with http
 
-MCP clients send OAuth tokens only over `https`, or to `localhost`, `127.0.0.1`, and `[::1]`. A local Docker environment serves Glue Storefront over `http`, so the sign-in of the client fails with this message:
-
-```text
-Refusing to send credentials to non-https token endpoint 'http://glue-storefront.eu.spryker.local/oauth/token'.
-```
-
 {% info_block infoBox "For developers" %}
 
 You need this section only when the shop runs on your own machine over `http`. On a deployed shop with `https`, connect as described in [1) Connect the assistant](#1-connect-the-assistant).
 
 {% endinfo_block %}
+
+MCP clients send OAuth tokens only over `https`, or to `localhost`, `127.0.0.1`, and `[::1]`. A local Docker environment serves Glue Storefront over `http`, so the sign-in of the client fails with this message:
+
+```text
+Refusing to send credentials to non-https token endpoint 'http://glue-storefront.eu.spryker.local/oauth/token'.
+```
 
 On a local environment, get the token yourself and give it to the client as a header.
 
@@ -133,10 +133,11 @@ Run all the following commands in the same terminal window. The commands keep va
 
 {% endinfo_block %}
 
-1. Set the address of Glue Storefront:
+1. Set the addresses of Glue Storefront and of the shop:
 
 ```bash
 GLUE=http://glue-storefront.eu.spryker.local
+YVES=http://yves.eu.spryker.local
 ```
 
 Register a test client. The redirect address does not need to answer.
@@ -166,17 +167,23 @@ VERIFIER=$(openssl rand -hex 32)
 CHALLENGE=$(printf '%s' "$VERIFIER" | openssl dgst -sha256 -binary | openssl base64 | tr '+/' '-_' | tr -d '=\n')
 ```
 
+Encode the address of the MCP endpoint for the authorization page:
+
+```bash
+RESOURCE=$(jq -rn --arg resource "$GLUE/mcp" '$resource | @uri')
+```
+
 Print the address of the authorization page:
 
 ```bash
-echo "http://yves.eu.spryker.local/connect/authorize?response_type=code\
+echo "$YVES/connect/authorize?response_type=code\
 &client_id=$CLIENT_ID\
 &redirect_uri=http%3A%2F%2F127.0.0.1%3A33418%2Fcallback\
 &scope=catalog%3Aread+company%3Aread+cart%3Aread+cart%3Awrite\
 &state=test\
 &code_challenge=$CHALLENGE\
 &code_challenge_method=S256\
-&resource=http%3A%2F%2Fglue-storefront.eu.spryker.local%2Fmcp"
+&resource=$RESOURCE"
 ```
 
 The token request in step 4 works only with the PKCE values that belong to this address. If you create the PKCE values again, print and open the address again.
@@ -224,6 +231,8 @@ Make sure the output is `Token received.` If the token request fails, repeat ste
 ```bash
 claude --strict-mcp-config --mcp-config spryker-shop-mcp.json
 ```
+
+On a local environment that has just started, Claude Code can stop with `Version negotiation probe timed out after 5000ms`. Start Claude Code again with the same command. For details, see [Troubleshooting](#claude-code-shows-version-negotiation-probe-timed-out-after-5000ms).
 
 An access token is valid for 10 minutes, and the client cannot refresh a token that it got as a header. When the token ends, repeat steps 2–6 in the same terminal window. The file holds a valid token, so delete it after the test.
 

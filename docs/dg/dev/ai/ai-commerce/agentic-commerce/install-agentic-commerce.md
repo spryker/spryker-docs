@@ -797,7 +797,7 @@ Make sure that the following is true:
 - Open the metadata document of the MCP resource again, as in the preceding verification. It still answers with `200`.
 - Call a protected resource with a token that Storefront OAuth issued, for example a token of a Storefront customer. The response is `401`. The firewall accepts only tokens of the feature.
 - Open `https://www.mysprykershop.com/connect/authorize` without parameters. The shop shows an error page of the authorization request. A `404` page means that the Yves routes are not registered yet, or that the issuer, the authorization endpoint, or the public key is not configured. Do the steps of the frontend section first.
-- Switch delegated access off for a store with `AgenticCommerceClient::disableAgenticCommerce('DE')`, and open `https://www.mysprykershop.com/connect/authorize` again. The shop shows the page that connecting apps is temporarily unavailable, with status `503`. Switch it on again with `AgenticCommerceClient::enableAgenticCommerce('DE')`.
+- Switch delegated access off for a store with `disableAgenticCommerce('DE')` of `AgenticCommerceClient`, as described in [Kill switch](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#kill-switch). Open `https://www.mysprykershop.com/connect/authorize` again. The shop shows the page that connecting apps is temporarily unavailable, with status `503`. Switch it on again with `enableAgenticCommerce('DE')`.
 
 {% endinfo_block %}
 

@@ -50,7 +50,7 @@ The assistant cannot place orders, and you cannot set spending limits yet. For t
 
 ## Prerequisites
 
-- The feature is installed as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html), and dynamic client registration is on.
+- The feature is installed as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html), and dynamic client registration or Client ID Metadata Documents are on.
 - You have a buyer for the test: a customer with a company user who signs in with a password. A buyer who uses a Single Sign-On login cannot connect an app, because the consent page needs a sign-in with a password.
 - You have Claude Code, or another MCP client that supports OAuth.
 
@@ -257,6 +257,36 @@ $config[AgentPageConstants::AGENT_FIREWALL_REGEX] = '\/agent(-[^\/]+)?\/(?!login
 A fix of the default pattern in the AgentPage module is planned.
 
 Until you fix the pattern, open the cart in the shop: in the cart menu of the header, switch to the cart that the assistant filled.
+
+### Claude Code shows "This service doesn't accept sign-ins from Claude Code"
+
+**Cause:** The shop does not let the client register itself. The metadata of the authorization server, `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server`, has neither `registration_endpoint` nor `"client_id_metadata_document_supported": true`. Both are off by default.
+
+**Solution:** Switch on one or both ways of registration in `config/Shared/config_default.php`, as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration):
+
+```php
+use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConstants;
+
+$config[AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED] = true;
+$config[AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_ENABLED] = true;
+$config[AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST] = ['claude.ai', '127.0.0.1', 'localhost'];
+```
+
+Claude Code uses the redirect address `http://localhost:<port>/callback`. With dynamic registration on and an empty allowlist, the shop refuses this address.
+
+Check the metadata again. It now has `registration_endpoint` or `client_id_metadata_document_supported`. In Claude Code, remove the server with `claude mcp remove spryker-shop`, add it again, and authenticate.
+
+If you cannot change the configuration, register a client by hand, as described in [Register an OAuth client](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#register-an-oauth-client), with the redirect address `http://localhost:<port>/callback`. Then add the server with the client ID and the same port:
+
+```bash
+claude mcp add --transport http --client-id <client_id> --callback-port <port> spryker-shop https://glue-storefront.mysprykershop.com/mcp
+```
+
+### The browser does not open the authorization page
+
+**Cause:** `authorization_endpoint` in the metadata of the authorization server has the port `80` with `https`, for example `https://www.mysprykershop.com:80/connect/authorize`. A TLS connection to port 80 fails. This happens when `ApplicationConstants::BASE_URL_YVES` adds the port of the frontend to an `https` URL, and `AUTHORIZATION_ENDPOINT` is built from it.
+
+**Solution:** Build `BASE_URL_YVES` without a port when the port is `80` or `443`, or set `AgenticCommerceConstants::AUTHORIZATION_ENDPOINT` to the full URL without a port.
 
 ### The client shows "Refusing to send credentials to non-https token endpoint"
 

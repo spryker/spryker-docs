@@ -332,7 +332,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
 
 The configuration values that use `CONFIGURATION_REFERENCE_PREFIX` are resolved at runtime from the Back Office configuration database. This means model names and API tokens are managed in the Back Office rather than hardcoded in config files.
 
-The OpenAI entries set `parameters.reasoning.effort`, which tells the model how much to think before it answers. The default is `none` for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, Search by Image, and the Back Office Assistant agents. The `gpt-6` models do not support `minimal`. Supported values depend on the model and can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. If you change the OpenAI model, make sure that it supports the configured value. For details, see [Reasoning models](https://developers.openai.com/api/docs/guides/reasoning) in the OpenAI documentation.
+The OpenAI entries set `parameters.reasoning.effort`, which tells the model how much to think before it answers. The default is `none` for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, Search by Image, and the Back Office Assistant agents. When you change the OpenAI model or effort, make sure that it supports the configured values. For details, see [Reasoning models](https://developers.openai.com/api/docs/guides/reasoning) in the OpenAI documentation.
 
 ## 2) Sync the AI vendor configuration
 
@@ -400,11 +400,19 @@ Supported models per feature and provider. The first model in each cell is the d
 
 Spryker selects the default models because they give the best balance of cost and reliability for each feature. The AWS Bedrock model IDs are EU geo inference profiles with the `eu.` prefix.
 
+### Unsupported models
+
+AI Commerce features support only the models in the preceding table. All other models are unsupported, because Spryker did not test them with the requests of the features. The unsupported models include the following:
+
+- OpenAI: GPT-5 and older models, for example `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-4.1`, `gpt-4.1-mini`, `gpt-4o`, and `gpt-4o-mini`.
+- Anthropic: Claude 4.5 and older models, for example `claude-opus-4`, `claude-sonnet-4-5`, and `claude-haiku-4-5`.
+- AWS Bedrock: Claude 4.5 and older model IDs, for example `eu.anthropic.claude-sonnet-4-5-20250929-v1:0` and `eu.anthropic.claude-haiku-4-5-20251001-v1:0`.
+
+If you select an unsupported model, the feature can fail with an HTTP 4xx error from the AI provider.
+
 ### Unsupported stored model
 
 If the stored model of a feature is not in its list anymore, for example after an upgrade removed it, the Back Office shows an empty `Select an option` entry and the warning `The stored value "<model ID>" is not one of the available options. Select a supported option.` The feature keeps using the stored model until you select a supported model and click **Save**.
-
-For example, OpenAI removed `gpt-5-nano` and `gpt-5-mini` from its API on December 11, 2026. If you saved one of these models for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, or Search by Image, the feature fails with an HTTP 4xx error. To fix it, select `gpt-6-luna` or `gpt-6.1-terra` for the feature and click **Save**.
 
 ### Add a supported model
 
@@ -447,3 +455,11 @@ The following table maps each feature to its configuration constants and the Bac
 </div>
 
 All constants are in your project's `Pyz\Shared\AiCommerce\AiCommerceConstants`.
+
+## Troubleshooting
+
+### A feature fails after OpenAI removed the GPT-5 models
+
+OpenAI removed `gpt-5-nano` and `gpt-5-mini` from its API on December 11, 2026. If you saved one of these models for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, or Search by Image, the feature fails with an HTTP 4xx error.
+
+To fix the error, select `gpt-6-luna` or `gpt-6.1-terra` for the feature and click **Save**. For details, see [Unsupported stored model](#unsupported-stored-model).

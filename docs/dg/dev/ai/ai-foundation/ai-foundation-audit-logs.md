@@ -202,6 +202,8 @@ The module ships with default prices for common models. Verify these against cur
 | Anthropic | `claude-opus-4`, `claude-sonnet-4-5`, `claude-haiku-4-5`, `claude-haiku-5-5` |
 | AWS Bedrock | `eu.anthropic.claude-sonnet-4-5-20250929-v1:0`, `eu.anthropic.claude-haiku-4-5-20251001-v1:0`, `eu.anthropic.claude-haiku-5-5` |
 
+The list also has prices for models that AI Commerce features do not support, for example `gpt-5-nano`. With these prices, the Audit Logs show the cost of log entries that were created before you changed the model. For the supported models, see [Unsupported models](/docs/dg/dev/ai/ai-commerce/configure-multiple-ai-providers.html#unsupported-models).
+
 Models not listed in the configuration are shown as **N/A** in the Audit Logs and are excluded from cost totals.
 
 ### Override the provider-to-tab mapping

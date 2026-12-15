@@ -1,7 +1,7 @@
 ---
 title: Keeping dependencies updated for performance
 description: Guidelines for keeping Spryker module dependencies up to date to maintain optimal performance and security.
-last_updated: Dec 3, 2026
+last_updated: Dec 15, 2026
 template: concept-topic-template
 related:
   - title: General performance guidelines
@@ -242,6 +242,12 @@ For comprehensive guidance on optimizing cart performance, see [Cart page perfor
 ### Back Office product abstract list page performance
 
 - [spryker/product-management:^0.20.17](https://github.com/spryker/product-management/releases/tag/0.20.17)
+
+### Back Office concrete product edit page performance
+
+On large catalogs, the count query of the bundled product table on the concrete product edit page in the Back Office creates temporary tables that can fill the database disk. Version `0.20.29` fixes this issue.
+
+- [spryker/product-management:^0.20.29](https://github.com/spryker/product-management/releases/tag/0.20.29)
 
 ### Product detail page performance on Yves
 

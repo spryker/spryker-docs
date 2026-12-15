@@ -1,7 +1,7 @@
 ---
 title: Add a custom data type to Data Exchange Jobs
 description: Learn how to import and export your own data with Data Exchange Jobs by implementing a schema plugin for the DataExchange engine.
-last_updated: Dec 8, 2026
+last_updated: Dec 15, 2026
 template: howto-guide-template
 ---
 
@@ -282,6 +282,7 @@ An import step becomes configurable by implementing `\Spryker\Zed\DataExchangeEx
 | CONFIGURATION TYPE | CONSTANT | REQUIREMENTS |
 | --- | --- | --- |
 | `radio` | `CONFIGURATION_TYPE_RADIO` | One radio button per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. |
+| `multiselect` | `CONFIGURATION_TYPE_MULTISELECT` | One checkbox per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. The value is the list of the selected option values, and an empty list counts as no value. The options listed in `defaultConfigurationValues` are preselected; `defaultConfigurationOption` isn't used. |
 | `autocomplete` | `CONFIGURATION_TYPE_AUTOCOMPLETE` | A searchable select that loads its options from `optionsDataSourceUrl`, a select2 endpoint that returns `{"results":[{"id":"...","text":"..."}]}`. Any string value is accepted when the job is created, so the step must validate the value at run time. |
 
 The `stepKey` must be unique within the job type, and every `configurationKey` must be unique within its step.
@@ -320,7 +321,7 @@ class CustomerCsvImportStep implements ImportStepInterface, ConfigurableDataExch
 }
 ```
 
-The values are stored on the job as `{stepKey: {configurationKey: value}}` and passed to every step in the `importJobConfiguration` property of `ImportStepRequestTransfer`, `ExportDataProviderRequestTransfer`, and `ExportStepRequestTransfer`. When the job has no configuration, the property is an empty array, so read a value with a fallback, as shown in the example.
+The values are stored on the job as `{stepKey: {configurationKey: value}}` and passed to every step in the `importJobConfiguration` property of `ImportStepRequestTransfer`, `ExportDataProviderRequestTransfer`, and `ExportStepRequestTransfer`. When the job has no configuration, the property is an empty array, so read a value with a fallback, as shown in the example. A `multiselect` value is stored as a list, for example `{"company_roles":{"role_names":["Administrator","Buyer"]}}`.
 
 `DataExchangeFacade::createImportJobCollection()` validates the configuration of a new job and returns the following errors:
 
@@ -330,11 +331,11 @@ The values are stored on the job as `{stepKey: {configurationKey: value}}` and p
 | The value of a step key is not a JSON object. | Configuration of step "%s" must be an object. |
 | The step has no configuration with the configuration key. | Configuration "%s" does not exist for this job type. |
 | A required configuration has no value. | Configuration "%s" is required. |
-| A `radio` configuration has a value that is not one of its options. | Value "%s" is not allowed for configuration "%s". |
+| A `radio` configuration has a value that is not one of its options, or a `multiselect` configuration has a value that is not a list or a list item that is not one of its options. | Value "%s" is not allowed for configuration "%s". |
 | A job with the same reference exists. | An import job with the reference "%s" already exists. Choose a different name. |
 | The job type has no schema plugin, and the job has no column definition. | No schema found for job type "%s". |
 
-In *Step "%s" has no configuration for this job type.* and *Configuration of step "%s" must be an object.*, `%s` is the step key, for example `prices`. In *Configuration "%s" does not exist for this job type.* and *Configuration "%s" is required.*, it's `stepKey.configurationKey`, for example `prices.price_format`. *Value "%s" is not allowed for configuration "%s".* names the rejected value first.
+In *Step "%s" has no configuration for this job type.* and *Configuration of step "%s" must be an object.*, `%s` is the step key, for example `prices`. In *Configuration "%s" does not exist for this job type.* and *Configuration "%s" is required.*, it's `stepKey.configurationKey`, for example `prices.price_format`. *Value "%s" is not allowed for configuration "%s".* names the rejected value first; for a `multiselect` configuration, it names the first rejected list item.
 
 ## 4. Register the schema plugin
 

@@ -1,7 +1,7 @@
 ---
 title: Install the Back Office Company Business Unit CSV Import and Export feature
 description: Learn how to install the Back Office Company Business Unit CSV Import and Export feature into your Spryker project.
-last_updated: Dec 8, 2026
+last_updated: Dec 15, 2026
 template: feature-integration-guide-template
 ---
 
@@ -39,7 +39,11 @@ Make sure the following modules have been installed:
 
 ### 2) Set up configuration
 
-A new company gets the company roles that `CustomerExperienceManagementConfig::getPredefinedCompanyRoles()` returns. By default, this is the default role `Administrator` without permissions, as in `CompanyRoleConfig::getPredefinedCompanyRoles()` of the `CompanyRole` module. A permission key that is not registered in the shop is skipped. When the project defines more predefined roles for the Back Office, define the same roles for the import:
+A new company gets the predefined company roles that `CompanyRoleFacade::getPredefinedCompanyRoles()` returns, which are the roles of `CompanyRoleConfig::getPredefinedCompanyRoles()`. These are the same roles with the same permissions that a company created in the Back Office gets, so no configuration is needed for them. A permission key that is not registered in the shop is skipped.
+
+Each import job chooses which of these roles it creates for new companies in the **Company Roles and Permissions** section of its **Options** tab. A job created without this option, for example a job of `import_job.csv` without a `configuration` value, creates all predefined roles.
+
+Only when imported companies need other roles than companies created in the Back Office, override `getPredefinedCompanyRoles()`. When it returns at least one role, the import uses these roles instead of the roles of the `CompanyRole` module:
 
 **src/Pyz/Zed/CustomerExperienceManagement/CustomerExperienceManagementConfig.php**
 
@@ -55,36 +59,37 @@ use SprykerShop\Shared\CartPage\Plugin\AddCartItemPermissionPlugin;
 
 class CustomerExperienceManagementConfig extends SprykerFeatureCustomerExperienceManagementConfig
 {
-    protected const string BUYER_ROLE_NAME = 'Buyer';
-
-    /**
-     * @return array<string>
-     */
-    public function getAdminRolePermissionKeys(): array
-    {
-        return [
-            AddCompanyUserPermissionPlugin::KEY,
-        ];
-    }
-
     /**
      * @return array<\Generated\Shared\Transfer\CompanyRoleTransfer>
      */
     public function getPredefinedCompanyRoles(): array
     {
-        $companyRoleTransfers = parent::getPredefinedCompanyRoles();
-        $companyRoleTransfers[] = (new CompanyRoleTransfer())
-            ->setName(static::BUYER_ROLE_NAME)
-            ->setPermissionCollection($this->createPermissionCollectionFromPermissionKeys([AddCartItemPermissionPlugin::KEY]));
-
-        return $companyRoleTransfers;
+        return [
+            (new CompanyRoleTransfer())
+                ->setName('Administrator')
+                ->setIsDefault(true)
+                ->setPermissionCollection($this->createPermissionCollectionFromPermissionKeys([AddCompanyUserPermissionPlugin::KEY])),
+            (new CompanyRoleTransfer())
+                ->setName('Buyer')
+                ->setPermissionCollection($this->createPermissionCollectionFromPermissionKeys([AddCartItemPermissionPlugin::KEY])),
+        ];
     }
 }
 ```
 
 {% info_block warningBox "Verification" %}
 
-Import a file with a new company and make sure that, in the Back Office, **Customers&nbsp;> Company Roles** lists the configured roles for the company.
+1. In the Back Office, go to **Import&nbsp;& Export&nbsp;> Import** and click **Create Import Job**.
+2. Select the *company-business-unit-csv-import* type and open the **Options** tab.
+    Make sure that **Roles to create for new companies** lists the predefined company roles, all of them selected.
+3. Create the job and import a file with a new company.
+    Make sure that, in **Customers&nbsp;> Company Roles**, the company has the selected roles.
+
+{% endinfo_block %}
+
+{% info_block warningBox "Keep the default role selected" %}
+
+When a job doesn't select the default role, its new companies have no default role, and a company user that is created without a role gets no role. For details, see [Company roles of new companies](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview.html#company-roles-of-new-companies).
 
 {% endinfo_block %}
 
@@ -131,6 +136,9 @@ Make sure the following transfer objects exist:
 | ImportStepResponse | class | created | src/Generated/Shared/Transfer/ImportStepResponseTransfer |
 | ImportStepError | class | created | src/Generated/Shared/Transfer/ImportStepErrorTransfer |
 | ImportPublishEvent | class | created | src/Generated/Shared/Transfer/ImportPublishEventTransfer |
+| DataExchangeStepConfigurationCollection | class | created | src/Generated/Shared/Transfer/DataExchangeStepConfigurationCollectionTransfer |
+| DataExchangeStepConfiguration | class | created | src/Generated/Shared/Transfer/DataExchangeStepConfigurationTransfer |
+| DataExchangeStepConfigurationOption | class | created | src/Generated/Shared/Transfer/DataExchangeStepConfigurationOptionTransfer |
 
 {% endinfo_block %}
 

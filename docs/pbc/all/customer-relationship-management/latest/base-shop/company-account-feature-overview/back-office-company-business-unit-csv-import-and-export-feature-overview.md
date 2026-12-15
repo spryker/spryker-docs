@@ -1,7 +1,7 @@
 ---
 title: Back Office company business unit CSV import and export feature overview
 description: Import and export companies with their business unit trees, addresses, and address labels in bulk through the Back Office using CSV files with one row per business unit.
-last_updated: Dec 8, 2026
+last_updated: Dec 15, 2026
 template: concept-topic-template
 ---
 
@@ -14,7 +14,7 @@ For the import and export workflow, the template download, and the error handlin
 | DATA | IMPORT | EXPORT | SCOPE |
 | --- | --- | --- | --- |
 | Companies | Yes | Yes | Company code, name, status, and the active flag |
-| Company roles | Created | No | The predefined roles of the import configuration, created for every new company |
+| Company roles | Created | No | The predefined company roles that the import job selects, created for every new company |
 | Business units | Yes | Yes | Business unit code, name, parent business unit, email, phone, external URL, IBAN, BIC |
 | Business unit addresses | Yes | Yes | Address code, country, street, number, addition, zip code, city, comment, as many addresses per business unit as the file has address column groups |
 | Address labels | Yes | Yes | Existing label names per address |
@@ -81,9 +81,25 @@ The header of the file is validated once before the first batch, as for every Da
 
 ## Import steps
 
-The job type runs three steps per batch of rows. The validation step applies the rules above and keeps the rejected rows from the other steps. The company and business unit step writes the company of each row and then the business unit, directly and without the company facades, as the company data import of a deployment does. A new company gets the predefined company roles of `CustomerExperienceManagementConfig::getPredefinedCompanyRoles()` with their permissions, so the roles do not depend on the Back Office plugins of the company form. The address step then writes the addresses, links them to the business unit, and sets their labels.
+The job type runs three steps per batch of rows. The validation step applies the rules above and keeps the rejected rows from the other steps. The company and business unit step writes the company of each row and then the business unit, directly and without the company facades, as the company data import of a deployment does. A new company gets the company roles that the job selects, with their permissions, so the roles do not depend on the Back Office plugins of the company form. For details, see [Company roles of new companies](#company-roles-of-new-companies). The address step then writes the addresses, links them to the business unit, and sets their labels.
 
 The Back Office plugins of the company form do not run: no default business unit is created for a new company, and no email is sent when the status of a company changes. The step collects the `Entity.spy_company.create` and `Entity.spy_company.update` events of the companies it creates or changes, and the engine triggers them after the batch.
+
+## Company roles of new companies
+
+A new company gets the same predefined company roles with the same permissions as a company created in the Back Office: the roles of `CompanyRoleConfig::getPredefinedCompanyRoles()`. A project can define other roles for imported companies in `CustomerExperienceManagementConfig::getPredefinedCompanyRoles()`.
+
+When you create an import job of this type, the **Options** tab shows the **Company Roles and Permissions** section. In **Roles to create for new companies**, select the roles that the job creates for every new company. All predefined roles are selected by default, and at least one role is required. The selection is stored on the job and can't be changed afterward. The job page and the run details show the selected roles.
+
+The selection applies only to companies that the job creates. Existing companies keep their roles, even when a file updates them.
+
+A job without the option, such as a job created before the option existed or a job of `import_job.csv` without a `configuration` value, creates all predefined roles, including the roles added later. When a selected role is renamed or removed in the configuration, the job skips it and shows it as *no longer available* on the job page.
+
+{% info_block warningBox "Keep the default role selected" %}
+
+When a job doesn't select the default role, its new companies have no default role. A company user that is then created without a role gets no role. To keep a default role for every new company, keep the default role, *Administrator* by default, selected.
+
+{% endinfo_block %}
 
 ## Export
 

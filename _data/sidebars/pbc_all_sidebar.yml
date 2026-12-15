@@ -13,6 +13,8 @@ entries:
             url: /docs/pbc/all/ai-commerce/latest/visual-add-to-cart.html
           - title: Back Office Assistant
             url: /docs/pbc/all/ai-commerce/latest/backoffice-assistant.html
+          - title: Storefront Assistant
+            url: /docs/pbc/all/ai-commerce/latest/storefront-assistant.html
           - title: Search by Image
             url: /docs/pbc/all/ai-commerce/latest/search-by-image.html
           - title: Smart PIM
@@ -55,6 +57,8 @@ entries:
                     url: /docs/pbc/all/back-office/base-shop/install-and-upgrade/upgrade-the-chart-module.html
                   - title: Upgrade the Back Office to Bootstrap 5
                     url: /docs/pbc/all/back-office/base-shop/install-and-upgrade/upgrade-the-back-office-to-bootstrap-5.html
+                  - title: Upgrade the Back Office rich-text editor to Tiptap
+                    url: /docs/pbc/all/back-office/base-shop/install-and-upgrade/upgrade-the-back-office-rich-text-editor-to-tiptap.html
                   - title: Install Back Office accessibility improvements
                     url: /docs/pbc/all/back-office/base-shop/install-and-upgrade/install-back-office-accessibility-improvements.html
                   - title: Install Back Office dropdown navigation
@@ -915,6 +919,8 @@ entries:
                         url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature.html
                       - title: Company Account
                         url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html
+                      - title: Back Office Company Business Unit CSV Import and Export
+                        url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-back-office-company-business-unit-csv-import-and-export-feature.html
                       - title: Company Account + Order Management
                         url: /docs/pbc/all/customer-relationship-management/base-shop/install-and-upgrade/install-features/install-the-company-account-order-management-feature.html
                       - title: Company Account + Merchant B2B Contract Requests
@@ -979,6 +985,8 @@ entries:
                 nested:
                   - title: Business on Behalf
                     url: /docs/pbc/all/customer-relationship-management/base-shop/company-account-feature-overview/business-on-behalf-overview.html
+                  - title: Back Office company business unit CSV import and export
+                    url: /docs/pbc/all/customer-relationship-management/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview.html
                   - title: Business Units
                     url: /docs/pbc/all/customer-relationship-management/base-shop/company-account-feature-overview/business-units-overview.html
                   - title: Company Accounts
@@ -1143,6 +1151,8 @@ entries:
                     url: /docs/pbc/all/customer-relationship-management/base-shop/import-and-export-data/file-details-customer-group-to-company-business-unit.csv.html
                   - title: customer_group_to_customer.csv
                     url: /docs/pbc/all/customer-relationship-management/base-shop/import-and-export-data/file-details-customer-group-to-customer.csv.html
+                  - title: customer_group_to_product_list.csv
+                    url: /docs/pbc/all/customer-relationship-management/base-shop/import-and-export-data/file-details-customer-group-to-product-list.csv.html
                   - title: Import file details - customer.csv
                     url: /docs/pbc/all/customer-relationship-management/base-shop/import-file-details-customer.csv.html
 
@@ -1153,6 +1163,16 @@ entries:
 
       - title: Data Exchange
         url: /docs/pbc/all/data-exchange/data-exchange.html
+        nested:
+          - title: Data Exchange Jobs
+            url: /docs/pbc/all/data-exchange/data-exchange-jobs/data-exchange-jobs-feature-overview.html
+            nested:
+              - title: Install the Data Exchange Jobs feature
+                url: /docs/pbc/all/data-exchange/data-exchange-jobs/install/install-the-data-exchange-jobs-feature.html
+              - title: Tutorials and HowTos
+                nested:
+                  - title: Add a custom data type to Data Exchange Jobs
+                    url: /docs/pbc/all/data-exchange/data-exchange-jobs/tutorials-and-howtos/add-a-custom-data-type-to-data-exchange-jobs.html
 
       - title: Discount Management
         url: /docs/pbc/all/discount-management/discount-management.html
@@ -1313,6 +1333,23 @@ entries:
         nested:
           - title: Install the Mailing and Notifications feature
             url: /docs/pbc/all/emails/install-the-mailing-and-notifications-feature.html
+          - title: Email Template Management
+            url: /docs/pbc/all/emails/email-template-management-feature-overview.html
+            nested:
+              - title: Install the Email Template Management feature
+                url: /docs/pbc/all/emails/install-the-email-template-management-feature.html
+              - title: Manage in the Back Office
+                nested:
+                  - title: Edit email templates
+                    url: /docs/pbc/all/emails/manage-in-the-back-office/edit-email-templates.html
+                  - title: Design emails in the visual builder
+                    url: /docs/pbc/all/emails/manage-in-the-back-office/design-emails-in-the-visual-builder.html
+                  - title: Manage recipient groups
+                    url: /docs/pbc/all/emails/manage-in-the-back-office/manage-recipient-groups.html
+              - title: Extend Email Template Management
+                url: /docs/pbc/all/emails/extend-email-template-management.html
+              - title: Extend the visual email builder
+                url: /docs/pbc/all/emails/extend-the-visual-email-builder.html
           - title: "HowTo: Create and register a MailTypePlugin"
             url: /docs/pbc/all/emails/howto-create-and-register-a-mailtypeplugin.html
           - title: "HowTo: Create and register a mail provider"
@@ -1376,6 +1413,14 @@ entries:
                 url: /docs/pbc/all/identity-access-management/install-and-upgrade/install-the-customer-account-management-glue-api.html
               - title: Install Microsoft Azure Active Directory
                 url: /docs/pbc/all/identity-access-management/install-and-upgrade/install-microsoft-azure-active-directory.html
+              - title: Install the CAPTCHA feature
+                url: /docs/pbc/all/identity-access-management/install-and-upgrade/install-the-captcha-feature.html
+              - title: Install ALTCHA
+                url: /docs/pbc/all/identity-access-management/install-and-upgrade/install-altcha.html
+              - title: Install Google reCAPTCHA
+                url: /docs/pbc/all/identity-access-management/install-and-upgrade/install-google-recaptcha.html
+              - title: Install the login brute-force protection
+                url: /docs/pbc/all/identity-access-management/install-and-upgrade/install-the-login-brute-force-protection.html
               - title: Upgrade the Oauth module
                 url: /docs/pbc/all/identity-access-management/install-and-upgrade/upgrade-the-oauth-module.html
               - title: Upgrade the OauthCompanyUser module
@@ -1423,6 +1468,8 @@ entries:
             nested:
               - title: Install Federated Authentication
                 url: /docs/pbc/all/oauth/latest/install-and-upgrade/install-federated-authentication.html
+              - title: Install SSO for the Storefront API and Backend API
+                url: /docs/pbc/all/oauth/latest/install-and-upgrade/install-federated-authentication-for-the-storefront-and-backend-api.html
           - title: Storefront account bootstrapping
             url: /docs/pbc/all/oauth/latest/storefront-account-bootstrapping.html
           - title: Multi-Factor Authentication with SSO
@@ -1431,6 +1478,14 @@ entries:
             url: /docs/pbc/all/oauth/latest/install-and-upgrade/add-an-oauth-provider.html
           - title: Set up Keycloak for local development
             url: /docs/pbc/all/oauth/latest/install-and-upgrade/set-up-keycloak-for-local-development.html
+          - title: SSO for the Storefront API and Backend API
+            url: /docs/pbc/all/oauth/latest/federated-authentication-for-the-storefront-and-backend-api.html
+          - title: Extend SSO for the Storefront API and Backend API
+            url: /docs/pbc/all/oauth/latest/extend-federated-authentication-for-the-storefront-and-backend-api.html
+          - title: Manage using Glue API
+            nested:
+              - title: Authenticate with an identity provider
+                url: /docs/pbc/all/oauth/latest/manage-using-glue-api/glue-api-authenticate-with-an-identity-provider.html
 
       - title: Merchant Management
         url: /docs/pbc/all/merchant-management/merchant-management.html
@@ -1730,6 +1785,8 @@ entries:
 
       - title: Miscellaneous
         nested:
+          - title: Back Office Glossary CSV Import and Export
+            url: /docs/pbc/all/miscellaneous/back-office-glossary-csv-import-and-export-feature-overview.html
           - title: Spryker Core feature overview
             url: /docs/pbc/all/miscellaneous/spryker-core-feature-overview/spryker-core-feature-overview.html
             nested:
@@ -1752,6 +1809,8 @@ entries:
             nested:
               - title: Install features
                 nested:
+                  - title: Back Office Glossary CSV Import and Export
+                    url: /docs/pbc/all/miscellaneous/install-and-upgrade/install-features/install-the-back-office-glossary-csv-import-and-export-feature.html
                   - title: Permissions
                     url: /docs/pbc/all/miscellaneous/install-and-upgrade/install-features/install-the-permissions-feature.html
                   - title: Queue Data Import
@@ -1926,9 +1985,6 @@ entries:
                     url: /docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/mindlab.html
                   - title: Search Statistics
                     url: /docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/search-statistics.html
-                    nested:
-                      - title: Install Search Statistics
-                        url: /docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/install-search-statistics.html
                   - title: Google Analytics Event Tracking
                     url: /docs/pbc/all/miscellaneous/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html
                     nested:
@@ -2980,6 +3036,11 @@ entries:
         nested:
           - title: Back Office Product CSV Import and Export
             url: /docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html
+          - title: Customer Item Numbers
+            url: /docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview.html
+            nested:
+              - title: Manage customer item numbers in the Back Office
+                url: /docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers.html
           - title: Products Backend API
             url: /docs/pbc/all/product-experience-management/latest/products-backend-api.html
             nested:
@@ -2987,8 +3048,12 @@ entries:
                 url: /docs/pbc/all/product-experience-management/latest/glue-api-manage-products.html
           - title: Install the Back Office Product CSV Import and Export feature
             url: /docs/pbc/all/product-experience-management/latest/install/install-the-back-office-product-csv-import-and-export-feature.html
+          - title: Upgrade the ProductExperienceManagement module
+            url: /docs/pbc/all/product-experience-management/latest/install/upgrade-the-productexperiencemanagement-module.html
           - title: Install the Products Backend API
             url: /docs/pbc/all/product-experience-management/latest/install/install-the-products-backend-api.html
+          - title: Install the Customer Item Numbers feature
+            url: /docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature.html
           - title: Install the Product Attribute Visibility feature
             url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-product-attribute-visibility-feature.html
 
@@ -3021,6 +3086,8 @@ entries:
 
                   - title: Alternative Products
                     url: /docs/pbc/all/product-information-management/base-shop/feature-overviews/alternative-products-feature-overview.html
+                  - title: Back Office Category CSV Import and Export
+                    url: /docs/pbc/all/product-information-management/base-shop/feature-overviews/back-office-category-csv-import-and-export-feature-overview.html
                   - title: Catalog feature overview
                     url: /docs/pbc/all/product-information-management/base-shop/feature-overviews/catalog-feature-overview.html
                   - title: Category Management
@@ -3072,6 +3139,8 @@ entries:
                         url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-approval-process-shipment-feature.html
                       - title: Category Filters
                         url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-category-filters-feature.html
+                      - title: Back Office Category CSV Import and Export
+                        url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-back-office-category-csv-import-and-export-feature.html
                       - title: Category Image
                         url: /docs/pbc/all/product-information-management/base-shop/install-and-upgrade/install-features/install-the-category-image-feature.html
                       - title: Category Management
@@ -4027,8 +4096,6 @@ entries:
                     url: /docs/pbc/all/search/base-shop/tutorials-and-howtos/expand-search-data.html
                   - title: Facet filter overview and configuration
                     url: /docs/pbc/all/search/base-shop/tutorials-and-howtos/facet-filter-overview-and-configuration.html
-                  - title: "Tutorial: Integrate any search engine into a project"
-                    url: /docs/pbc/all/search/base-shop/tutorials-and-howtos/tutorial-integrate-any-search-engine-into-a-project.html
               - title: Third-party integrations
                 nested:
                 - title: Algolia

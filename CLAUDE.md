@@ -7,6 +7,26 @@ This file contains important instructions for working with the Spryker documenta
 - Documentation pages are in `docs` folder
 - Sidebar of documentation is in `_data/sidebars` folder
 
+## npm Commands
+
+Run these commands from the repository root. Install dependencies once with `npm install`.
+
+| Command | Description |
+|---------|-------------|
+| `npm run lint:md` | Runs markdownlint-cli2 on `docs/**/*.md` and `_includes/pbc/**/*.md`. Uses the same file set as the `mdlint` CI check. |
+| `npm run lint:md:fix` | Same as `lint:md`, but also applies automatic fixes. Rules that need manual fixes (heading levels, code fence languages, alt text, bare links) are still reported. |
+| `npm run docs:serve` | Serves the full site locally in Docker at `http://localhost:4000`. |
+| `npm run docs:serve -- <section> [<section> ...]` | Serves only the listed sections of `docs/`. Available sections: `about`, `ca`, `dg`, `integrations`, `pbc`. |
+
+Notes:
+
+- The `--` before the section names is required. Without it, npm does not pass the names to the script and the full site is built.
+- `docs:serve` runs `_scripts/serve-docs.js`. The script generates `_config_dev.yml` (ignored by Git, never edit or commit it), clears `_site` when the selection changes, and starts Jekyll through `docker compose run`.
+- Links to excluded sections return 404 locally. Changes in `_data/` (sidebars) are not detected while the server runs, so restart the command.
+- Do not run `docker compose up` and `npm run docs:serve` at the same time. Both use ports 4000 and 35729.
+- To lint a single file, run `npx markdownlint-cli2 path/to/file.md`. Arguments passed to `npm run lint:md` are added to the default patterns and do not limit the run.
+- For a docs change that affects rendering, preview only the section you changed, for example `npm run docs:serve -- pbc`.
+
 ## Documentation Standards
 
 Follow documentation Standards to ensure content is high-quality and consistent with Spryker documentation standards.
@@ -110,6 +130,36 @@ Analyze the overall tone to align with technical documentation styles (Google De
 - **info_block usage:** Use callouts sparingly. If a callout's content duplicates the surrounding body text, merge it into the body instead of boxing it separately. Match the severity to the actual risk — do not use `errorBox` for a low-risk or already-enforced condition; use `warningBox` or `infoBox` instead.
 - Ensure output renders correctly in Jekyll but remains readable in raw Markdown
 
+### Tables
+
+The site renders tables with fewer than three columns at 50% width, and long words and code names break mid-word in tables of any width. Wrap every Markdown table on a new or edited page in `<div class="width-100">`, whatever its column count, with a blank line after the opening tag and before the closing tag. One `<div>` per table; do not wrap several tables or surrounding prose in one `<div>`. Do not wrap tables on pages you do not otherwise change.
+
+```markdown
+<div class="width-100">
+
+| PLUGIN | DESCRIPTION |
+|--------|-------------|
+| `NavigationToolSetPlugin` | Provides tools for resolving Back Office navigation paths. |
+
+</div>
+```
+
+Do not edit global files (`css/`, `js/`, `_layouts/`) for the look of a single page. Use an existing class from `css/pages/_content.scss`.
+
+### Code blocks
+
+The site wraps long lines in code blocks. To keep each source line on one line and make the block scroll horizontally, add this block on the page, directly after the front matter:
+
+```html
+<style>
+  .post-content pre {
+    white-space: pre;
+    word-break: normal;
+    overflow-x: auto;
+  }
+</style>
+```
+
 ### Presenting Suggestions
 
 Present all suggestions in a numbered list. Each item must have:
@@ -190,10 +240,12 @@ vale --minAlertLevel=error path/to/file.md
 
 **Markdownlint (markdown syntax):**
 ```bash
-markdownlint-cli2 path/to/file.md
+npx markdownlint-cli2 path/to/file.md
 ```
 
-**Installation:** If vale or markdownlint-cli2 are not installed, install them according to the OS requirements.
+To lint the whole repository the same way CI does, run `npm run lint:md`. See [npm Commands](#npm-commands).
+
+**Installation:** If vale is not installed, install it according to the OS requirements. markdownlint-cli2 is installed by `npm install`.
 
 3. Validate with Documentation Standards
     - internal links format

@@ -1,8 +1,8 @@
 ---
-title: Connecting to AWS Console and CLI with an IAM user
+title: Connect to AWS Console and CLI with an IAM user
 description: Learn how to access the AWS Management Console and set up AWS CLI access with MFA as an IAM user.
 template: howto-guide-template
-last_updated: Jul 16, 2026
+last_updated: Nov 30, 2026
 redirect_from:
   - /docs/accessing-aws-management-console
   - /docs/en/accessing-aws-management-console
@@ -12,6 +12,13 @@ redirect_from:
   - /docs/cloud/dev/spryker-cloud-commerce-os/security/generating-access-keys.html
   - /docs/ca/dev/access/access-the-aws-management-console
   - /docs/ca/dev/access/access-the-aws-management-console.html
+related:
+  - title: Connecting the Docker SDK
+    link: docs/ca/dev/connecting-the-docker-sdk.html
+  - title: Connect to AWS CLI with an SSO user
+    link: docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html
+  - title: AWS permissions
+    link: docs/ca/dev/access/aws-permissions.html
 ---
 
 This document describes how to access the AWS Management Console and configure AWS CLI access as an IAM user with Multi-Factor Authentication (MFA) enforced.
@@ -174,9 +181,3 @@ You can now use the AWS CLI to access your environment:
 ```bash
 aws ec2 describe-instances
 ```
-
-## Next steps
-
-- [Connecting the Docker SDK](/docs/ca/dev/connecting-the-docker-sdk.html)
-- [Connecting to AWS CLI with an SSO user](/docs/ca/dev/access/connecting-to-aws-cli-with-an-sso-user.html)
-- [AWS permissions](/docs/ca/dev/access/aws-permissions.html)

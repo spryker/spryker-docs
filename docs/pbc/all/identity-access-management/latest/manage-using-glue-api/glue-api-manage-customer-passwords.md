@@ -1,7 +1,7 @@
 ---
 title: "Glue API: Manage customer passwords"
 description: Learn how you can manage, change and reset customer passwords via the Spryker Glue API
-last_updated: July 30, 2026
+last_updated: Dec 7, 2026
 template: glue-api-storefront-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/managing-customer-passwords
 originalArticleId: 51bec82b-e9f6-4c92-a87d-4f609d8176e8
@@ -122,6 +122,8 @@ Request sample: request a password reset key
 
 If the request is successful, the endpoint returns the `204 No Content` status code and the key is sent to the customer's email address.
 
+The number of password reset requests per email address is limited. If the limit is reached, the endpoint returns the `429 Too Many Requests` status code with the `428` error code, and no email is sent. For the default limit and how to change it, see [Password Management overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/password-management-overview.html#request-limits).
+
 ### 2. Set a new password
 
 To set a new password, send the request:
@@ -180,10 +182,7 @@ If the password reset is successful, the endpoint returns the `204 No Content` s
 | 415 | Password Reset Key is invalid. |
 | 420 | The password character set is invalid.  |
 | 422 | `newPassword` and `confirmPassword` values are not identical.  |
+| 428 | Too many password reset requests for the email address. Try again after the counting window of the request limit ends. |
 | 901 | `newPassword` and `confirmPassword` are not specified; or the password length is invalid (it should be from 8 to 64 characters). |
 
 To view generic errors that originate from the Glue Application, see [Reference information: GlueApplication errors](/docs/integrations/spryker-api/storefront-api/api-references/reference-information-storefront-application-errors.html).
-
-## Next steps
-
-[Authenticate as a customer](/docs/pbc/all/identity-access-management/latest/manage-using-glue-api/glue-api-manage-customer-passwords.html)

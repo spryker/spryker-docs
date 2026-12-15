@@ -1,7 +1,7 @@
 ---
 title: Edit product lists
 description: Learn how to edit product lists directly in the Spryker Cloud Commerce OS Back Office.
-last_updated: June 22, 2022
+last_updated: Dec 8, 2026
 template: back-office-user-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/managing-product-lists
 originalArticleId: 18628b05-d26f-469a-a201-d74c1a235cf8
@@ -82,6 +82,12 @@ If products are already assigned to a list, and you import products, the existin
     The page refreshes with a success message displayed. The list is displayed in the **Products in the list** subtab.
 
 
+
+## Check where a product list is used
+
+On the **Edit Product List: {product list ID}** page, click the **Used By** tab. The tab lists the entities that use the product list, for example, configurable bundles, merchant relationships, and, with the B2B Customer Groups feature, customer groups. To open the edit page of an entity, click **Edit** next to it. For a customer group, this opens its **Manage Relations** tab, where you can remove the product list from the group.
+
+A product list that is assigned to a customer group cannot be deleted. The page shows one error message for each customer group, up to 10 groups. The **Used By** tab lists all of them. Remove the product list from these groups first, as described in [Manage customer groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups.html#edit-a-customer-group).
 
 ## Export a product list
 

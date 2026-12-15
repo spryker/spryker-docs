@@ -1021,7 +1021,6 @@ Make sure that, in the database, the configured data has been added to the `spy_
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
 | ProductMeasurementUnitWidgetPlugin | Enables customers to select sales units for the product when adding to cart. |  | SprykerShop\Yves\ProductMeasurementUnitWidget\Plugin\ProductDetailPage |
-|QuantitySalesUnitWidgetPlugin|Displays selected sales unit information for products on the cart overview page.||SprykerShop\Yves\ProductMeasurementUnitWidget\Plugin\CartPage|
 
 
 **src/Pyz/Yves/ShopApplication/ShopApplicationDependencyProvider.php**
@@ -1069,6 +1068,5 @@ Make sure the following widgets have registered:
 | MODULE | TEST |
 | --- | --- |
 | ProductMeasurementUnitWidgetPlugin | On the product details page, add a product with sales unit to cart. |
-| QuantitySalesUnitWidgetPlugin | On cart overview page, make sure sales units are displayed.  |
 
 {% endinfo_block %}

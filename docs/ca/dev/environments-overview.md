@@ -2,10 +2,12 @@
 title: Environments overview
 description: Learn about the development, staging, and production environments of the Spryker Cloud Commerce OS
 template: concept-topic-template
+last_updated: Nov 30, 2026
 redirect_from:
   - /docs/cloud/dev/spryker-cloud-commerce-os/environments-overview.html
-last_updated: Jun 8, 2023
-  - /docs/cloud/dev/spryker-cloud-commerce-os/environments-overview.html
+related:
+  - title: Connect to AWS Console and CLI with an IAM user
+    link: docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html
 ---
 
 This document describes the environment types shipped with Spryker and the best ways to use them. Knowing the purpose of the environments and working with them as intended can help you build more solid and performant projects.
@@ -47,7 +49,3 @@ Production environments also offer zero-downtime deployments of Spryker services
 Before you deploy to PROD, make sure the changes were deployed and tested in your DEV and STAGE environments. We highly recommend testing every data load and import, as well as any integrations on your STAGE.
 
 {% endinfo_block %}
-
-## Next step
-
-[Connecting to AWS Console and CLI with an IAM user](/docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html)

@@ -1,7 +1,7 @@
 ---
 title: Integrate API Platform security
 description: This document describes how to set up authentication and authorization for API Platform in your Spryker application.
-last_updated: Sep 16, 2026
+last_updated: Dec 9, 2026
 template: howto-guide-template
 related:
   - title: Security
@@ -167,6 +167,12 @@ Use the same configuration as above.
 | `customAuthenticators([OauthAuthenticator::class])` | Registers the Spryker OAuth authenticator that validates Bearer tokens using the local OAuth infrastructure. |
 | `entryPoint(GlueAuthenticationEntryPoint::class)` | Returns the standard `403` `Missing access token.` error when an unauthenticated request hits a protected resource. |
 | `accessControl()->roles(['PUBLIC_ACCESS'])` | Grants public access to all paths by default. Individual resources opt in to authentication using `security` expressions. |
+
+{% info_block warningBox "Path rules protect URLs, not data" %}
+
+An `accessControl()` rule matches the path of the request. It does not protect a resource that a client receives through `?include=` on a resource with another path. Protect the data with a `security` expression on the resource, and check the includes that return it as described in [Security of included resources](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#security-of-included-resources).
+
+{% endinfo_block %}
 
 ## 3. Add security expressions to resources
 

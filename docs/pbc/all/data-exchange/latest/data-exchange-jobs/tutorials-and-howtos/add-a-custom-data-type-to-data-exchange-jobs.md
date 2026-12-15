@@ -1,7 +1,7 @@
 ---
 title: Add a custom data type to Data Exchange Jobs
 description: Learn how to import and export your own data with Data Exchange Jobs by implementing a schema plugin for the DataExchange engine.
-last_updated: Dec 8, 2026
+last_updated: Dec 15, 2026
 template: howto-guide-template
 ---
 
@@ -139,7 +139,7 @@ An import step implements `ImportStepInterface`: `executeBatch()` receives every
 | `ImportStepErrorTransfer` (`csvRowNumber`, `errorMessage`) | Reports that a row failed. The engine stores the error with the row number and counts the row as failed. |
 | `ImportPublishEventTransfer` (`eventName`, `entityId`) | Asks the engine to trigger a publish event for an entity after the current batch has passed through every step. |
 
-`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number in the file, and each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none. Placeholder values in the system property names are lowercase, with `-` replaced by `_`: the header `Name (de_DE)` reaches the step as `name.de_de`.
+`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number: row 1 is the first record after the header row, blank records after the header are counted, and a quoted value that spans several lines is one row. Each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none. Placeholder values in the system property names are lowercase, with `-` replaced by `_`: the header `Name (de_DE)` reaches the step as `name.de_de`.
 
 **src/Pyz/Zed/CustomerDataExchange/Business/ImportStep/CustomerCsvImportStep.php**
 

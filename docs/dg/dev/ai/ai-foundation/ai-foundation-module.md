@@ -518,7 +518,7 @@ composer require spryker/ai-foundation:"^0.11.0" --update-with-dependencies
 ```
 
 - If your project uses `spryker-feature/ai-commerce`, update it in the same command to a version that requires `spryker/ai-foundation` `^0.11.0`.
-- If the `composer.json` file of your project requires `neuron-core/neuron-ai`, change the constraint to `^4.1.34`.
+- If the `composer.json` file of your project requires `neuron-core/neuron-ai`, add `neuron-core/neuron-ai:"^4.1.34"` to the same command. The `--update-with-dependencies` option does not update packages that your project requires directly.
 - AiFoundation now requires `spryker/guzzle`, because NeuronAI 4.x does not install Guzzle. Composer installs it automatically.
 
 ### Adjust project customizations
@@ -529,7 +529,8 @@ Tool plugins, tool set plugins, and calls of `AiFoundationFacade` and `AiFoundat
 
 | CUSTOMIZATION | REQUIRED CHANGE |
 |---|---|
-| A class extends `NeuronVendorAiAdapter` from the Client or Zed layer | Adjust the overridden protected methods to the new signatures. Tool calls are now `NeuronAI\Tools\ToolCall` objects, and the methods that run tools get the `$neuronTools` argument. The methods `setToolsToProvider()` and `setToolResult()` are removed. Use `getNeuronTools()` to get the tools, and `ToolCall::setResult()` to set a tool result. |
+| A class extends `NeuronVendorAiAdapter` from the Client or Zed layer | Adjust the overridden protected methods to the new signatures. Tool calls are now `NeuronAI\Tools\ToolCall` objects, and the methods that run tools get the `$neuronTools` argument. The methods `setToolsToProvider()` and `setToolResult()` are removed. Use `getNeuronTools()` to get the tools, and `ToolCall::setResult()` to set a tool result. The provider methods `chat()` and `structured()` now return a `NeuronAI\Providers\ProviderResponse` object, and the generator of `stream()` returns one when it ends. Call `message()` on it to get the message. |
+| A class extends `NeuronAiToolMapper`, `ClientNeuronAiToolMapper`, or the Zed `NeuronAiMessageMapper` | Create tools with `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\Tool\CallableTool` instead of `NeuronAI\Tools\Tool` and `setCallable()`. To read the tool calls of a message, use `getToolCalls()` instead of `getTools()`. |
 | A class implements `ChatHistoryResolverInterface` | Return `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\ChatHistory\ChatHistoryInterface` from `resolve()`. |
 | A class extends `DbChatHistory` or `GatewayChatHistory` | Adjust it to the new parent class, `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\ChatHistory\AbstractChatHistory`. NeuronAI methods such as `trimHistory()`, `onTrimHistory()`, and `getLastMessage()` are no longer available. |
 | A class extends or creates `DbChatHistory`, `GatewayChatHistory`, `DbChatHistoryResolver`, or `GatewayChatHistoryFactory` | Pass the new required constructor parameters `NeuronAI\Chat\History\HistoryTrimmerInterface $historyTrimmer` and `NeuronAI\Chat\Messages\MessageDeserializer $messageDeserializer`. They come before the optional parameters. |
@@ -546,6 +547,14 @@ Conversations that version 0.10.x saved stay readable, so you do not need to mig
 ### Check token usage and costs
 
 For Anthropic and AWS Bedrock, the number of input tokens now includes the tokens that the provider reads from and writes to the prompt cache. If your requests use the prompt cache, the token numbers and the estimated costs in the [Audit Logs](/docs/dg/dev/ai/ai-foundation/ai-foundation-audit-logs.html) can increase after the upgrade.
+
+### Check changed behavior
+
+The following behavior changes without a change in your project code:
+
+- If an AI stream is interrupted, `streamPrompt()` returns `isSuccessful=false`. For details, see [Handle an interrupted stream](/docs/dg/dev/ai/ai-foundation/ai-foundation-stream-prompt.html#handle-an-interrupted-stream).
+- If the model sends invalid JSON in the tool arguments, the prompt returns an error. Earlier versions ran the tool with empty arguments.
+- If a conversation is longer than the context window, the history can keep fewer messages than before. For details, see [Context window](/docs/dg/dev/ai/ai-foundation/ai-foundation-conversation-history.html#context-window).
 
 ## About NeuronAI framework
 

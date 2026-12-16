@@ -61,6 +61,7 @@ The Back Office dashboard has been redesigned to give operators and business adm
 - Creates a more polished and credible experience for demos and stakeholder presentations
 
 **Documentation:**
+- [Upgrade the Chart module](/docs/pbc/all/back-office/latest/base-shop/install-and-upgrade/upgrade-the-chart-module)
 
 ### Customer item numbers: buyers search and order with their own item numbers {% include badge.html type="early-access" %}
 

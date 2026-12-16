@@ -172,7 +172,6 @@ Make sure that the following is true:
 
 - `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`.
 - `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is not `OauthConstants::ENCRYPTION_KEY`.
-- When you register `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin`, the feature refuses to issue tokens while its key pair or its refresh token encryption key is the key of `OauthConstants`.
 - Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. `authorization_endpoint` starts with the public address of the shop and has no port. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
 
 {% endinfo_block %}
@@ -471,7 +470,6 @@ Enable the following behaviors by registering the plugins:
 | AgenticCommerceCompanyScopeProviderPlugin | Declares the scope `company:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceCartScopeProviderPlugin | Declares the scopes `cart:read` and `cart:write`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceOrderScopeProviderPlugin | Declares the scope `order:read`. | | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
-| AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin | Refuses to issue tokens while the key pair or the refresh token encryption key of the feature equals the key of the Storefront OAuth setup. The demo shops do not add it, because they reuse the Storefront key pair and encryption key. | Keys of their own for the feature. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce |
 | AgenticCommerceBackendGatewayApplicationPlugin | Makes the consent of a call available to the Zed gateway. | Add it after `CurrencyBackendGatewayApplicationPlugin`. | SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\Application |
 | AgenticCommerceZedRequestMetaDataProviderPlugin | Sends the consent of a call with every Zed request. | | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |
 | AgenticCommerceActingCompanyUserZedRequestMetaDataProviderPlugin | Sends the company user of the Storefront session with every Zed request, so that a consent revocation records the company user who caused it. | Company Account | SprykerFeature\Client\AgenticCommerce\Plugin\ZedRequest |
@@ -645,7 +643,6 @@ use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\Agen
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceCustomerPrincipalResolverPlugin;
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceOrderScopeProviderPlugin;
 use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommercePrincipalScopeProviderPlugin;
-use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin;
 
 class AgenticCommerceDependencyProvider extends SprykerAgenticCommerceDependencyProvider
 {
@@ -671,16 +668,6 @@ class AgenticCommerceDependencyProvider extends SprykerAgenticCommerceDependency
             new AgenticCommerceCompanyScopeProviderPlugin(),
             new AgenticCommerceCartScopeProviderPlugin(),
             new AgenticCommerceOrderScopeProviderPlugin(),
-        ];
-    }
-
-    /**
-     * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceTokenPreIssuePluginInterface>
-     */
-    protected function getAgenticCommerceTokenPreIssuePlugins(): array
-    {
-        return [
-            new AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin(),
         ];
     }
 }

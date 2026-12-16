@@ -54,12 +54,12 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/s
 - [Storefront Assistant agents](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents)
 - [How document semantic search works](/docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search#how-document-semantic-search-works)
 
-### Storefront Visual Quick Order PDF support {% include badge.html type="early-access,feature" %}
+### Visual add to cart: PDF support {% include badge.html type="early-access,feature" %}
 
-Visual Quick Order now supports PDF uploads in addition to images. Buyers can upload order forms or requisition lists directly, including multi-page PDFs, and use the same flow to map items into the cart.
+Visual add to cart now supports PDF uploads in addition to images. On the Quick Order page, buyers can upload order forms or requisition lists, including multi-page PDFs, and use the same flow to add the recognized items to the cart.
 
 **Key capabilities:**
-- Upload PDF documents directly to Visual Quick Order
+- Upload PDF documents to Visual add to cart on the Quick Order page
 - Support for text-based and scanned PDFs
 - Read items across multiple pages and add them to the cart
 

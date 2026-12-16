@@ -1,7 +1,7 @@
 ---
 title: AI Foundation Audit Logs
 description: Track and audit AI interactions with the AiFoundation module audit logging feature, including estimated cost per interaction.
-last_updated: Dec 14, 2026
+last_updated: Dec 16, 2026
 keywords: audit, logging, ai, foundation, tracking, compliance, ai interactions, monitoring, cost estimation, ai pricing
 template: howto-guide-template
 label: early-access
@@ -196,11 +196,15 @@ You can optionally include a `"currency"` code per model entry, which is appende
 
 The module ships with default prices for common models. Verify these against current provider pricing before using them in production:
 
+<div class="width-100">
+
 | Provider | Default models included |
 |----------|------------------------|
 | OpenAI | `gpt-4.1`, `gpt-4.1-mini`, `gpt-4o`, `gpt-4o-mini`, `gpt-5-nano`, `gpt-6-luna`, `gpt-6.1-terra` |
 | Anthropic | `claude-opus-4`, `claude-sonnet-4-5`, `claude-haiku-4-5`, `claude-haiku-5-5` |
 | AWS Bedrock | `eu.anthropic.claude-sonnet-4-5-20250929-v1:0`, `eu.anthropic.claude-haiku-4-5-20251001-v1:0`, `eu.anthropic.claude-haiku-5-5` |
+
+</div>
 
 The list also has prices for models that AI Commerce features do not support, for example `gpt-5-nano`. With these prices, the Audit Logs show the cost of log entries that were created before you changed the model. For the supported models, see [Unsupported models](/docs/dg/dev/ai/ai-commerce/configure-multiple-ai-providers.html#unsupported-models).
 
@@ -210,11 +214,15 @@ Models not listed in the configuration are shown as **N/A** in the Audit Logs an
 
 By default, the module maps logged provider names to pricing tabs as follows:
 
+<div class="width-100">
+
 | Logged provider name | Pricing tab |
 |----------------------|-------------|
 | `openai` | `openai` |
 | `anthropic` | `anthropic` |
 | `bedrock` | `aws` |
+
+</div>
 
 To add pricing support for additional providers, override `getProviderPricingTabMap()` in `AiFoundationConfig`:
 
@@ -243,7 +251,7 @@ class AiFoundationConfig extends SprykerAiFoundationConfig
 
 {% info_block warningBox "Cost estimates" %}
 
-All cost figures displayed in the Audit Logs are **estimates** based on the token prices you configure. They may overestimate actual spend for non-Anthropic providers because cached input tokens, which are billed at a lower rate, are not reported separately by the AI library. Costs reflect the currently configured prices applied at display time — changing a price retroactively updates all historical rows.
+All cost figures displayed in the Audit Logs are **estimates** based on the token prices you configure. They can overestimate the actual spend because the module counts cached input tokens, which providers bill at a lower rate, as regular input tokens. Costs reflect the currently configured prices applied at display time — changing a price retroactively updates all historical rows.
 
 {% endinfo_block %}
 
@@ -256,6 +264,8 @@ All cost figures displayed in the Audit Logs are **estimates** based on the toke
 ### AiInteractionLog transfer properties
 
 Each logged AI interaction contains the following information:
+
+<div class="width-100">
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -273,6 +283,8 @@ Each logged AI interaction contains the following information:
 | `isSuccessful` | bool | Interaction success status |
 | `metadata` | string | JSON-encoded metadata |
 | `createdAt` | string | Timestamp (ISO 8601 format) |
+
+</div>
 
 ## Best practices
 

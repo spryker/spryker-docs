@@ -203,68 +203,6 @@ Spryker now provides a standardized set of eCommerce tracking events aligned wit
 **Documentation:**
 - [Google Analytics Event Tracking](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking) 
 
-## Efficient and Flexible Cloud Foundation
-
-### Faster application deployment pipelines {% include badge.html type="early-access,feature" %}
-
-We introduced Deployment Pipeline version 2 as an Early Access capability to help reduce deployment duration and improve deployment productivity. The update focuses on faster pipeline execution and better operational visibility.
-
-The new versions will be rolled out to your environments in December 2026 - January 2027.
-
-**Key capabilities:**
-- 30-40% Faster deployment pipeline execution through pipeline optimizations and parallelized steps
-- Improved deployment visibility, including failure notifications
-
-**Business benefits:**
-- Shortens deployment times and helps teams deliver changes faster
-- Improves awareness of deployment failures so teams can react sooner
-
-**Documentation & Releases:**
-- [Docker SDK - build process optimizations](https://github.com/spryker/docker-sdk/releases/tag/1.84.0)
-- [Deployment pipelines](/docs/ca/dev/configure-deployment-pipelines/deployment-pipelines)
-- [Configure deployment pipeline notifications](/docs/ca/dev/configure-deployment-pipelines/configure-deployment-pipeline-notifications)
-
-### Maintenance and service updates
-
-We delivered routine maintenance and service updates to keep the platform stable, secure, and ready for continued growth.
-
-**Key capabilities:**
-- Initial support of RabbitMQ 4.3 and 4.4 in Docker SDK
-- Update New Relic and Tideways agents and PHP extensions
-
-**Business benefits:**
-- Helps maintaining a secure and stable cloud environment
-
-**Releases:**
-- [Docker SDK Release](https://github.com/spryker/docker-sdk/releases/tag/1.84.0)
-- [PHP Images](/docs/about/all/releases/image-releases/spryker-php/release-notes-spryker-php-20261130)
-
-### Platform stability and performance improvements {% include badge.html type="improvement" %}
-
-We introduced a set of stability and performance improvements across queue and event processing, storage publishing, data imports, order management, and platform dependencies. The updates reduce operational overhead, improve processing efficiency for high-volume workload.
-
-**Key capabilities:**
-- Optimized event processing to reduce unnecessary worker overhead when event logging is disabled, and improved queue and message-processing efficiency for heavy workloads and high-volume operations
-- Improved OpenTelemetry behavior for long-running CLI processes, with better control of span-processing memory usage in queue workers, imports, and other long-running jobs
-- Modernized platform internals, including dependency cleanup and support for newer container standards
-- Reduced memory consumption during storage publishing by avoiding unnecessary full product-offer loading for event batches without relevant links, and by better-bounded category-to-product fan-out, while preserving cleanup behavior for stale storage entries
-- Better coordination between transaction commit and event publishing during data import, so events are not processed before database changes are committed, including when queue workers run alongside imports
-- Correct reservation recalculation per order item during bulk OMS processing, with reduced risk of long-running database locks during condition checks and improved checkout stability for large batches
-- More efficient product price imports through improved transaction handling, fewer repetitive lookups, and better handling of price store records during price changes
-- Reuse of the store-to-warehouse mapping during product stock imports instead of per-row reloading, reducing repeated database and PHP processing in multi-warehouse setups
-- Addressed a reliability gap in storage synchronization for query-container-based exporters, including better visibility into incomplete exports, safer handling guidance for tables with primary-key gaps, and a clearer fallback strategy
-
-**Business benefits:**
-- Reduces the risk of queue congestion, queue stalls, and platform slowdowns during heavy operations
-- Helps prevent failed checkouts caused by lock wait timeouts, reduces the risk of reservation drift
-- Improves publish-and-sync stability for large catalogs
-- Helps prevent out-of-memory failures
-- Speeds up large product price imports
-- Improves overall system efficiency, reliability, and dependency-related security transparency
-
-**Releases:**
-- [Update to latest code releases](https://api.release.spryker.com/release-history)
-
 ## Connected, and AI-Enabled Platform
 
 ### Temporary URLs for protected files {% include badge.html type="feature" %}
@@ -397,4 +335,65 @@ We introduced new AI compliance-focused capabilities for the Back Office and sho
 **Documentation:**
 - [AI Foundation audit logs](/docs/dg/dev/ai/ai-foundation/ai-foundation-audit-logs)
 
+## Efficient and Flexible Cloud Foundation
+
+### Faster application deployment pipelines {% include badge.html type="early-access,feature" %}
+
+We introduced Deployment Pipeline version 2 as an Early Access capability to help reduce deployment duration and improve deployment productivity. The update focuses on faster pipeline execution and better operational visibility.
+
+The new versions will be rolled out to your environments in December 2026 - January 2027.
+
+**Key capabilities:**
+- 30-40% Faster deployment pipeline execution through pipeline optimizations and parallelized steps
+- Improved deployment visibility, including failure notifications
+
+**Business benefits:**
+- Shortens deployment times and helps teams deliver changes faster
+- Improves awareness of deployment failures so teams can react sooner
+
+**Documentation & Releases:**
+- [Docker SDK - build process optimizations](https://github.com/spryker/docker-sdk/releases/tag/1.84.0)
+- [Deployment pipelines](/docs/ca/dev/configure-deployment-pipelines/deployment-pipelines)
+- [Configure deployment pipeline notifications](/docs/ca/dev/configure-deployment-pipelines/configure-deployment-pipeline-notifications)
+
+### Maintenance and service updates
+
+We delivered routine maintenance and service updates to keep the platform stable, secure, and ready for continued growth.
+
+**Key capabilities:**
+- Initial support of RabbitMQ 4.3 and 4.4 in Docker SDK
+- Update New Relic and Tideways agents and PHP extensions
+
+**Business benefits:**
+- Helps maintaining a secure and stable cloud environment
+
+**Releases:**
+- [Docker SDK Release](https://github.com/spryker/docker-sdk/releases/tag/1.84.0)
+- [PHP Images](/docs/about/all/releases/image-releases/spryker-php/release-notes-spryker-php-20261130)
+
+### Platform stability and performance improvements {% include badge.html type="improvement" %}
+
+We introduced a set of stability and performance improvements across queue and event processing, storage publishing, data imports, order management, and platform dependencies. The updates reduce operational overhead, improve processing efficiency for high-volume workload.
+
+**Key capabilities:**
+- Optimized event processing to reduce unnecessary worker overhead when event logging is disabled, and improved queue and message-processing efficiency for heavy workloads and high-volume operations
+- Improved OpenTelemetry behavior for long-running CLI processes, with better control of span-processing memory usage in queue workers, imports, and other long-running jobs
+- Modernized platform internals, including dependency cleanup and support for newer container standards
+- Reduced memory consumption during storage publishing by avoiding unnecessary full product-offer loading for event batches without relevant links, and by better-bounded category-to-product fan-out, while preserving cleanup behavior for stale storage entries
+- Better coordination between transaction commit and event publishing during data import, so events are not processed before database changes are committed, including when queue workers run alongside imports
+- Correct reservation recalculation per order item during bulk OMS processing, with reduced risk of long-running database locks during condition checks and improved checkout stability for large batches
+- More efficient product price imports through improved transaction handling, fewer repetitive lookups, and better handling of price store records during price changes
+- Reuse of the store-to-warehouse mapping during product stock imports instead of per-row reloading, reducing repeated database and PHP processing in multi-warehouse setups
+- Addressed a reliability gap in storage synchronization for query-container-based exporters, including better visibility into incomplete exports, safer handling guidance for tables with primary-key gaps, and a clearer fallback strategy
+
+**Business benefits:**
+- Reduces the risk of queue congestion, queue stalls, and platform slowdowns during heavy operations
+- Helps prevent failed checkouts caused by lock wait timeouts, reduces the risk of reservation drift
+- Improves publish-and-sync stability for large catalogs
+- Helps prevent out-of-memory failures
+- Speeds up large product price imports
+- Improves overall system efficiency, reliability, and dependency-related security transparency
+
+**Releases:**
+- [Update to latest code releases](https://api.release.spryker.com/release-history)
 

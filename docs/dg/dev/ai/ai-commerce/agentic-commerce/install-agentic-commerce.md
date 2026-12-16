@@ -59,7 +59,7 @@ In addition, check the following:
 Install the required modules using Composer:
 
 ```bash
-composer require spryker-feature/agentic-commerce:"^0.14.0" --update-with-dependencies
+composer require spryker-feature/agentic-commerce:"^0.15.0" --update-with-dependencies
 ```
 
 If your project uses the AgentPage module, update it to version 1.30.1 or higher. Before this version, the agent login takes over the cart hand-off links of the feature:
@@ -80,10 +80,10 @@ Make sure the following module has been installed:
 
 ### 2) Set up the configuration
 
-The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Create a separate key pair and encryption key for the feature.
+The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Always create a separate private key, public key, and encryption key for the feature. Do not share them with your Storefront OAuth setup.
 
 - **Key pair:** The Spryker demo shops reuse the key pair of their Storefront OAuth setup. Your project must not. With a key pair of its own, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. With a shared key pair, only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
-- **Encryption key:** The Spryker demo shops reuse `OauthConstants::ENCRYPTION_KEY` of their Storefront OAuth setup. Your project must not. The Storefront refresh grant refuses a refresh token of an AI assistant, because the token belongs to another client. With a key of its own, the Storefront cannot even read such a token, and you can replace the key of the feature without signing out the buyers of your Storefront.
+- **Encryption key:** The Spryker demo shops reuse `OauthConstants::ENCRYPTION_KEY` of their Storefront OAuth setup, only to keep the demo setup small. Your project must not. The feature does not stop you from using the same key, and the Storefront refresh grant refuses a refresh token of an AI assistant, because the token belongs to another client. But with a key of its own, the Storefront cannot even read such a token, a leaked key of the feature does not expose the refresh tokens of your Storefront, and you can replace the key of the feature without signing out the buyers of your Storefront.
 
 1. Generate a key pair and an encryption key for each environment:
 
@@ -983,7 +983,7 @@ Install the required features and Glue APIs:
 
 | NAME | VERSION | INSTALLATION GUIDE |
 | --- | --- | --- |
-| Agentic Commerce feature core | ^0.14.0 | [Install feature core](#install-feature-core) |
+| Agentic Commerce feature core | ^0.15.0 | [Install feature core](#install-feature-core) |
 
 ### 1) Enable controllers
 

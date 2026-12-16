@@ -318,23 +318,6 @@ Introducing Back Office capabilities to edit and modify platform emails. Content
 - [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview)
 - [Install the Email Template Management feature](/docs/pbc/all/emails/latest/install-the-email-template-management-feature)
 
-### AI EU-compliance for the Back Office and shopping assistance {% include badge.html type="feature" %}
-
-We introduced new AI compliance-focused capabilities for the Back Office and shopping assistance. This supports broader readiness for AI-enabled experiences in business-critical user journeys.
-
-**Key capabilities:**
-- AI-related compliance support for the Back Office
-- AI-related compliance support for shopping assistance flows
-- Foundation for controlled AI enablement across user touchpoints
-
-**Business benefits:**
-- Supports safer adoption of AI-assisted experiences
-- Helps align AI-enabled workflows with compliance expectations
-- Strengthens confidence in AI usage across business surfaces
-
-**Documentation:**
-- [AI Foundation audit logs](/docs/dg/dev/ai/ai-foundation/ai-foundation-audit-logs)
-
 ## Efficient and Flexible Cloud Foundation
 
 ### Faster application deployment pipelines {% include badge.html type="early-access,feature" %}

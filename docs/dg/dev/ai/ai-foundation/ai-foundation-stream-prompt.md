@@ -1,7 +1,7 @@
 ---
 title: Stream AI responses with the AiFoundation module
 description: Use AiFoundationClient::streamPrompt() to send AI responses to the browser chunk by chunk, with tool calls, conversation history, and audit logs.
-last_updated: Nov 13, 2026
+last_updated: Dec 16, 2026
 keywords: foundation, ai, stream, streaming, streamPrompt, sse, server-sent events, chat, tools, conversation history, audit, client
 template: howto-guide-template
 related:
@@ -30,10 +30,10 @@ related:
 ## Prerequisites
 
 - Install and configure the AiFoundation module. For instructions, see [AiFoundation module Overview](/docs/dg/dev/ai/ai-foundation/ai-foundation-module.html).
-- Update the AiFoundation module to version 0.10.0 or later. This version moves the Client `ToolPluginInterface` to the `spryker/ai-foundation-extension` module:
+- Update the AiFoundation module to version 0.11.0 or later. If you use version 0.10.x, see [Upgrade from version 0.10.x to 0.11.0](/docs/dg/dev/ai/ai-foundation/ai-foundation-module.html#upgrade-from-version-010x-to-0110). If you use an earlier version, also note that the Client `ToolPluginInterface` is now in the `spryker/ai-foundation-extension` module:
 
     ```bash
-    composer require spryker/ai-foundation:"^0.10.0" --update-with-dependencies
+    composer require spryker/ai-foundation:"^0.11.0" --update-with-dependencies
     ```
 
 ## How streaming works
@@ -276,6 +276,10 @@ class PromptController extends AbstractController
 }
 ```
 
+### 5. Handle an interrupted stream
+
+If the connection to the AI provider breaks before the response is complete, `streamPrompt()` returns `isSuccessful=false` and adds the reason to `errors`. `PromptResponseTransfer.streamedContent` contains the text that the user already received. Check `isSuccessful` after the call, so that the user does not take a partial text for the full response.
+
 ## Use tools
 
 Tools let the model get data or run actions during the turn. For streaming, register tools in the Client, not in Zed.
@@ -344,6 +348,8 @@ To view the logs in the Back Office, see [AI Interaction Audit Logs](/docs/dg/de
 
 All plugin stacks are in the Client `AiFoundationDependencyProvider`.
 
+<div class="width-100">
+
 | Method | Plugin interface | When it runs | Exceptions |
 |---|---|---|---|
 | `getStreamEventPlugins()` | `Spryker\Client\AiFoundation\Dependency\Plugin\StreamEventPluginInterface` | For each chunk of every turn | Caught and logged |
@@ -351,3 +357,5 @@ All plugin stacks are in the Client `AiFoundationDependencyProvider`.
 | `getPreToolCallPlugins()` | `Spryker\Client\AiFoundation\Dependency\Plugin\PreToolCallPluginInterface` | Before each tool | Not caught, the turn fails |
 | `getPostToolCallPlugins()` | `Spryker\Client\AiFoundation\Dependency\Plugin\PostToolCallPluginInterface` | After each tool | Not caught, the turn fails |
 | `getPostPromptPlugins()` | `Spryker\Client\AiFoundation\Dependency\Plugin\PostPromptPluginInterface` | Once, at the end of the turn | Caught and logged |
+
+</div>

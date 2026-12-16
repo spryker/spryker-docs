@@ -1,7 +1,7 @@
 ---
 title: AiFoundation module Overview
 description: Integrate AI foundation providers into the Spryker application
-last_updated: May 5, 2026
+last_updated: Dec 16, 2026
 keywords: foundation, ai, neuron, prompt, aiconfiguration, openai, anthropic, bedrock, aws, ollama, gemini, deepseek, huggingface, mistral, grok, azure-openai, agent, chat history, conversation, audit, logging, tracking
 template: howto-guide-template
 label: early-access
@@ -121,6 +121,22 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
 Any string value prefixed with `configuration::` (`AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX`) is resolved at runtime via the [Configuration Management](/docs/dg/dev/backend-development/configuration-management.html) module. 
 This lets admin users update AI settings—model, API key, system prompt—from the Back Office without a code deployment.
 
+### HTTP client settings
+
+AiFoundation sends requests to all providers except AWS Bedrock with the Guzzle HTTP client. To change the timeouts or add request headers, set `httpOptions` in `provider_config`:
+
+<div class="width-100">
+
+| OPTION | DEFAULT | DESCRIPTION |
+|---|---|---|
+| `timeout` | `60` | Maximum duration of a request in seconds. |
+| `connectTimeout` | `10` | Maximum time to connect to the provider in seconds. |
+| `headers` | `[]` | Additional request headers. |
+
+</div>
+
+For an example, see [OpenAI](#openai).
+
 ## Provider configuration examples
 
 ### OpenAI
@@ -162,7 +178,7 @@ This lets admin users update AI settings—model, API key, system prompt—from 
 
 ### AWS Bedrock
 
-AWS Bedrock requires a `system_prompt` configuration. AWS credentials are automatically loaded from environment variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`.
+AWS credentials are automatically loaded from environment variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`.
 
 ```php
 'bedrock-config' => [
@@ -174,7 +190,7 @@ AWS Bedrock requires a `system_prompt` configuration. AWS credentials are automa
             'version' => 'latest', // optional
         ],
     ],
-    'system_prompt' => 'You are a helpful assistant.', // required for Bedrock
+    'system_prompt' => 'You are a helpful assistant.', // optional
 ],
 ```
 
@@ -319,14 +335,15 @@ The Ollama data is stored in the `./data/tmp/ollama_data` directory, which you s
 
 ### Azure OpenAI
 
+The provider uses the Azure OpenAI v1 API, which has no API version. Set `endpoint` to the URL of your Azure OpenAI resource without a path, because the provider adds `/openai/v1` to it.
+
 ```php
 'azure-openai-config' => [
     'provider_name' => AiFoundationConstants::PROVIDER_AZURE_OPEN_AI,
     'provider_config' => [
-        'key' => getenv('AZURE_OPENAI_API_KEY'), // required
+        'key' => getenv('AZURE_OPENAI_API_KEY'), // required - API key of the Azure OpenAI resource
         'endpoint' => 'https://your-resource.openai.azure.com', // required
         'model' => 'your-deployment-name', // required
-        'version' => '2024-02-01', // optional
         'parameters' => [], // optional
     ],
 ],
@@ -487,6 +504,41 @@ Define the expected structure (`structuredMessage` property) of the AI response 
 ### Conversation History
 
 Conversation history is created by `conversationReference` and persisted in the database using the `spy_ai_conversation_history` table. When you provide a `conversationReference` in a prompt request, all messages are automatically stored and previous messages are retrieved to maintain conversation context. For complete details, see [Manage conversation history with the AiFoundation module](/docs/dg/dev/ai/ai-foundation/ai-foundation-conversation-history.html). 
+
+## Upgrade from version 0.10.x to 0.11.0
+
+Version 0.11.0 moves the AiFoundation module from `neuron-core/neuron-ai` 3.x to `^4.1.34`. Version 4.1.34 fixes the security advisories `PKSA-7sbw-27r2-rksy` and `PKSA-v9n6-t7d1-c4nb`, which affect all 3.x versions. Composer 2.9 and later blocks package versions with known security advisories by default, so `composer update` and `composer require` cannot install AiFoundation 0.10.x.
+
+### Update the module
+
+```bash
+composer require spryker/ai-foundation:"^0.11.0" --update-with-dependencies
+```
+
+- If your project uses `spryker-feature/ai-commerce`, update it in the same command to a version that requires `spryker/ai-foundation` `^0.11.0`.
+- If the `composer.json` file of your project requires `neuron-core/neuron-ai`, change the constraint to `^4.1.34`.
+- AiFoundation now requires `spryker/guzzle`, because NeuronAI 4.x does not install Guzzle. Composer installs it automatically.
+
+### Adjust project customizations
+
+Tool plugins, tool set plugins, and calls of `AiFoundationFacade` and `AiFoundationClient` need no changes. Check your project for the following customizations:
+
+<div class="width-100">
+
+| CUSTOMIZATION | REQUIRED CHANGE |
+|---|---|
+| A class extends `NeuronVendorAiAdapter` from the Client or Zed layer | Adjust the overridden protected methods to the new signatures. Tool calls are now `NeuronAI\Tools\ToolCall` objects, the methods that run tools get the `$neuronTools` argument, `getNeuronTools()` replaces `setToolsToProvider()`, and `setToolResult()` is removed. |
+| A class implements `ChatHistoryResolverInterface` | Return `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\ChatHistory\ChatHistoryInterface` from `resolve()`. |
+| A class extends `DbChatHistory` or `GatewayChatHistory` | Adjust it to the new parent class, `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\ChatHistory\AbstractChatHistory`. NeuronAI methods such as `trimHistory()`, `onTrimHistory()`, and `getLastMessage()` are no longer available. |
+| `provider_config` contains a NeuronAI `httpClient` object | Use the 4.x namespace: `NeuronAI\HttpClient\Guzzle\GuzzleHttpClient` instead of `NeuronAI\HttpClient\GuzzleHttpClient`. |
+| `provider_config` of Azure OpenAI contains `version` | Remove the option. The module ignores it. For details, see [Azure OpenAI](#azure-openai). |
+| Project code uses NeuronAI classes directly | Follow the upgrade guides in `vendor/neuron-core/neuron-ai/upgrade`. For example, `NeuronAI\Tools\Tool` is now abstract, so you must extend it instead of creating an instance of it. |
+
+</div>
+
+### Check saved conversations
+
+Conversations that version 0.10.x saved stay readable, so you do not need to migrate data. Version 0.11.0 saves new messages in a different format. Version 0.10.x does not read the metadata of these messages, for example, the reasoning data of the AI provider. If you downgrade, start new conversations.
 
 ## About NeuronAI framework
 

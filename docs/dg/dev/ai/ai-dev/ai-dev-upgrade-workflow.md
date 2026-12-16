@@ -1,8 +1,7 @@
 ---
 title: Upgrade Workflow
 description: Upgrade a heavily customized Spryker project to a newer release — driven by the spryker-upgrade skill and its deterministic damage detectors
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, spryker-upgrade, upgrade, migration, composer, release, security fixes, performance, release steps
 template: concept-topic-template
 related:
@@ -18,9 +17,9 @@ related:
 
 ## Availability
 
-The `spryker-upgrade` skill is available from `spryker-sdk/ai-dev` version 0.6.4, which ships version 0.4.0 of the `spryker-ai-dev-sdk` plugin. Plugin version 0.7.0 adds the tooling alignment and the performance fixes. Plugin version 0.8.0 adds the security fixes, the release steps check, and the handover report, and supports GitHub Copilot.
+The `spryker-upgrade` skill ships with the `spryker-ai-dev-sdk` plugin.
 
-To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
+To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to the latest version. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
 
 ## What the skill does
 
@@ -61,7 +60,7 @@ The upgrade comes as two pull requests: the tests pull request first, then the u
 
 ## Coverage gate
 
-A dead override still loads, a replaced plugin stack still boots, and a stale template still renders. So before the upgrade, the skill checks which of your customizations have a test that would notice if they stopped working (plugin version 0.11.0 or later).
+A dead override still loads, a replaced plugin stack still boots, and a stale template still renders. So before the upgrade, the skill checks which of your customizations have a test that would notice if they stopped working.
 
 The check runs in the project's CLI container, before the first package change. It follows the calls of each test method through facades, factories, dependency providers, and plugin stacks, and lists the project classes that extend core and have methods that no test reaches. A call through a mocked factory or a mocked project class does not count. For each gap, the skill names the entry point to test through. Methods that no production code calls are listed as dead code to delete instead of testing. Factories, configuration classes, and dependency providers are wiring and need no test; other checks cover the plugin stacks and the shadowed templates.
 
@@ -81,7 +80,7 @@ The check does not follow HTTP tests, such as Glue API tests or Cypress tests, s
 
 | Detector | Damage it catches |
 |----------|-------------------|
-| `coverage-gaps/coverage-gaps.php` | Project classes that extend core and have methods that no test reaches, with the entry point to test each one through (plugin version 0.11.0 or later) |
+| `coverage-gaps/coverage-gaps.php` | Project classes that extend core and have methods that no test reaches, with the entry point to test each one through |
 | `check-vendor-class-replacement.php` | Project files that declare a vendor namespace and replace a core class outright, so the vendor implementation never loads |
 | `check-constraint-style.php` | Patch-locked or exactly pinned constraints that make a feature bump unresolvable |
 | `check-typed-members.php` | Untyped overrides of constants and properties that core has since typed — a fatal on class load that aborts the console itself |
@@ -99,8 +98,8 @@ The check does not follow HTTP tests, such as Glue API tests or Cypress tests, s
 | `check-legacy-css-classes.php` | Legacy CSS classes that the vendor code still renders or selects |
 | `storage-search-counts.php` | Storage and search tables that lost rows after the same import, compared before and after the upgrade |
 | `backoffice-smoke.php` | Back Office navigation pages and table data endpoints that no longer answer — a vendor-to-vendor conflict can break many pages that the upgrade did not touch |
-| `api-smoke.php` | Glue API GET routes that answer with a server error, another status code, or other top-level response keys than before the upgrade (plugin version 0.11.0 or later) |
-| `check-security-fixes.php` | Security releases between the installed and the target release that the upgrade did not list, and fix statuses that `composer.lock` or `package-lock.json` does not confirm (plugin version 0.11.0 or later) |
+| `api-smoke.php` | Glue API GET routes that answer with a server error, another status code, or other top-level response keys than before the upgrade |
+| `check-security-fixes.php` | Security releases between the installed and the target release that the upgrade did not list, and fix statuses that `composer.lock` or `package-lock.json` does not confirm |
 | `check-performance.php` | Performance guideline pages without a recorded fix or a reason, and fixes without a size, a status, or the developer's decision |
 | `resolve-constraints.php` | Runs Composer, parses root conflicts, raises the constraints the tree demands, and repeats |
 | `unpin-feature-driven-modules.php` | Breaks a cohort deadlock, where a group of modules sharing a dependency must move together |
@@ -109,7 +108,7 @@ The check does not follow HTTP tests, such as Glue API tests or Cypress tests, s
 
 The detectors keep their snapshots and reports in `.spryker-upgrade/state/` inside the project, created self-gitignoring on first use.
 
-Helper scripts run the detectors and the tools of each phase in one call and compare the results with the baselines (plugin version 0.11.0 or later):
+Helper scripts run the detectors and the tools of each phase in one call and compare the results with the baselines:
 
 - `run-detectors.php` runs the detectors of a phase in order and marks the findings that the baseline already had.
 - `run-tools.php` runs PHPStan, the code sniffer, the evaluator, and the test suite with the same invocation in every phase.
@@ -129,7 +128,7 @@ The skill reads the security release notes that Spryker published after the star
 - **The fix needs extra steps** — a module update alone does not always fix an issue. The skill applies the code and configuration steps as their own commit. Steps for the environments go into the release steps.
 - **The project overrides a file that the fix changed** — the skill does not change the override, because that can change the shop's behavior. The report lists the issue as not fixed, with the recommended fix for that file.
 
-The skill reads the list of security releases from the Spryker security feed and records one row for each issue. `check-security-fixes.php` (plugin version 0.11.0 or later) then checks that the list covers every security release between the installed and the target release, and that each status agrees with `composer.lock` and, for npm packages, with every installed copy in `package-lock.json`. The check fails on a missing release or issue, and on a status that claims more than the lock files prove.
+The skill reads the list of security releases from the Spryker security feed and records one row for each issue. `check-security-fixes.php` then checks that the list covers every security release between the installed and the target release, and that each status agrees with `composer.lock` and, for npm packages, with every installed copy in `package-lock.json`. The check fails on a missing release or issue, and on a status that claims more than the lock files prove.
 
 When the release notes cannot be read, the reports say that the security fixes are not checked.
 
@@ -160,7 +159,7 @@ The skill writes two reports in `.spryker-upgrade/state/`:
   - Action items for the development team: the review, the local environment, the release steps for staging and production, and what was not done in this upgrade.
   - The existing issues found during the upgrade, the performance guideline check, and the new Spryker features that the project can adopt.
 
-The developer report separates what is proven from what has not failed yet: a check that did not run is named, with the damage it would have caught. Before the handover, `check-upgrade-report.php` checks both reports (plugin version 0.11.0 or later). The handover report must contain every security issue, every finding, every deferred performance fix, an entry for every release between the installed and the target release, and a state for every release step. A release step that the run could not prove is listed with its reason, and the skill tells you each of these open items.
+The developer report separates what is proven from what has not failed yet: a check that did not run is named, with the damage it would have caught. Before the handover, `check-upgrade-report.php` checks both reports. The handover report must contain every security issue, every finding, every deferred performance fix, an entry for every release between the installed and the target release, and a state for every release step. A release step that the run could not prove is listed with its reason, and the skill tells you each of these open items.
 
 ## Run the detectors in CI
 

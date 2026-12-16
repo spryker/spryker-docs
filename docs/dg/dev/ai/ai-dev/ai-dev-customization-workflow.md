@@ -1,8 +1,7 @@
 ---
 title: Customization Workflow
 description: Turn a feature idea into a working, reviewed Spryker feature on a committed branch — driven by the spryker-customization orchestrator
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, spryker-customization, workflow, prd, customization, automation, cypress
 template: concept-topic-template
 related:
@@ -16,7 +15,7 @@ related:
 
 ## Availability
 
-The `spryker-customization` skill ships with the `spryker-ai-dev-sdk` plugin. Version 0.6.4 of `spryker-sdk/ai-dev`, which ships plugin version 0.4.0, adds the conditional Cypress end-to-end phase described on this page.
+The `spryker-customization` skill ships with the `spryker-ai-dev-sdk` plugin.
 
 To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to the latest version. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
 
@@ -42,7 +41,7 @@ Each phase delegates to specific skills (pale yellow) and agents (deep amber) �
 - Code in your project layer only — your vendor directory is never edited
 - A clean refresh — caches, transfers, and frontend builds are all up to date
 - Per-criterion verification results with real evidence from the running app — what passed, what did not, why
-- An implementation report that the skill builds from the run log and checks against it before the commit question (plugin version 0.11.0 or later)
+- An implementation report that the skill builds from the run log and checks against it before the commit question
 - A code-review report against the final diff (when you switch on the code review phase)
 - Tests (when you pick the MVP bar)
 - Cypress end-to-end coverage for the feature (when you pick the MVP bar)
@@ -76,7 +75,7 @@ The phase deliberately runs last, after the self-correction loop has converged, 
 
 ## Demo preset
 
-When the [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard.html) hands over a requirement that the preparer confirmed as "a small working version", the skill runs with the demo preset (plugin version 0.7.0 or later):
+When the [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard.html) hands over a requirement that the preparer confirmed as "a small working version", the skill runs with the demo preset:
 
 - The quality bar is PoC, with the full visual fit.
 - The skill asks no Step 0 questions and creates the branch without asking.
@@ -95,7 +94,7 @@ If verification fails on an acceptance criterion and the skill cannot fix it aft
 
 ## Verdicts and run log
 
-Each acceptance criterion gets one verdict from the `spryker-verifier` agent — PASS, FAIL, or BLOCKED — with its evidence (plugin version 0.11.0 or later). The feature counts as checked only when every criterion is PASS. A script records every step, every self-correction attempt, and every verdict in `.ai-dev/spryker-customization/<feature-slug>/run.log`, and each decision that the skill made without asking in `decisions.md` in the same folder. The implementation report is built from these files, not from memory, and names the path of the run log, so you can audit the commit decision.
+Each acceptance criterion gets one verdict from the `spryker-verifier` agent — PASS, FAIL, or BLOCKED — with its evidence. The feature counts as checked only when every criterion is PASS. A script records every step, every self-correction attempt, and every verdict in `.ai-dev/spryker-customization/<feature-slug>/run.log`, and each decision that the skill made without asking in `decisions.md` in the same folder. The implementation report is built from these files, not from memory, and names the path of the run log, so you can audit the commit decision.
 
 ## Requirements
 

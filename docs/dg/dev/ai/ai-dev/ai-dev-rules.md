@@ -1,8 +1,7 @@
 ---
 title: Rules
 description: Full reference of the Spryker-specific coding rules that the AI Dev SDK plugin and the ai-dev-setup skill install into your project.
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, github copilot, rules, spryker
 template: concept-topic-template
 ---

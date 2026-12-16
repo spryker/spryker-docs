@@ -1,8 +1,7 @@
 ---
 title: Feature Install Workflow
 description: Install a Spryker feature into an existing project from its integration guide, checked against the reference demo shop, covered by tests, and with proven release steps — driven by the spryker-feature-install skill
-last_updated: Nov 20, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, spryker-feature-install, find-existing-capability, yves-twig-integration, feature integration, integration guide, release steps, definition of done
 template: concept-topic-template
 related:
@@ -16,9 +15,9 @@ related:
 
 ## Availability
 
-The `spryker-feature-install`, `find-existing-capability`, and `yves-twig-integration` skills are available from version 0.10.0 of the `spryker-ai-dev-sdk` plugin.
+The `spryker-feature-install`, `find-existing-capability`, and `yves-twig-integration` skills ship with the `spryker-ai-dev-sdk` plugin.
 
-To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
+To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to the latest version. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
 
 ## What the skill does
 

@@ -1,8 +1,7 @@
 ---
 title: Workflows, Skills, and Agents
 description: Reference of the workflows, skills, and agents shipped with the AI Dev SDK
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, windsurf, copilot, workflows, wizards, skills, agents, subagents, spryker
 template: concept-topic-template
 redirect_from:
@@ -158,7 +157,7 @@ The `demo-prep-wizard` runs these as its phases, and each also works standalone.
 | `technical-specification` | `/spryker-ai-dev-sdk:technical-specification` | Design, together with you, how a new feature fits into the Spryker architecture — from a product requirement document or your business requirements — before any code is written. Starts only when you run the command; the assistant does not load it on its own | One Markdown file per ticket with Mermaid diagrams — module dependency graph with release types, ERD, transfer model, and flow diagrams — plus module API signatures, a test coverage outline, and risks; no implementation code. Saved to `resources/plan/tech-spec/<Domain>/<TICKET>-<feature-name>-tech-spec.md` by default; your project can use another location | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/technical-specification/README.md) |
 | `spryker-refresher` | `/spryker-ai-dev-sdk:spryker-refresher` | Run the right post-change console and composer commands after edits | Owns the file-to-command mapping (codegen, caches, frontend builds, class-resolver); a script plans the commands for the changed files, runs them in dependency order, and stops at the first failure; no missed cache rebuilds | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-refresher/README.md) |
 | `spryker-docs-research` | `/spryker-ai-dev-sdk:spryker-docs-research` | Look up the right answer in official Spryker documentation | Grounds AI work in documented behavior rather than the model's memory; falls back gracefully when MCP tools are unavailable | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-docs-research/README.md) |
-| `spryker-runtime` | `/spryker-ai-dev-sdk:spryker-runtime` | Drive the running Spryker application — Yves, Back Office, Merchant Portal, console, HTTP | Real authenticated sessions; reads the hosts and the seeded accounts from the project, and logs in and fetches pages by script without a browser — on a local shop only (plugin version 0.11.0 or later); read-only DB, Redis, and queue inspection; reusable building block for higher-level skills and agents | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-runtime/README.md) |
+| `spryker-runtime` | `/spryker-ai-dev-sdk:spryker-runtime` | Drive the running Spryker application — Yves, Back Office, Merchant Portal, console, HTTP | Real authenticated sessions; reads the hosts and the seeded accounts from the project, and logs in and fetches pages by script without a browser — on a local shop only; read-only DB, Redis, and queue inspection; reusable building block for higher-level skills and agents | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-runtime/README.md) |
 | `ai-runtime-debugging` | `/spryker-ai-dev-sdk:ai-runtime-debugging` | Inspect Spryker runtime state safely from an AI session | `[AI-DEBUG]` tagged-log pattern plus optional XDebug step-debug; built-in cleanup of debug instrumentation before commit | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/ai-runtime-debugging/README.md) |
 
 </div>
@@ -181,7 +180,7 @@ The `demo-prep-wizard` runs these as its phases, and each also works standalone.
 
 Agents are delivered through `ai-dev:setup` (every supported AI tool with an agents directory) or the plugin (Claude Code and GitHub Copilot CLI).
 
-Each agent does one narrowly defined job in its own context and reports back — the "never" boundaries in the table are what make the results trustworthy. In Claude Code, the tool settings of the agents enforce the read-only boundaries (plugin version 0.11.0 or later): `spryker-code-reviewer`, `spryker-feature-expert`, `spryker-issue-diagnoser`, and `spryker-screenshot-collector` cannot use the file edit and write tools, and `spryker-verifier` cannot edit files. Other coding agents apply these boundaries through the agent instructions only.
+Each agent does one narrowly defined job in its own context and reports back — the "never" boundaries in the table are what make the results trustworthy. In Claude Code, the tool settings of the agents enforce the read-only boundaries: `spryker-code-reviewer`, `spryker-feature-expert`, `spryker-issue-diagnoser`, and `spryker-screenshot-collector` cannot use the file edit and write tools, and `spryker-verifier` cannot edit files. Other coding agents apply these boundaries through the agent instructions only.
 
 <div class="width-100">
 

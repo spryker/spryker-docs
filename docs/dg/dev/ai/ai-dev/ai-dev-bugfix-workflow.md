@@ -1,8 +1,7 @@
 ---
 title: Bugfix Workflow
 description: Drive a bug from a ticket or a plain description to a committed, validated, QA-accepted fix — driven by the spryker-bugfix orchestrator
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, spryker-bugfix, bugfix, workflow, qa, automation
 template: concept-topic-template
 related:
@@ -16,9 +15,9 @@ related:
 
 ## Availability
 
-The `spryker-bugfix` skill is available from `spryker-sdk/ai-dev` version 0.6.4, which ships version 0.4.0 of the `spryker-ai-dev-sdk` plugin. Version 0.6.4 also adds the conditional Cypress end-to-end phase described on this page.
+The `spryker-bugfix` skill ships with the `spryker-ai-dev-sdk` plugin.
 
-To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to version 0.4.0 or later. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
+To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to the latest version. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
 
 ## What the skill does
 
@@ -89,7 +88,7 @@ The GitHub CLI is never assumed. If the chosen channel cannot open a pull reques
 
 ## Run artifacts
 
-Every file the run produces lives in one folder per bug under `.ai-dev/spryker-bugfix/<bugfix-id>/`, which survives loopbacks and scheduled wake-ups. A script writes every line of `run.log` and `decisions.md` and counts the attempts, so the attempt budget holds across loopbacks (plugin version 0.11.0 or later). A resumed run starts from this folder: it shows the open stages, the open questions, the current attempt, and the branch.
+Every file the run produces lives in one folder per bug under `.ai-dev/spryker-bugfix/<bugfix-id>/`, which survives loopbacks and scheduled wake-ups. A script writes every line of `run.log` and `decisions.md` and counts the attempts, so the attempt budget holds across loopbacks. A resumed run starts from this folder: it shows the open stages, the open questions, the current attempt, and the branch.
 
 <div class="width-100">
 

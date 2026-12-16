@@ -100,8 +100,7 @@ Business admins can now target discounts and catalogs to customer groups. This m
 - [Customer groups overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview)
 - [Install the B2B Customer Groups feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature) 
 - [Manage Customer Groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups) 
- - [Manage Customer Groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups) 
- - [Edit product lists](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/product-lists/edit-product-lists)  
+- [Edit product lists](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/product-lists/edit-product-lists)  
 
 
 ### Custom configurable products {% include badge.html type="improvement" %}
@@ -110,7 +109,7 @@ Merchants can now model complex configurable products natively and let buyers co
 
 **Key capabilities:**
 - Set up product configurations in the Back Office: in the Configurator Setup tab of a product variant, download a template or the current configuration, edit it, and upload it.
-- Validate configurations before they’re saved:the Back Office lists each error with its location in the file, and the product configuration import rejects invalid rows.
+- Validate configurations before they're saved: the Back Office lists each error with its location in the file, and the product configuration import rejects invalid rows.
 - Connect any product configurator, your own or an external one, through new extension points for recognizing, validating, templating, and summarizing its configurations.
 
 **Business benefits:**
@@ -132,7 +131,7 @@ Spryker now provides an official blueprint for integrating external CPQ (Configu
 **Key capabilities:**
 
 - Choose the right configurator pattern: embedded when the CPQ has a configurator UI, headless when it exposes a configuration API
-- Choose how quotes are handled: Spryker Request for Quote by default, or the CPQ’s own quote workflow, approvals, and proposal documents when it provides a Quote API
+- Choose how quotes are handled: Spryker Request for Quote by default, or the CPQ's own quote workflow, approvals, and proposal documents when it provides a Quote API
 - Keep the CPQ configuration attached across cart, shopping list, wishlist, and order, with checkout guards for expired, withdrawn, or unapproved quotes and order export to the ERP
 
 **Business benefits:**
@@ -363,7 +362,7 @@ Visual Quick Order now supports PDF uploads in addition to images. Buyers can up
 
 ### Email Editor {% include badge.html type="feature" %}
 
-Introducing backoffice capabilities to edit and modify platform emails. Content managers, backoffice administrators and even developers can use the new email editor to modify platform emails from the backoffice.
+Introducing Back Office capabilities to edit and modify platform emails. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
 
 **Key capabilities:**
 - Different email versions for different stores and locales
@@ -376,9 +375,9 @@ Introducing backoffice capabilities to edit and modify platform emails. Content 
 - Higher administrative control without requiring code changes
 
 
-**Documentation: **
-[Email Template Management feature overview] (/docs/pbc/all/emails/latest/email-template-management-feature-overview) 
-[Install the Email Template Management feature] (https://deploy-preview-4081--spryker-docs.netlify.app/docs/pbc/all/emails/latest/install-the-email-template-management-feature) 
+**Documentation:**
+- [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview)
+- [Install the Email Template Management feature](/docs/pbc/all/emails/latest/install-the-email-template-management-feature)
 
 
 ### AI EU-compliance for the Back Office and shopping assistance {% include badge.html type="feature" %}

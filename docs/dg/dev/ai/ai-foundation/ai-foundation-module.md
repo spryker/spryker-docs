@@ -337,11 +337,13 @@ The Ollama data is stored in the `./data/tmp/ollama_data` directory, which you s
 
 The provider uses the Azure OpenAI v1 API, which has no API version. Set `endpoint` to the URL of your Azure OpenAI resource without a path, because the provider adds `/openai/v1` to it.
 
+The provider sends `key` in the `api-key` header, so use the API key of the resource. A Microsoft Entra ID access token in `key` does not work.
+
 ```php
 'azure-openai-config' => [
     'provider_name' => AiFoundationConstants::PROVIDER_AZURE_OPEN_AI,
     'provider_config' => [
-        'key' => getenv('AZURE_OPENAI_API_KEY'), // required - API key of the Azure OpenAI resource
+        'key' => getenv('AZURE_OPENAI_API_KEY'), // required
         'endpoint' => 'https://your-resource.openai.azure.com', // required
         'model' => 'your-deployment-name', // required
         'parameters' => [], // optional
@@ -527,11 +529,12 @@ Tool plugins, tool set plugins, and calls of `AiFoundationFacade` and `AiFoundat
 
 | CUSTOMIZATION | REQUIRED CHANGE |
 |---|---|
-| A class extends `NeuronVendorAiAdapter` from the Client or Zed layer | Adjust the overridden protected methods to the new signatures. Tool calls are now `NeuronAI\Tools\ToolCall` objects, the methods that run tools get the `$neuronTools` argument, `getNeuronTools()` replaces `setToolsToProvider()`, and `setToolResult()` is removed. |
+| A class extends `NeuronVendorAiAdapter` from the Client or Zed layer | Adjust the overridden protected methods to the new signatures. Tool calls are now `NeuronAI\Tools\ToolCall` objects, and the methods that run tools get the `$neuronTools` argument. The methods `setToolsToProvider()` and `setToolResult()` are removed. Use `getNeuronTools()` to get the tools, and `ToolCall::setResult()` to set a tool result. |
 | A class implements `ChatHistoryResolverInterface` | Return `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\ChatHistory\ChatHistoryInterface` from `resolve()`. |
 | A class extends `DbChatHistory` or `GatewayChatHistory` | Adjust it to the new parent class, `Spryker\Shared\AiFoundation\VendorAdapter\NeuronAI\ChatHistory\AbstractChatHistory`. NeuronAI methods such as `trimHistory()`, `onTrimHistory()`, and `getLastMessage()` are no longer available. |
+| A class extends or creates `DbChatHistory`, `GatewayChatHistory`, `DbChatHistoryResolver`, or `GatewayChatHistoryFactory` | Pass the new required constructor parameters `NeuronAI\Chat\History\HistoryTrimmerInterface $historyTrimmer` and `NeuronAI\Chat\Messages\MessageDeserializer $messageDeserializer`. They come before the optional parameters. |
 | `provider_config` contains a NeuronAI `httpClient` object | Use the 4.x namespace: `NeuronAI\HttpClient\Guzzle\GuzzleHttpClient` instead of `NeuronAI\HttpClient\GuzzleHttpClient`. |
-| `provider_config` of Azure OpenAI contains `version` | Remove the option. The module ignores it. For details, see [Azure OpenAI](#azure-openai). |
+| `provider_config` of Azure OpenAI contains `version` or a Microsoft Entra ID access token in `key` | Remove `version`, because the module ignores it. Set `key` to the API key of the resource. For details, see [Azure OpenAI](#azure-openai). |
 | Project code uses NeuronAI classes directly | Follow the upgrade guides in `vendor/neuron-core/neuron-ai/upgrade`. For example, `NeuronAI\Tools\Tool` is now abstract, so you must extend it instead of creating an instance of it. |
 
 </div>
@@ -539,6 +542,10 @@ Tool plugins, tool set plugins, and calls of `AiFoundationFacade` and `AiFoundat
 ### Check saved conversations
 
 Conversations that version 0.10.x saved stay readable, so you do not need to migrate data. Version 0.11.0 saves new messages in a different format. Version 0.10.x does not read the metadata of these messages, for example, the reasoning data of the AI provider. If you downgrade, start new conversations.
+
+### Check token usage and costs
+
+For Anthropic and AWS Bedrock, the number of input tokens now includes the tokens that the provider reads from and writes to the prompt cache. If your requests use the prompt cache, the token numbers and the estimated costs in the [Audit Logs](/docs/dg/dev/ai/ai-foundation/ai-foundation-audit-logs.html) can increase after the upgrade.
 
 ## About NeuronAI framework
 

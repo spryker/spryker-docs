@@ -155,24 +155,6 @@ Back Office import and export now cover more business objects and simplify catal
 - [Back Office company business unit CSV import and export feature overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview)
 - [Back Office glossary CSV import and export feature overview](/docs/pbc/all/miscellaneous/latest/back-office-glossary-csv-import-and-export-feature-overview)
 
-### Storefront partial rendering: memoized and deferred page parts {% include badge.html type="improvement" %}
-
-Storefront pages that update without a reload, such as the cart, used to render and send their whole content again after every action. Yves templates can now mark the parts of a page that do not need to be rendered or sent again, so the storefront returns only what changed and updates the page in place. The cart page is the first page that uses this mechanism, and other pages can opt in to it.
-
-**Key capabilities:**
-- Update only the changed page parts after a shopper action while keeping focus, scroll position, and typed text
-- Load costly page parts and long lists only when they come into view
-- Refresh related areas, such as the header cart, from the same response and run cart validation in the background
-
-**Business benefits:**
-- Speeds up everyday work with large carts for B2B buyers
-- Reduces storefront load because unchanged content is not re-rendered or re-sent
-- Provides a reusable foundation for partial page updates on other storefront pages
-
-**Documentation:**
-- [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers)
-- [Upgrade the CartPage module](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-cartpage-module)
-
 ### Email Editor {% include badge.html type="feature" %}
 
 Introducing Back Office capabilities to edit and modify platform emails. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
@@ -225,6 +207,24 @@ The Back Office dashboard has been redesigned to give operators and business adm
 
 **Documentation:**
 - [Upgrade the Chart module](/docs/pbc/all/back-office/latest/base-shop/install-and-upgrade/upgrade-the-chart-module)
+
+### Storefront partial rendering: memoized and deferred page parts {% include badge.html type="improvement" %}
+
+Storefront pages that update without a reload, such as the cart, used to render and send their whole content again after every action. Yves templates can now mark the parts of a page that do not need to be rendered or sent again, so the storefront returns only what changed and updates the page in place. The cart page is the first page that uses this mechanism, and other pages can opt in to it.
+
+**Key capabilities:**
+- Update only the changed page parts after a shopper action while keeping focus, scroll position, and typed text
+- Load costly page parts and long lists only when they come into view
+- Refresh related areas, such as the header cart, from the same response and run cart validation in the background
+
+**Business benefits:**
+- Speeds up everyday work with large carts for B2B buyers
+- Reduces storefront load because unchanged content is not re-rendered or re-sent
+- Provides a reusable foundation for partial page updates on other storefront pages
+
+**Documentation:**
+- [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers)
+- [Upgrade the CartPage module](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-cartpage-module)
 
 ## Connected, and AI-Enabled Platform
 

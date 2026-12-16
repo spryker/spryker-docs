@@ -11,41 +11,6 @@ For information about installing Spryker, see [Getting started guide](/docs/dg/d
 
 ## B2B Business-Ready Commerce Experiences
 
-### Storefront partial rendering: memoized and deferred page parts {% include badge.html type="improvement" %}
-
-Storefront pages that update without a reload, such as the cart, used to render and send their whole content again after every action. Yves templates can now mark the parts of a page that do not need to be rendered or sent again, so the storefront returns only what changed and updates the page in place. The cart page is the first page that uses this mechanism, and other pages can opt in to it.
-
-**Key capabilities:**
-- Update only the changed page parts after a shopper action while keeping focus, scroll position, and typed text
-- Load costly page parts and long lists only when they come into view
-- Refresh related areas, such as the header cart, from the same response and run cart validation in the background
-
-**Business benefits:**
-- Speeds up everyday work with large carts for B2B buyers
-- Reduces storefront load because unchanged content is not re-rendered or re-sent
-- Provides a reusable foundation for partial page updates on other storefront pages
-
-**Documentation:**
-- [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers)
-- [Upgrade the CartPage module](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-cartpage-module)
-
-### Back Office dashboard restyling {% include badge.html type="improvement" %}
-
-The Back Office dashboard has been redesigned to give operators and business admins a clearer daily overview and a more consistent first impression. It now provides a structured landing page with modern styling, key business signals, and direct access to frequent tasks. This helps users understand store performance faster and move into the right task with less navigation.
-
-**Key capabilities:**
-- Redesigned dashboard with a consistent visual system across the sidebar, header, and widgets
-- Date range selector for 7, 30, or 90 days that updates all widgets on the page
-- Quick actions and overview widgets for revenue, orders, order status, top products, and returns, including loading, empty, and error states
-
-**Business benefits:**
-- Improves the daily overview for Back Office operators and business admins
-- Helps users move faster from dashboard insights to routine tasks
-- Creates a more polished and credible experience for demos and stakeholder presentations
-
-**Documentation:**
-- [Upgrade the Chart module](/docs/pbc/all/back-office/latest/base-shop/install-and-upgrade/upgrade-the-chart-module)
-
 ### Customer item numbers: buyers search and order with their own item numbers {% include badge.html type="feature" %}
 
 B2B buyers can now use their own item numbers to find and order products, while sellers maintain the mapping to their catalog products. Customer item numbers are managed at company level and can be used across search, quick order, and key order-related touchpoints. This reduces the need to translate buyer-specific product identifiers into seller SKUs.
@@ -65,26 +30,29 @@ B2B buyers can now use their own item numbers to find and order products, while 
 - [Install the Customer Item Numbers feature](/docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature)
 - [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers)
 
-### B2B customer groups: discounts and catalog targeting {% include badge.html type="improvement" %}
+### Shopping Assistant: conversational product discovery and support {% include badge.html type="early-access,feature" %}
 
-Business admins can now target discounts and catalogs to customer groups. This makes it easier to apply shared commercial rules to account segments without setting them up individually for each customer. Existing customer-group membership can be reused for these assignments.
+The Shopping Assistant adds a conversational buying experience to the storefront for logged-in buyers. Buyers can describe what they need in natural language, ask follow-up questions, and receive product suggestions, product information, and answers grounded in shop data and product documents. The assistant also respects access rules, so it only uses products, documents, and assets that the buyer is allowed to see.
+
+{% include carousel.html
+images="
+https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/shopping-assistant-no-bg-music.mp4||"
+%}
 
 **Key capabilities:**
-- Target discounts to customer groups
-- Apply group-targeted discounts automatically to accounts in the relevant group
-- Target catalogs and product assortments to customer groups as part of catalog segmentation
+- Support conversational product discovery with follow-up questions, streaming responses, and conversation history
+- Answer product and policy questions from live shop data, CMS pages, and approved product documents with source links
+- Help company users find compatible spare parts and services for their assets, with Back Office controls for enablement, prompts, and AI model selection
 
 **Business benefits:**
-- Simplifies management of discounts and assortments for account segments
-- Reduces dependence on external segmentation or project-specific customization
-- Helps teams maintain commercial rules more consistently across customer groups
+- Helps buyers find relevant products faster without knowing exact catalog terms
+- Supports self-service in technical and high-consideration purchase journeys
+- Gives merchants a controlled way to validate AI-assisted buying experiences and learn from buyer questions
 
 **Documentation:**
-- [Customer groups overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview)
-- [Install the B2B Customer Groups feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature) 
-- [Manage Customer Groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups) 
-- [Edit product lists](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/product-lists/edit-product-lists)  
-
+- [Storefront Assistant](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant)
+- [Storefront Assistant agents](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents)
+- [How document semantic search works](/docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search#how-document-semantic-search-works)
 
 ### Custom configurable products {% include badge.html type="improvement" %}
 
@@ -127,31 +95,25 @@ Spryker now provides an official blueprint for integrating external CPQ (Configu
 - [Integrating an external CPQ with Spryker](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration)  
 - [Integrating an external CPQ with Spryker: technical deep dive](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration-technical-deep-dive)
 
+### B2B customer groups: discounts and catalog targeting {% include badge.html type="improvement" %}
 
-### Shopping Assistant: conversational product discovery and support {% include badge.html type="early-access,feature" %}
-
-The Shopping Assistant adds a conversational buying experience to the storefront for logged-in buyers. Buyers can describe what they need in natural language, ask follow-up questions, and receive product suggestions, product information, and answers grounded in shop data and product documents. The assistant also respects access rules, so it only uses products, documents, and assets that the buyer is allowed to see.
-
-{% include carousel.html
-images="
-https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/shopping-assistant-no-bg-music.mp4||"
-%}
+Business admins can now target discounts and catalogs to customer groups. This makes it easier to apply shared commercial rules to account segments without setting them up individually for each customer. Existing customer-group membership can be reused for these assignments.
 
 **Key capabilities:**
-- Support conversational product discovery with follow-up questions, streaming responses, and conversation history
-- Answer product and policy questions from live shop data, CMS pages, and approved product documents with source links
-- Help company users find compatible spare parts and services for their assets, with Back Office controls for enablement, prompts, and AI model selection
+- Target discounts to customer groups
+- Apply group-targeted discounts automatically to accounts in the relevant group
+- Target catalogs and product assortments to customer groups as part of catalog segmentation
 
 **Business benefits:**
-- Helps buyers find relevant products faster without knowing exact catalog terms
-- Supports self-service in technical and high-consideration purchase journeys
-- Gives merchants a controlled way to validate AI-assisted buying experiences and learn from buyer questions
+- Simplifies management of discounts and assortments for account segments
+- Reduces dependence on external segmentation or project-specific customization
+- Helps teams maintain commercial rules more consistently across customer groups
 
 **Documentation:**
-- [Storefront Assistant](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant)
-- [Storefront Assistant agents](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents)
-- [How document semantic search works](/docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search#how-document-semantic-search-works)
-
+- [Customer groups overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview)
+- [Install the B2B Customer Groups feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature) 
+- [Manage Customer Groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups) 
+- [Edit product lists](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/product-lists/edit-product-lists)  
 
 ### Back Office import/export: expanded configurable types and clearer errors {% include badge.html type="early-access,improvement" %}
 
@@ -174,6 +136,24 @@ Back Office import and export now cover more business objects and simplify catal
 - [Back Office company business unit CSV import and export feature overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview)
 - [Back Office glossary CSV import and export feature overview](/docs/pbc/all/miscellaneous/latest/back-office-glossary-csv-import-and-export-feature-overview)
 
+### Storefront partial rendering: memoized and deferred page parts {% include badge.html type="improvement" %}
+
+Storefront pages that update without a reload, such as the cart, used to render and send their whole content again after every action. Yves templates can now mark the parts of a page that do not need to be rendered or sent again, so the storefront returns only what changed and updates the page in place. The cart page is the first page that uses this mechanism, and other pages can opt in to it.
+
+**Key capabilities:**
+- Update only the changed page parts after a shopper action while keeping focus, scroll position, and typed text
+- Load costly page parts and long lists only when they come into view
+- Refresh related areas, such as the header cart, from the same response and run cart validation in the background
+
+**Business benefits:**
+- Speeds up everyday work with large carts for B2B buyers
+- Reduces storefront load because unchanged content is not re-rendered or re-sent
+- Provides a reusable foundation for partial page updates on other storefront pages
+
+**Documentation:**
+- [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers)
+- [Upgrade the CartPage module](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-cartpage-module)
+
 ### Google Analytics: tracking of eCommerce events {% include badge.html type="feature" %}
 
 Spryker now provides a standardized set of eCommerce tracking events aligned with Google best practices. This makes it easier to connect storefront activity to Google Analytics and collect reliable behavioral and transaction data without building custom tracking first. Customers can then use this data in Google Analytics to create their own reports and dashboards.
@@ -190,6 +170,23 @@ Spryker now provides a standardized set of eCommerce tracking events aligned wit
 
 **Documentation:**
 - [Google Analytics Event Tracking](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking) 
+
+### Back Office dashboard restyling {% include badge.html type="improvement" %}
+
+The Back Office dashboard has been redesigned to give operators and business admins a clearer daily overview and a more consistent first impression. It now provides a structured landing page with modern styling, key business signals, and direct access to frequent tasks. This helps users understand store performance faster and move into the right task with less navigation.
+
+**Key capabilities:**
+- Redesigned dashboard with a consistent visual system across the sidebar, header, and widgets
+- Date range selector for 7, 30, or 90 days that updates all widgets on the page
+- Quick actions and overview widgets for revenue, orders, order status, top products, and returns, including loading, empty, and error states
+
+**Business benefits:**
+- Improves the daily overview for Back Office operators and business admins
+- Helps users move faster from dashboard insights to routine tasks
+- Creates a more polished and credible experience for demos and stakeholder presentations
+
+**Documentation:**
+- [Upgrade the Chart module](/docs/pbc/all/back-office/latest/base-shop/install-and-upgrade/upgrade-the-chart-module)
 
 ## Connected, and AI-Enabled Platform
 

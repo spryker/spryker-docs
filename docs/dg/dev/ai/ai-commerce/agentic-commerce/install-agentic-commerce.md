@@ -100,11 +100,38 @@ openssl rand -base64 32
 
 {% info_block errorBox "Keep the keys secret" %}
 
-Generate your own keys for each environment. Never use a key from an example, a demo shop, or another project, and never use the keys of your Storefront OAuth setup. Never commit the keys to your repository. Pass them to the shop as environment variables or as secrets of your deployment tool.
+Generate your own keys for each environment. Never use a key from an example, a demo shop, or another project, and never use the keys of your Storefront OAuth setup. Never commit the keys to your repository. Pass them to the shop as described in the next step.
 
 {% endinfo_block %}
 
-2. Add the following configuration to `config/Shared/config_default.php`. The host names are examples:
+2. Pass the keys to each environment as environment variables. The configuration in the next step reads these three variables:
+
+| VARIABLE | VALUE |
+| --- | --- |
+| SPRYKER_AGENTIC_COMMERCE_KEY_PRIVATE | The content of `agentic_commerce_private.key` in one line. |
+| SPRYKER_AGENTIC_COMMERCE_KEY_PUBLIC | The content of `agentic_commerce_public.key` in one line. |
+| SPRYKER_AGENTIC_COMMERCE_REFRESH_TOKEN_ENCRYPTION_KEY | The encryption key that `openssl rand` printed. |
+
+An environment variable holds one line, but a key file has many. Print each key file as one line, with the text `__LINE__` in place of each line break. The configuration turns `__LINE__` into line breaks again:
+
+```bash
+awk 'NR > 1 { printf "__LINE__" } { printf "%s", $0 }' agentic_commerce_private.key
+awk 'NR > 1 { printf "__LINE__" } { printf "%s", $0 }' agentic_commerce_public.key
+```
+
+The variable names are not fixed. The feature reads the keys only from `AgenticCommerceConstants::PRIVATE_KEY`, `AgenticCommerceConstants::PUBLIC_KEY`, and `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY`. You can use your own variable names, or another source for the values, and set these constants in your configuration.
+
+How you set the variables depends on where the shop runs:
+
+- **Spryker Cloud Commerce OS:** Variables that start with `SPRYKER_` are reserved and maintained by Spryker in the Parameter Store of the environment, see [Reserved variables](/docs/ca/dev/add-variables-in-the-parameter-store.html#reserved-variables). You cannot create them yourself. To use the three variables above, ask Spryker to set them for your environment. To manage the keys yourself, use your own variable names without the `SPRYKER_` prefix, add them as secrets as described in [Add secrets to all resource types](/docs/ca/dev/add-variables-in-the-parameter-store.html#add-secrets-to-all-resource-types), and read them in your configuration, for example with `getenv('MY_PROJECT_AGENTIC_COMMERCE_KEY_PRIVATE')`. The name of the parameter is `/{project}/{environment}/secret/common/public/{variable_name}`, and its type is **SecureString**. Then run the deploy pipeline of the environment, so that the applications get the variables.
+- **Self-hosted:** Set the variables for the application containers with the secret store of your platform, for example Kubernetes Secrets or the secret variables of your deployment pipeline. Then deploy or restart the applications.
+- **Local development:** Use keys that you generated only for your machine, and set the variables in a deploy file that you do not commit.
+
+Do not add the keys under `image: environment:` in a deploy file that you commit: everyone who can read the repository can then read the keys.
+
+After you replace a key on an environment, every connected AI assistant must connect again.
+
+3. Add the following configuration to `config/Shared/config_default.php`. The host names are examples:
 
 | CONFIGURATION | SPECIFICATION | NAMESPACE |
 | --- | --- | --- |
@@ -138,13 +165,11 @@ $config[AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLO
 $config[AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED] = true;
 ```
 
-In this example, the `__LINE__` text stands for a line break. It lets you pass a multi-line PEM key in one line of an environment variable.
-
 Glue Storefront builds the address of the authorization page and the cart hand-off links from `ApplicationConstants::BASE_URL_YVES`. Make sure that this value is the public address of the shop in every application, also in Glue Storefront. In an environment that is built with the Docker SDK, the Glue applications do not get the `SPRYKER_FE_HOST` variable. If your configuration builds `BASE_URL_YVES` only from this variable, set it for the Glue applications from another source, for example from the Yves host of the region in your deploy file.
 
-Set the environment variables of the keys on every environment. With an empty refresh token encryption key, the consent page still works, but the token endpoint answers with `server_error`, and no client can connect.
+Set the three variables on every environment. With an empty refresh token encryption key, the consent page still works, but the token endpoint answers with `server_error`, and no client can connect.
 
-3. The feature keeps its runtime state, such as rate limit counters and cached consent checks, in Redis. By default, it uses the Redis connection of `SecurityBlocker`. To use another connection or another database index, set the `AgenticCommerceConstants::REDIS_*` constants.
+4. The feature keeps its runtime state, such as rate limit counters and cached consent checks, in Redis. By default, it uses the Redis connection of `SecurityBlocker`. To use another connection or another database index, set the `AgenticCommerceConstants::REDIS_*` constants.
 
 A database index usually differs between environments, so read it from an environment variable that the deploy file sets. Without the variable, the feature keeps using the connection of `SecurityBlocker`:
 
@@ -176,7 +201,7 @@ Make sure that the following is true:
 
 {% endinfo_block %}
 
-4. Optional: decide which scopes a self-registered client can get. A client is self-registered when it registered with Dynamic Client Registration or uses a Client ID Metadata Document. Without this step, such a client gets no scopes, because the default scope lists of self-registered clients are empty. Extend the Zed configuration class of the feature in your project:
+5. Optional: decide which scopes a self-registered client can get. A client is self-registered when it registered with Dynamic Client Registration or uses a Client ID Metadata Document. Without this step, such a client gets no scopes, because the default scope lists of self-registered clients are empty. Extend the Zed configuration class of the feature in your project:
 
 **src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php**
 
@@ -222,7 +247,7 @@ class AgenticCommerceConfig extends SprykerAgenticCommerceConfig
 
 The buyer can only allow scopes that are in this list. The buyer can allow fewer scopes, but never more.
 
-5. Marketplace only: name the merchant that stands for the shop itself. A merchant allowlist of a consent then allows a cart item without a merchant reference only when the list has this reference. Add the method to the same class:
+6. Marketplace only: name the merchant that stands for the shop itself. A merchant allowlist of a consent then allows a cart item without a merchant reference only when the list has this reference. Add the method to the same class:
 
 ```php
 public function getShopMerchantReference(): ?string
@@ -237,7 +262,7 @@ The check for this step is part of [Register an OAuth client](#register-an-oauth
 
 {% endinfo_block %}
 
-6. Optional: change how long a cart hand-off link is valid. By default, a link is valid for 15 minutes. Override the method in `src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php` and return the time in seconds:
+7. Optional: change how long a cart hand-off link is valid. By default, a link is valid for 15 minutes. Override the method in `src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php` and return the time in seconds:
 
 ```php
 public function getCartHandoffLifetimeInSeconds(): int
@@ -1104,7 +1129,7 @@ An AI assistant must be a known client before a buyer can connect it. A client c
 1. Make sure that you did the following:
    - You set `DYNAMIC_CLIENT_REGISTRATION_ENABLED` to `true`.
    - The host of the redirect address of the client is in `DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST`.
-   - You set the scopes for self-registered clients, as described in [Set up the configuration](#2-set-up-the-configuration), step 4.
+   - You set the scopes for self-registered clients, as described in [Set up the configuration](#2-set-up-the-configuration), step 5.
 
 2. Register a test client:
 

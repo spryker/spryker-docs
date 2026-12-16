@@ -69,7 +69,8 @@ Visual add to cart now supports PDF uploads in addition to images. On the Quick 
 - Brings the feature closer to customer expectations from demos and real use cases
 
 **Documentation:**
-- [Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/visual-add-to-cart)
+- [Visual Add to Cart feature overview](/docs/pbc/all/ai-commerce/latest/visual-add-to-cart)
+- [Visual Add to Cart developer overview](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/visual-add-to-cart)
 - [Install Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/install-visual-add-to-cart)
 
 ### Custom configurable products {% include badge.html type="improvement" %}

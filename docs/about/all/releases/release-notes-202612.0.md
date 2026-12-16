@@ -77,6 +77,9 @@ B2B buyers can now use their own item numbers to find and order products, while 
 - Helps sellers maintain company-specific product mappings without exposing data across companies
 
 **Documentation:**
+- [Customer Item Numbers feature overview](/docs/pbc/all/product-experience-management/latest/customer-item-numbers-feature-overview)
+- [Install the Customer Item Numbers feature](/docs/pbc/all/product-experience-management/latest/install/install-the-customer-item-numbers-feature)
+- [Manage customer item numbers in the Back Office](/docs/pbc/all/product-experience-management/latest/manage-in-the-back-office/manage-customer-item-numbers)
 
 ### B2B customer groups: discounts and catalog targeting {% include badge.html type="improvement" %}
 
@@ -139,6 +142,7 @@ Spryker now provides an official blueprint for integrating external CPQ (Configu
 
 **Documentation:**
 - [Integrating an external CPQ with Spryker](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration)  
+- [Integrating an external CPQ with Spryker: technical deep dive](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration-technical-deep-dive)
 
 
 ### Shopping Assistant: conversational product discovery and support {% include badge.html type="early-access,feature" %}
@@ -176,6 +180,11 @@ Back Office import and export now cover more business objects and simplify catal
 - Speeds up demo preparation and operational setup with ready-to-use imports
 
 **Documentation:**
+- [Data Exchange Jobs feature overview](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview)
+- [Back Office product CSV import and export feature overview](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview)
+- [Back Office category CSV import and export feature overview](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/back-office-category-csv-import-and-export-feature-overview)
+- [Back Office company business unit CSV import and export feature overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview)
+- [Back Office glossary CSV import and export feature overview](/docs/pbc/all/miscellaneous/latest/back-office-glossary-csv-import-and-export-feature-overview)
 
 ### Google Analytics: tracking of eCommerce events {% include badge.html type="feature" %}
 
@@ -348,6 +357,8 @@ Visual Quick Order now supports PDF uploads in addition to images. Buyers can up
 - Brings the feature closer to customer expectations from demos and real use cases
 
 **Documentation:**
+- [Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/visual-add-to-cart)
+- [Install Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/install-visual-add-to-cart)
 
 ### Email Editor {% include badge.html type="feature" %}
 
@@ -384,5 +395,6 @@ We introduced new AI compliance-focused capabilities for the Back Office and sho
 - Strengthens confidence in AI usage across business surfaces
 
 **Documentation:**
+- [AI Foundation audit logs](/docs/dg/dev/ai/ai-foundation/ai-foundation-audit-logs)
 
 

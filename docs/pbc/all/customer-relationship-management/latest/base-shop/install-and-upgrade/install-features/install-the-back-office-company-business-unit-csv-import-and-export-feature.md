@@ -41,9 +41,9 @@ Make sure the following modules have been installed:
 
 A new company gets the predefined company roles that `CompanyRoleFacade::getPredefinedCompanyRoles()` returns, which are the roles of `CompanyRoleConfig::getPredefinedCompanyRoles()`. These are the same roles with the same permissions that a company created in the Back Office gets, so no configuration is needed for them. A permission key that is not registered in the shop is skipped.
 
-Each import job chooses which of these roles it creates for new companies in the **Company Roles and Permissions** section of its **Options** tab. A job created without this option, for example a job of `import_job.csv` without a `configuration` value, creates all predefined roles.
+Every new company gets the default role, the role with `isDefault`. Each import job chooses which of the other roles it creates for new companies in the **Company Roles and Permissions** section of its **Options** tab. A job created without this option, for example a job of `import_job.csv` without a `configuration` value, creates all predefined roles.
 
-Only when imported companies need other roles than companies created in the Back Office, override `getPredefinedCompanyRoles()`. When it returns at least one role, the import uses these roles instead of the roles of the `CompanyRole` module:
+Only when imported companies need other roles than companies created in the Back Office, override `getPredefinedCompanyRoles()`. When it returns at least one role, the import uses these roles instead of the roles of the `CompanyRole` module. Keep one role with `isDefault`, otherwise new companies get no default role:
 
 **src/Pyz/Zed/CustomerExperienceManagement/CustomerExperienceManagementConfig.php**
 
@@ -81,15 +81,9 @@ class CustomerExperienceManagementConfig extends SprykerFeatureCustomerExperienc
 
 1. In the Back Office, go to **Import&nbsp;& Export&nbsp;> Import** and click **Create Import Job**.
 2. Select the *company-business-unit-csv-import* type and open the **Options** tab.
-    Make sure that **Roles to create for new companies** lists the predefined company roles, all of them selected.
+    Make sure that **Roles to create for new companies** lists the predefined company roles, all of them selected, and that the default role can't be cleared.
 3. Create the job and import a file with a new company.
-    Make sure that, in **Customers&nbsp;> Company Roles**, the company has the selected roles.
-
-{% endinfo_block %}
-
-{% info_block warningBox "Keep the default role selected" %}
-
-When a job doesn't select the default role, its new companies have no default role, and a company user that is created without a role gets no role. For details, see [Company roles of new companies](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview.html#company-roles-of-new-companies).
+    Make sure that, in **Customers&nbsp;> Company Roles**, the company has the default role and the selected roles.
 
 {% endinfo_block %}
 

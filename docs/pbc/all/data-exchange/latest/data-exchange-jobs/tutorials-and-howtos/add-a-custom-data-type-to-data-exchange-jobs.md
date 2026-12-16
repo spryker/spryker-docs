@@ -282,7 +282,7 @@ An import step becomes configurable by implementing `\Spryker\Zed\DataExchangeEx
 | CONFIGURATION TYPE | CONSTANT | REQUIREMENTS |
 | --- | --- | --- |
 | `radio` | `CONFIGURATION_TYPE_RADIO` | One radio button per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. |
-| `multiselect` | `CONFIGURATION_TYPE_MULTISELECT` | One checkbox per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. The value is the list of the selected option values, and an empty list counts as no value. The options listed in `defaultConfigurationValues` are preselected; `defaultConfigurationOption` isn't used. |
+| `multiselect` | `CONFIGURATION_TYPE_MULTISELECT` | One checkbox per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. The value is the list of the selected option values. When no option is selected, an optional configuration stores an empty list, and a required one is rejected. The options listed in `defaultConfigurationValues` are preselected; `defaultConfigurationOption` isn't used. An option with `isDisabled` is shown selected and can't be cleared; it isn't part of the stored value, and the job page always shows it. |
 | `autocomplete` | `CONFIGURATION_TYPE_AUTOCOMPLETE` | A searchable select that loads its options from `optionsDataSourceUrl`, a select2 endpoint that returns `{"results":[{"id":"...","text":"..."}]}`. Any string value is accepted when the job is created, so the step must validate the value at run time. |
 
 The `stepKey` must be unique within the job type, and every `configurationKey` must be unique within its step.
@@ -331,11 +331,13 @@ The values are stored on the job as `{stepKey: {configurationKey: value}}` and p
 | The value of a step key is not a JSON object. | Configuration of step "%s" must be an object. |
 | The step has no configuration with the configuration key. | Configuration "%s" does not exist for this job type. |
 | A required configuration has no value. | Configuration "%s" is required. |
-| A `radio` configuration has a value that is not one of its options, or a `multiselect` configuration has a value that is not a list or a list item that is not one of its options. | Value "%s" is not allowed for configuration "%s". |
+| A `radio` configuration has a value that is not one of its options, or a `multiselect` configuration has a list item that is not one of its options. | Value "%s" is not allowed for configuration "%s". |
+| A `multiselect` configuration has a value that is not a list. | Configuration "%s" must be a list of option values. |
+| A `multiselect` configuration has the same option more than once. | Value "%s" is selected more than once for configuration "%s". |
 | A job with the same reference exists. | An import job with the reference "%s" already exists. Choose a different name. |
 | The job type has no schema plugin, and the job has no column definition. | No schema found for job type "%s". |
 
-In *Step "%s" has no configuration for this job type.* and *Configuration of step "%s" must be an object.*, `%s` is the step key, for example `prices`. In *Configuration "%s" does not exist for this job type.* and *Configuration "%s" is required.*, it's `stepKey.configurationKey`, for example `prices.price_format`. *Value "%s" is not allowed for configuration "%s".* names the rejected value first; for a `multiselect` configuration, it names the first rejected list item.
+In *Step "%s" has no configuration for this job type.* and *Configuration of step "%s" must be an object.*, `%s` is the step key, for example `prices`. In *Configuration "%s" does not exist for this job type.*, *Configuration "%s" is required.*, and *Configuration "%s" must be a list of option values.*, it's `stepKey.configurationKey`, for example `prices.price_format`. *Value "%s" is not allowed for configuration "%s".* and *Value "%s" is selected more than once for configuration "%s".* name the rejected value first; for a `multiselect` configuration, they name the first rejected list item.
 
 ## 4. Register the schema plugin
 

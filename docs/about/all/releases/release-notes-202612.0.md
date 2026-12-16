@@ -149,6 +149,11 @@ Spryker now provides an official blueprint for integrating external CPQ (Configu
 
 The Shopping Assistant adds a conversational buying experience to the storefront for logged-in buyers. Buyers can describe what they need in natural language, ask follow-up questions, and receive product suggestions, product information, and answers grounded in shop data and product documents. The assistant also respects access rules, so it only uses products, documents, and assets that the buyer is allowed to see.
 
+{% include carousel.html
+images="
+https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/shopping-assistant-no-bg-music.mp4||"
+%}
+
 **Key capabilities:**
 - Support conversational product discovery with follow-up questions, streaming responses, and conversation history
 - Answer product and policy questions from live shop data, CMS pages, and approved product documents with source links

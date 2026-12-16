@@ -242,7 +242,7 @@ API clients can now support sign-in through external identity providers such as 
 - [Install Federated Authentication (SSO) for the Storefront API and Backend API](/docs/pbc/all/oauth/latest/install-and-upgrade/install-federated-authentication-for-the-storefront-and-backend-api)
 - [Extend Federated Authentication (SSO) for the Storefront API and Backend API](/docs/pbc/all/oauth/latest/extend-federated-authentication-for-the-storefront-and-backend-api)
 
-### AI Dev SDK: Feature Install Workflow {% include badge.html type="early-access,feature" %}
+### AI Dev SDK: Feature Install Workflow {% include badge.html type="feature" %}
 
 The AI Dev SDK now includes a guided workflow to install Spryker features into an existing project. It helps developers turn integration guides into a practical implementation flow, validate the setup against reference demo shops, and produce an install report for the team.
 

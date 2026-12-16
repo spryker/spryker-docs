@@ -56,7 +56,7 @@ The assistant cannot place orders, and you cannot set spending limits yet. For t
 
 On a local environment with `http`, you also need `curl`, `openssl`, and `jq`.
 
-The examples use `www.mysprykershop.com` for the shop and `glue-storefront.mysprykershop.com` for Glue Storefront. On the local Docker environment of the B2B Demo Marketplace, the host names are [yves.eu.spryker.local](http://yves.eu.spryker.local) and `glue-storefront.eu.spryker.local`. Replace them with the host names of your environment.
+The examples use `www.mysprykershop.com` for the shop and `glue-storefront.mysprykershop.com` for Glue Storefront. On the local Docker environment of the B2B Demo Marketplace, the host names are `yves.eu.spryker.local` and `glue-storefront.eu.spryker.local`. Replace them with the host names of your environment.
 
 The MCP endpoint is on the host of the Glue application that serves the Storefront API. Depending on the deploy file, this host starts with `glue-storefront.` or with `glue.`. To check a host, open `/.well-known/oauth-authorization-server` on it, for example `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server`. On the right host, the answer is a JSON document, and its `issuer` field is the address of this host.
 

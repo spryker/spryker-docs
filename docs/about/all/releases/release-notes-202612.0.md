@@ -244,23 +244,6 @@ Spryker provides a governed agent-consumption layer where buyers and company use
 **Documentation:**
 - [Agentic commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce)
 
-### Temporary URLs for protected files {% include badge.html type="feature" %}
-
-You can now generate temporary URLs for files stored in protected file systems such as private AWS S3 buckets. This allows applications and APIs to grant time-limited access to private files without making them public or streaming them through PHP.
-
-**Key capabilities:**
-- Generate pre-signed temporary URLs for private files
-- Configure expiration time and adapter-specific response options
-- Clear exception handling for adapters that do not support temporary URLs
-
-**Business benefits:**
-- Keeps sensitive files private while still allowing secure access
-- Reduces application load by letting the storage provider serve files directly
-- Replaces custom project-specific S3 implementations with one standard API
-
-**Documentation:**
-- [Generate temporary URLs with FlySystem](/docs/dg/dev/backend-development/data-manipulation/data-ingestion/structural-preparations/file-system#generate-temporary-urls)
-
 ### Single sign-on for API clients {% include badge.html type="feature" %}
 
 API clients can now support sign-in through external identity providers such as Google or Azure AD and receive a standard storefront access token. This brings API authentication closer to the same SSO experience already available in other Spryker channels.
@@ -317,6 +300,23 @@ We improved the AI Dev SDK to reduce token usage, increase workflow predictabili
 - [Upgrade Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow)
 - [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard)
 - [Technical Specification README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/technical-specification/README.md)
+
+### Temporary URLs for protected files {% include badge.html type="feature" %}
+
+You can now generate temporary URLs for files stored in protected file systems such as private AWS S3 buckets. This allows applications and APIs to grant time-limited access to private files without making them public or streaming them through PHP.
+
+**Key capabilities:**
+- Generate pre-signed temporary URLs for private files
+- Configure expiration time and adapter-specific response options
+- Clear exception handling for adapters that do not support temporary URLs
+
+**Business benefits:**
+- Keeps sensitive files private while still allowing secure access
+- Reduces application load by letting the storage provider serve files directly
+- Replaces custom project-specific S3 implementations with one standard API
+
+**Documentation:**
+- [Generate temporary URLs with FlySystem](/docs/dg/dev/backend-development/data-manipulation/data-ingestion/structural-preparations/file-system#generate-temporary-urls)
 
 ## Efficient and Flexible Cloud Foundation
 

@@ -63,7 +63,7 @@ The Back Office dashboard has been redesigned to give operators and business adm
 **Documentation:**
 - [Upgrade the Chart module](/docs/pbc/all/back-office/latest/base-shop/install-and-upgrade/upgrade-the-chart-module)
 
-### Customer item numbers: buyers search and order with their own item numbers {% include badge.html type="early-access" %}
+### Customer item numbers: buyers search and order with their own item numbers {% include badge.html type="feature" %}
 
 B2B buyers can now use their own item numbers to find and order products, while sellers maintain the mapping to their catalog products. Customer item numbers are managed at company level and can be used across search, quick order, and key order-related touchpoints. This reduces the need to translate buyer-specific product identifiers into seller SKUs.
 

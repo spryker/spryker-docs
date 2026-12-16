@@ -1,8 +1,7 @@
 ---
 title: Architecture Workflow
 description: Turn project discovery into a filled architecture/ folder — arc42 sections, C4 diagrams, and a shareable HTML document — driven by the architecture-prep skill
-last_updated: Oct 23, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, architecture-prep, architecture as code, arc42, C4, documentation
 template: concept-topic-template
 related:

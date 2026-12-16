@@ -1,8 +1,7 @@
 ---
 title: Demo Preparation Wizard
 description: Prepare a customer demo on a Spryker demoshop clone — from the briefing through the build to a check of every demo point and a handover report
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, demo-prep-wizard, demo, briefing, presales, handover report
 template: concept-topic-template
 related:
@@ -31,7 +30,7 @@ The wizard is an orchestrator. It does not harvest, design or import data itself
 | 3. Design reference | `match-reference-design` | Captures the reference site — the customer's site or another site that you name — and writes a composition spec. |
 | 4. Harvest | `harvest-source-materials` | Collects product data, product images, editorial images and brand assets from the customer's public site or a supplied export, into a folder beside the project. Only what the needs list asks for is collected. |
 | 5. Build | `project-starter-wizard`, `project-data`, `define-stores`, `translate-content`, `match-reference-design`, `boot-and-verify`, `spryker-customization` | Builds the demo on the project track. A small custom feature goes to `spryker-customization` with its demo preset. |
-| 6. Check | `spryker-verifier` agent | Checks the needs list against the data, then walks every demo point in the browser. Each demo point gets a pass or a named gap. After a fix (plugin version 0.11.0 or later), only the demo points that were not a pass and the demo points that the fix touches are walked again; after a full rebuild or a data reset, every demo point is walked again. |
+| 6. Check | `spryker-verifier` agent | Checks the needs list against the data, then walks every demo point in the browser. Each demo point gets a pass or a named gap. After a fix, only the demo points that were not a pass and the demo points that the fix touches are walked again; after a full rebuild or a data reset, every demo point is walked again. |
 | 7. Handover report | `demo-run-sheet` | Writes the handover report for the presenter. |
 
 </div>
@@ -82,7 +81,7 @@ The handover report is the document that the presenter opens on a second screen 
 
 Every link, login, price, stock value and facet comes from the running shop and is tested before it goes into the report. A script reads the product URLs, prices, stock per warehouse, and account roles from the database, so these values are not typed by hand. `Ready` means tested.
 
-Before the handover, a check script compares the report with the check of phase 6 (plugin version 0.11.0 or later): the report must have the seven sections, one demo point for each requirement of the brief, and a status that agrees with the result of that demo point — for example, a demo point that was not walked cannot be `Ready`. The phase is done only when this check passes.
+Before the handover, a check script compares the report with the check of phase 6: the report must have the seven sections, one demo point for each requirement of the brief, and a status that agrees with the result of that demo point — for example, a demo point that was not walked cannot be `Ready`. The phase is done only when this check passes.
 
 The wizard asks once for the format:
 
@@ -99,7 +98,7 @@ The run writes these files under `.ai-dev/` in the clone:
 |------|------|
 | `demo-prep.md` | The state: the confirmed routing table, the answers of the sitting, the needs list, the decision log, and the accepted gaps. Resume reads this file. |
 | `rehearsal.md` | Pass or gap per demo point, written after the last rebuild |
-| `rehearsal-fixes.md` | One line per fix, with the demo points that the fix touches; it decides which demo points are walked again (plugin version 0.11.0 or later) |
+| `rehearsal-fixes.md` | One line per fix, with the demo points that the fix touches; it decides which demo points are walked again |
 | `demo-handover-report.html` or `.md` | The handover report |
 
 </div>

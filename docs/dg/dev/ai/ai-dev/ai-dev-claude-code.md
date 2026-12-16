@@ -1,8 +1,7 @@
 ---
 title: Claude Code
 description: Install and use the Spryker AI Dev SDK in Claude Code to get Spryker-aware skills, code review, and project setup directly in your AI coding assistant.
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, claude, claude code, plugin, marketplace, skills, spryker, ai-dev, code review, ci
 template: howto-guide-template
 redirect_from:
@@ -84,7 +83,7 @@ The plugin ships three hooks. Claude Code and GitHub Copilot run all of them:
 | Hook | When it runs | What it does |
 |------|--------------|--------------|
 | `sync-rules.sh` | When a session starts | In a Spryker project without the coding rules, offers once to install them. It writes no file itself; it does nothing in CI, outside a Spryker project, or when the project has a `.ai-dev/no-rules-sync` file. |
-| `guard-rebuild.php` | Before a shell command | Blocks a rebuild (`docker/sdk up`, `reset`, or `clean-data`) and a data import (`data:import`) while the import data check has a blocking finding (plugin version 0.11.0 or later). The block names the failing check, its first finding, and the command to run the check. It acts only in a project with a recorded import data baseline (`.ai-dev/gate-baseline.json`), which the [Project Starter Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html#pre-flight) writes. When the check cannot run, the hook allows the command, says so, and writes the reason to `.ai-dev/hooks.log`. It needs `php` on the host. |
+| `guard-rebuild.php` | Before a shell command | Blocks a rebuild (`docker/sdk up`, `reset`, or `clean-data`) and a data import (`data:import`) while the import data check has a blocking finding. The block names the failing check, its first finding, and the command to run the check. It acts only in a project with a recorded import data baseline (`.ai-dev/gate-baseline.json`), which the [Project Starter Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html#pre-flight) writes. When the check cannot run, the hook allows the command, says so, and writes the reason to `.ai-dev/hooks.log`. It needs `php` on the host. |
 | `guard-stop.php` | When the agent ends its turn | Keeps an autonomous run of the [Project Starter Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html#run-modes) or the [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard.html) going while steps are open. It needs `php` on the host. |
 
 </div>

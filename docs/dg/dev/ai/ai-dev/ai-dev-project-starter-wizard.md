@@ -1,8 +1,7 @@
 ---
 title: Project Starter Wizard
 description: Turn a fresh clone of a Spryker demoshop into a customer project — one developer interview, then nine orchestrated steps to a verified running shop
-last_updated: Dec 14, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, project-starter-wizard, project setup, onboarding, demoshop
 template: concept-topic-template
 related:
@@ -34,7 +33,7 @@ The wizard needs the SDK's skills loaded into your AI tool. If you have not done
 
 For this wizard, use the AI Dev SDK plugin in Claude Code or GitHub Copilot: it installs into the coding agent itself and needs nothing from the project, so your tooling is ready on a fresh clone. The `ai-dev:setup` console command is the alternative for other assistants, but it requires an installed project — which a fresh clone is not yet.
 
-The wizard requires plugin version 0.4.0 or later. The demo fast path requires version 0.7.0 or later, and GitHub Copilot requires version 0.8.0 or later. If the plugin is already installed, update it: run `/plugin` in Claude Code, or `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official` for GitHub Copilot.
+If the plugin is already installed, update it to the latest version: run `/plugin` in Claude Code, or `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official` for GitHub Copilot.
 
 {% info_block infoBox "Verify the installation" %}
 
@@ -81,7 +80,7 @@ A shorter prompt such as *"We need to set up a project."* is also sufficient —
 
 ## Pre-flight
 
-Before the first question, the wizard runs a read-only check of the clone and your machine (plugin version 0.11.0 or later): the Docker daemon, a Docker volume collision with another project, ports 80 and 443, the Composer GitHub token, free disk space, the Docker SDK version pinned in `.git.docker`, the host names in `/etc/hosts`, and whether the clone is still an unmodified demoshop. Each finding goes into one of three groups:
+Before the first question, the wizard runs a read-only check of the clone and your machine: the Docker daemon, a Docker volume collision with another project, ports 80 and 443, the Composer GitHub token, free disk space, the Docker SDK version pinned in `.git.docker`, the host names in `/etc/hosts`, and whether the clone is still an unmodified demoshop. Each finding goes into one of three groups:
 
 - **Stop** — for example, the clone is already a customized project. The wizard stops and explains how to return to a fresh clone.
 - **Fix myself** — the wizard fixes it, for example, it checks out the Docker SDK at the pinned version.
@@ -139,7 +138,7 @@ Steps 1 to 7 run before the first boot, because each one changes files the boot 
 
 </div>
 
-A step is marked done only by a check script, not by the coding agent (plugin version 0.11.0 or later). The script runs the import data check where the step changes data, checks the files that the step must produce, and writes the result to `.ai-dev/evidence/<step>.md`. In step 8, the checks of the verification come from a fixed list that is built from the project, and every check needs a verdict — from a script or from the verifier agent. A failed or blocked check must be named as a deviation. When something is missing, the step stays in progress, and the script names what is left.
+A step is marked done only by a check script, not by the coding agent. The script runs the import data check where the step changes data, checks the files that the step must produce, and writes the result to `.ai-dev/evidence/<step>.md`. In step 8, the checks of the verification come from a fixed list that is built from the project, and every check needs a verdict — from a script or from the verifier agent. A failed or blocked check must be named as a deviation. When something is missing, the step stays in progress, and the script names what is left.
 
 ## Run modes
 
@@ -150,7 +149,7 @@ You choose the run mode in the interview, and the wizard honors it again on resu
 
 In an autonomous run, a plugin hook keeps the run going until all steps are done. When the coding agent tries to end its turn while the state file still has open steps, the hook refuses and names the next step. The hook lets the turn end when the message asks a question that only you can answer, or starts with `NEEDS YOU:`. After three refusals in a row, the hook lets the turn end. The hook needs `php` on the host; without it, the hook does nothing. Each refusal is written to `.ai-dev/hooks.log`.
 
-In both run modes, a second plugin hook blocks a rebuild (`docker/sdk up`, `reset`, or `clean-data`) and a data import while the import data check has a blocking finding (plugin version 0.11.0 or later). The block names the failing check and the command to run it. When the check cannot run, the hook allows the command and says so.
+In both run modes, a second plugin hook blocks a rebuild (`docker/sdk up`, `reset`, or `clean-data`) and a data import while the import data check has a blocking finding. The block names the failing check and the command to run it. When the check cannot run, the hook allows the command and says so.
 
 ## When the wizard stops for you
 

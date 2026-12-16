@@ -54,6 +54,24 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/s
 - [Storefront Assistant agents](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents)
 - [How document semantic search works](/docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search#how-document-semantic-search-works)
 
+### Storefront Visual Quick Order PDF support {% include badge.html type="early-access,feature" %}
+
+Visual Quick Order now supports PDF uploads in addition to images. Buyers can upload order forms or requisition lists directly, including multi-page PDFs, and use the same flow to map items into the cart.
+
+**Key capabilities:**
+- Upload PDF documents directly to Visual Quick Order
+- Support for text-based and scanned PDFs
+- Read items across multiple pages and add them to the cart
+
+**Business benefits:**
+- Reduces manual re-entry for document-based B2B orders
+- Better matches how buyers typically receive order documents
+- Brings the feature closer to customer expectations from demos and real use cases
+
+**Documentation:**
+- [Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/visual-add-to-cart)
+- [Install Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/install-visual-add-to-cart)
+
 ### Custom configurable products {% include badge.html type="improvement" %}
 
 Merchants can now model complex configurable products natively and let buyers configure them directly in the storefront. Configurations are defined through an importable file with dependency logic, while the storefront automatically disables incompatible options. 
@@ -261,7 +279,6 @@ The AI Dev SDK now includes a guided workflow to install Spryker features into a
 **Documentation:**
 - [Feature Install Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-feature-install-workflow)
 
-
 ### AI Dev SDK: Token optimization and predictable workflows {% include badge.html type="feature" %}
 
 We improved the AI Dev SDK to reduce token usage, increase workflow predictability, and add a structured technical specification workflow. The update helps developers get more consistent results with lower cost and clearer proof of completion.
@@ -282,24 +299,6 @@ We improved the AI Dev SDK to reduce token usage, increase workflow predictabili
 - [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard)
 - [Technical Specification README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/technical-specification/README.md)
 
-### Storefront Visual Quick Order PDF support {% include badge.html type="early-access,feature" %}
-
-Visual Quick Order now supports PDF uploads in addition to images. Buyers can upload order forms or requisition lists directly, including multi-page PDFs, and use the same flow to map items into the cart.
-
-**Key capabilities:**
-- Upload PDF documents directly to Visual Quick Order
-- Support for text-based and scanned PDFs
-- Read items across multiple pages and add them to the cart
-
-**Business benefits:**
-- Reduces manual re-entry for document-based B2B orders
-- Better matches how buyers typically receive order documents
-- Brings the feature closer to customer expectations from demos and real use cases
-
-**Documentation:**
-- [Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/visual-add-to-cart)
-- [Install Visual Add to Cart](/docs/dg/dev/ai/ai-commerce/visual-add-to-cart/install-visual-add-to-cart)
-
 ### Email Editor {% include badge.html type="feature" %}
 
 Introducing Back Office capabilities to edit and modify platform emails. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
@@ -318,7 +317,6 @@ Introducing Back Office capabilities to edit and modify platform emails. Content
 **Documentation:**
 - [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview)
 - [Install the Email Template Management feature](/docs/pbc/all/emails/latest/install-the-email-template-management-feature)
-
 
 ### AI EU-compliance for the Back Office and shopping assistance {% include badge.html type="feature" %}
 

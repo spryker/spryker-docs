@@ -1,7 +1,7 @@
 ---
 title: Back Office product CSV import and export feature overview
 description: Import and export product data in bulk through the Back Office using CSV files with schema-driven column mapping.
-last_updated: Dec 8, 2026
+last_updated: Dec 15, 2026
 template: concept-topic-template
 ---
 
@@ -144,13 +144,13 @@ The *Abstract SKU* column is required: a file without it is rejected before any 
 | A status or a tax set is empty. | Column 'Tax Set Name' has no value for this row. Provide a value and try again. Supported values are: … |
 | A status, a tax set, or a shipment type is not one of the accepted values. | The 'Approval Status' value 'published' is not valid. Supported values are: draft, approved, waiting_for_approval, denied. |
 | A concrete product row names an abstract product that does not exist. | Abstract product 'X' does not exist in this import file or in the system. Add it to the file as a separate line or create it outside of this import and try again. |
-| The abstract product row of the concrete product, in the same batch, was rejected. | Abstract product '001' is not imported because its row 2 has errors. Fix that row and try again. |
+| The abstract product row of the concrete product, in the same batch, was rejected. | Abstract product '001' is not imported because its row 1 has errors. Fix that row and try again. |
 | A store does not exist, or the stores are separated by another character than the semicolon. | The 'Stores' value 'DE,AT' is not valid. Store names should be separated by semicolon ";", for example "DE;AT" |
 | An attribute is not a key=value pair. | The 'Attributes (en_US)' value 'color:Black' is not valid. Attributes should be separated by semicolon ";" and have key=value format. For example: touchscreen=Yes;color=Black |
 | A merchant is given by name or does not exist. | The 'Merchant' 'Sony Experts' does not exist in the system. Provide a valid merchant reference, merchant names are not supported. |
 | A category is given by name or does not exist. The row is rejected, so no data of the product changes. | The 'Categories' 'Cameras' does not exist in the system. Provide a valid category key. Category names are not supported. |
 | Another page of the shop already has the URL. | Value '/en/canon-ixus-160-1' in 'URL (en_US)' already exists. Provide a unique value and retry. |
-| An earlier row of the file already uses the URL for another product. | Value '/en/tent-1' in 'URL (en_US)' is already used for '002' in row 3. Provide a unique value. |
+| An earlier row of the file already uses the URL for another product. | Value '/en/tent-1' in 'URL (en_US)' is already used for '002' in row 2. Provide a unique value. |
 | A row gives the same URL in two locale columns. | The URL '/tent-1' in column 'URL (de_DE)' is the same as in column 'URL (en_US)'. Each locale needs its own URL. |
 | A price doesn't match the [price format](#price-format) of the job. | The 'Price (Default-DE-EUR-Gross)' value '12.99' is not valid. Prices should be provided Cents, no separator (125050) format.<br>The 'Price (Default-DE-EUR-Gross)' value '1.250,50' is not valid. Prices should be provided Decimal point (1250.50) format. |
 | A stock value is not 0, a whole number above 0, or NOOS. | The 'Stock (Warehouse1)' value 'ten' is not valid. Valid values are 0, an integer above 0 or NOOS (Never out of stock) |

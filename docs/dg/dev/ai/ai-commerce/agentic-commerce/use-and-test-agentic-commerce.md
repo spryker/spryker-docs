@@ -68,7 +68,7 @@ Add the MCP endpoint of the shop to the client:
 claude mcp add --transport http spryker-shop https://glue-storefront.mysprykershop.com/mcp
 ```
 
-In Claude Code, run `/mcp`, select `spryker-shop`, and select **Authenticate**. The browser opens the authorization page of the shop. Continue with [2) Allow access as the buyer](#2-allow-access-as-the-buyer).
+In Claude Code, run `/mcp`, select `spryker-shop`, and select **Authenticate**. The browser opens the authorization page of the shop.
 
 If the shop runs on your own machine over `http`, connect as described in [Connect on a local environment with http](#connect-on-a-local-environment-with-http) instead.
 

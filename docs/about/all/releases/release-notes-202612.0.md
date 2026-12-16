@@ -172,6 +172,25 @@ Storefront pages that update without a reload, such as the cart, used to render 
 - [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers)
 - [Upgrade the CartPage module](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-cartpage-module)
 
+### Email Editor {% include badge.html type="feature" %}
+
+Introducing Back Office capabilities to edit and modify platform emails. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
+
+**Key capabilities:**
+- Different email versions for different stores and locales
+- Drag and drop editor from the Back Office
+- Twig and HTML editor from the Back Office
+
+**Business benefits:**
+- Cross-team collaboration made easier among admins, marketers and developers
+- Highly flexible switch between a user-friendly 'What You See Is What You Get' (WYSIWYG) builder for marketing and content managers and a raw Twig/HTML code editor for developers
+- Higher administrative control without requiring code changes
+
+
+**Documentation:**
+- [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview)
+- [Install the Email Template Management feature](/docs/pbc/all/emails/latest/install-the-email-template-management-feature)
+
 ### Google Analytics: tracking of eCommerce events {% include badge.html type="feature" %}
 
 Spryker now provides a standardized set of eCommerce tracking events aligned with Google best practices. This makes it easier to connect storefront activity to Google Analytics and collect reliable behavioral and transaction data without building custom tracking first. Customers can then use this data in Google Analytics to create their own reports and dashboards.
@@ -298,25 +317,6 @@ We improved the AI Dev SDK to reduce token usage, increase workflow predictabili
 - [Upgrade Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow)
 - [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard)
 - [Technical Specification README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/technical-specification/README.md)
-
-### Email Editor {% include badge.html type="feature" %}
-
-Introducing Back Office capabilities to edit and modify platform emails. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
-
-**Key capabilities:**
-- Different email versions for different stores and locales
-- Drag and drop editor from the Back Office
-- Twig and HTML editor from the Back Office
-
-**Business benefits:**
-- Cross-team collaboration made easier among admins, marketers and developers
-- Highly flexible switch between a user-friendly 'What You See Is What You Get' (WYSIWYG) builder for marketing and content managers and a raw Twig/HTML code editor for developers
-- Higher administrative control without requiring code changes
-
-
-**Documentation:**
-- [Email Template Management feature overview](/docs/pbc/all/emails/latest/email-template-management-feature-overview)
-- [Install the Email Template Management feature](/docs/pbc/all/emails/latest/install-the-email-template-management-feature)
 
 ## Efficient and Flexible Cloud Foundation
 

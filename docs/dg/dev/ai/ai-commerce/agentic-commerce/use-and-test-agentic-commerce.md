@@ -245,24 +245,6 @@ Continue with [3) Let the assistant fill a cart](#3-let-the-assistant-fill-a-car
 
 ## Troubleshooting
 
-<!-- vale Spryker.over-politeness = NO -->
-### The cart link shows "You are already logged in as customer, please logout first, then proceed"
-<!-- vale Spryker.over-politeness = YES -->
-
-**Cause:** The project has the AgentPage module. Up to and including the current release, the default path pattern of the agent area, `\/agent(.+)?\/(?!login$).+`, also matches `/agentic-commerce/cart-handoff/<token>`. The shop then sends the buyer to the agent login instead of the cart.
-
-**Solution:** Set a pattern that matches only the `/agent` segment and the `/agent-*` segments, in `config/Shared/config_default.php`:
-
-```php
-use SprykerShop\Shared\AgentPage\AgentPageConstants;
-
-$config[AgentPageConstants::AGENT_FIREWALL_REGEX] = '\/agent(-[^\/]+)?\/(?!login$).+';
-```
-
-A fix of the default pattern in the AgentPage module is planned.
-
-Until you fix the pattern, open the cart in the shop: in the cart menu of the header, switch to the cart that the assistant filled.
-
 ### Claude Code shows "This service doesn't accept sign-ins from Claude Code"
 
 **Cause:** The shop does not let the client register itself. The metadata of the authorization server, `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server`, has neither `registration_endpoint` nor `"client_id_metadata_document_supported": true`. Both are off by default.

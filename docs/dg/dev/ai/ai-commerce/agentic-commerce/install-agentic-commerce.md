@@ -62,6 +62,12 @@ Install the required modules using Composer:
 composer require spryker-feature/agentic-commerce:"^0.14.0" --update-with-dependencies
 ```
 
+If your project uses the AgentPage module, update it to version 1.30.1 or higher. Before this version, the agent login takes over the cart hand-off links of the feature:
+
+```bash
+composer update spryker-shop/agent-page:"^1.30.1"
+```
+
 {% info_block warningBox "Verification" %}
 
 Make sure the following module has been installed:

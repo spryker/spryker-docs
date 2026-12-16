@@ -11,23 +11,6 @@ For information about installing Spryker, see [Getting started guide](/docs/dg/d
 
 ## B2B Business-Ready Commerce Experiences
 
-### Spryker Commerce Agent Layer [Buyer Experience] {% include badge.html type="early-access,feature" %}
-
-Spryker provides a governed agent-consumption layer where buyers and company users connect external agents through consent and grant access only to approved actions. Authorized agents use task-oriented tools to read catalog data, customer-specific prices, carts, and order status, and to prepare or update carts for buyers to review and take to checkout in the shop. Agent reads, writes, and denied requests are logged and attributable, while customers can revoke access and use platform controls to block agents or limit request rates.
-
-**Key capabilities:**
-- Connect agents through consent and grant action-scoped access for each company user.
-- Provide task-oriented tools for catalog data, customer-specific prices, carts, and order status.
-- Log agent reads, writes, and denials with attribution, alongside revocation and platform controls.
-
-**Business benefits:**
-- Keep delegated agent activity attributable and within the actions buyers have approved.
-- Let agents prepare carts while buyers retain control of the checkout handoff.
-- Avoid bespoke integrations for each agent interface with a standard, documented tool contract.
-
-**Documentation:**
-- [Agentic commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce)
-
 ### Storefront partial rendering: memoized and deferred page parts {% include badge.html type="improvement" %}
 
 Storefront pages that update without a reload, such as the cart, used to render and send their whole content again after every action. Yves templates can now mark the parts of a page that do not need to be rendered or sent again, so the storefront returns only what changed and updates the page in place. The cart page is the first page that uses this mechanism, and other pages can opt in to it.
@@ -209,6 +192,23 @@ Spryker now provides a standardized set of eCommerce tracking events aligned wit
 - [Google Analytics Event Tracking](/docs/pbc/all/miscellaneous/latest/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking) 
 
 ## Connected, and AI-Enabled Platform
+
+### Spryker Commerce Agent Layer [Buyer Experience] {% include badge.html type="early-access,feature" %}
+
+Spryker provides a governed agent-consumption layer where buyers and company users connect external agents through consent and grant access only to approved actions. Authorized agents use task-oriented tools to read catalog data, customer-specific prices, carts, and order status, and to prepare or update carts for buyers to review and take to checkout in the shop. Agent reads, writes, and denied requests are logged and attributable, while customers can revoke access and use platform controls to block agents or limit request rates.
+
+**Key capabilities:**
+- Connect agents through consent and grant action-scoped access for each company user.
+- Provide task-oriented tools for catalog data, customer-specific prices, carts, and order status.
+- Log agent reads, writes, and denials with attribution, alongside revocation and platform controls.
+
+**Business benefits:**
+- Keep delegated agent activity attributable and within the actions buyers have approved.
+- Let agents prepare carts while buyers retain control of the checkout handoff.
+- Avoid bespoke integrations for each agent interface with a standard, documented tool contract.
+
+**Documentation:**
+- [Agentic commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce)
 
 ### Temporary URLs for protected files {% include badge.html type="feature" %}
 

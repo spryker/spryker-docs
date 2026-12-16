@@ -1,7 +1,7 @@
 ---
 title: Install the Agentic Commerce feature
 description: Learn how to install the Agentic Commerce feature, so that an AI assistant can act for a buyer in your Spryker shop with the buyer's consent.
-last_updated: Dec 14, 2026
+last_updated: Dec 16, 2026
 template: feature-installation-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, cart hand-off, agent, install
@@ -134,6 +134,10 @@ $config[AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED] = true;
 
 In this example, the `__LINE__` text stands for a line break. It lets you pass a multi-line PEM key in one line of an environment variable.
 
+Glue Storefront builds the address of the authorization page and the cart hand-off links from `ApplicationConstants::BASE_URL_YVES`. Make sure that this value is the public address of the shop in every application, also in Glue Storefront. In an environment that is built with the Docker SDK, the Glue applications do not get the `SPRYKER_FE_HOST` variable. If your configuration builds `BASE_URL_YVES` only from this variable, set it for the Glue applications from another source, for example from the Yves host of the region in your deploy file.
+
+Set the environment variables of the keys on every environment. With an empty refresh token encryption key, the consent page still works, but the token endpoint answers with `server_error`, and no client can connect.
+
 3. The feature keeps its runtime state, such as rate limit counters and cached consent checks, in Redis. By default, it uses the Redis connection of `SecurityBlocker`. To use another connection or another database index, set the `AgenticCommerceConstants::REDIS_*` constants.
 
 A database index usually differs between environments, so read it from an environment variable that the deploy file sets. Without the variable, the feature keeps using the connection of `SecurityBlocker`:
@@ -162,7 +166,7 @@ Make sure that the following is true:
 
 - `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`. When you register `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin`, the feature refuses to issue tokens while its keys are the keys of `OauthConstants`.
 - `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is not `OauthConstants::ENCRYPTION_KEY`.
-- Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
+- Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. `authorization_endpoint` starts with the public address of the shop and has no port. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
 
 {% endinfo_block %}
 
@@ -865,7 +869,7 @@ class EventDispatcherDependencyProvider extends SprykerEventDispatcherDependency
 
 {% info_block warningBox "Verification" %}
 
-Make sure that `RATE_LIMIT_ENABLED` is `true`, and that the Redis connection works. Send more requests to `POST /oauth/register` than your limit allows. After the limit, the endpoint refuses the requests.
+Make sure that `RATE_LIMIT_ENABLED` is `true`, and that the Redis connection works. Send more requests to `POST /oauth/register` than your limit allows. By default, this is 10 registrations in one hour. After the limit, the endpoint refuses the requests with status `429` and a `Retry-After` header. By default, it refuses them for one hour, so do this check on a test environment.
 
 {% endinfo_block %}
 

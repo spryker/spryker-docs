@@ -1,7 +1,7 @@
 ---
 title: Agentic Commerce
 description: Learn how the Agentic Commerce feature lets an AI assistant act for a buyer in a Spryker shop, with OAuth consent, scopes, MCP tools, and a cart hand-off link.
-last_updated: Dec 14, 2026
+last_updated: Dec 16, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
@@ -53,7 +53,7 @@ The steps are as follows:
 2. The client opens the authorization page of the shop in the browser of the buyer.
 3. The buyer signs in to the shop. The shop asks for a recent password sign-in, so a long-lasting session cannot approve a connection.
 4. The shop shows the consent page. The page shows the name of the client and how much the shop trusts it. The buyer chooses the permissions and how long the access lasts. The buyer can choose 30 days, 7 days, or 1 day.
-5. The buyer allows access. The browser goes back to the client with an authorization code.
+5. The buyer allows access. The shop shows a short page that names the host of the client, and the browser goes back to the client with an authorization code.
 6. The client sends the code to the token endpoint. It gets a short-lived access token and a refresh token. An access token is valid for 10 minutes. A refresh token works once. Each refresh gives a new refresh token.
 7. The client calls `/mcp` with the access token.
 
@@ -88,7 +88,7 @@ The tools are on the MCP endpoint `/mcp` of Glue Storefront, for example `https:
 | TOOL | SCOPE | WHAT IT DOES |
 | --- | --- | --- |
 | `search_products` | `catalog:read` | Searches the catalog and returns abstract products with name, SKU, and price. |
-| `get_product` | `catalog:read` | Returns one abstract product with its prices and its availability. |
+| `get_product` | `catalog:read` | Returns one abstract product with its variants, its prices, and its availability. |
 | `get_company_context` | `company:read` | Returns the company, the business unit, and the business unit addresses of the company user. |
 | `get_cart` | `cart:read` | Returns one cart with its lines, or all carts of the principal. |
 | `update_cart` | `cart:write` | Adds products to a cart, removes products from it, or both, and returns the new cart. The assistant first reads the cart with `get_cart` and passes the `etag` of the cart. When the cart changed in the meantime, the tool changes nothing and returns the current cart. |

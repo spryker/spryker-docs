@@ -1,7 +1,7 @@
 ---
 title: Use and test the Agentic Commerce feature
 description: Learn how to try the Agentic Commerce feature as a buyer, from connecting an AI assistant to ordering the cart in the shop, on a local or a cloud environment.
-last_updated: Dec 14, 2026
+last_updated: Dec 16, 2026
 template: howto-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, consent, cart hand-off, test, try, claude code, local environment
@@ -51,12 +51,14 @@ The assistant cannot place orders, and you cannot set spending limits yet. For t
 ## Prerequisites
 
 - The feature is installed as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html), and dynamic client registration or Client ID Metadata Documents are on.
-- You have a buyer for the test: a customer with a company user who signs in with a password. A buyer who uses a Single Sign-On login cannot connect an app, because the consent page needs a sign-in with a password.
+- You have a buyer for the test: a customer with a company user who signs in with a password. In the demo data of the B2B Demo Marketplace, this is, for example, `spencor.hopkin@acme.com`. A buyer who uses a Single Sign-On login cannot connect an app, because the consent page needs a sign-in with a password.
 - You have Claude Code, or another MCP client that supports OAuth.
 
 On a local environment with `http`, you also need `curl`, `openssl`, and `jq`.
 
 The examples use `www.mysprykershop.com` for the shop and `glue-storefront.mysprykershop.com` for Glue Storefront. On the local Docker environment of the B2B Demo Marketplace, the host names are [yves.eu.spryker.local](http://yves.eu.spryker.local) and `glue-storefront.eu.spryker.local`. Replace them with the host names of your environment.
+
+The MCP endpoint is on the host of the Glue application that serves the Storefront API. Depending on the deploy file, this host starts with `glue-storefront.` or with `glue.`. To check a host, open `/.well-known/oauth-authorization-server` on it, for example `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server`. On the right host, the answer is a JSON document, and its `issuer` field is the address of this host.
 
 ## 1) Connect the assistant
 
@@ -76,24 +78,27 @@ If the shop runs on your own machine over `http`, connect as described in [Conne
 2. On the consent page, check the following:
    - The page names the app that asks for access.
    - The page lists the permissions: read the company, read the catalog, and read and change carts.
+   - The page says that the app cannot place orders.
    - You can choose how long the access lasts: 30 days, 7 days, or 1 day.
-3. Select **Allow access**. The shop sends the browser back to the client, and the client shows that it is connected. On a local environment with `http`, the browser shows that the page cannot be reached instead. Continue with step 3 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
+3. Select **Allow access**. The shop shows a short page with the text **Taking you back to localhost.** and then sends the browser back to the client. If the browser stays on this page, select **Continue**. The client shows that it is connected. On a local environment with `http`, the browser shows that the page cannot be reached instead. Continue with step 3 of [Connect on a local environment with http](#connect-on-a-local-environment-with-http).
 
 ## 3) Let the assistant fill a cart
 
-The assistant cannot create a cart. Before you start, create a cart for the buyer in the shop, for example `Office tablet`.
+The assistant cannot create a cart. Before you start, make sure that the buyer has a cart in the shop, or create one. A buyer of the demo data usually has the cart `My Cart`.
 
-In the client, ask the assistant to find a product and put it into a cart, and to give you the link to the cart. For example:
+In the client, ask the assistant to find a product and put it into a cart, and to give you the link to the cart. Use a product and a cart of your shop. For example, with the demo data of the B2B Demo Marketplace:
 
 ```text
-Put one white Samsung Galaxy Tab into my cart "Office tablet", then give me the link to check it out in the shop.
+Put one Condensate Return Pump Unit into my cart "My Cart", then give me the link to check it out in the shop.
 ```
 
 Check that the assistant does the following:
 
 - It finds the product with `search_products` and reads its variants with `get_product`.
 - It reads the cart with `get_cart` and adds the product with `update_cart`.
-- It gives you a link in the form `https://www.mysprykershop.com/agentic-commerce/cart-handoff/<token>` from `get_cart_handoff_link`.
+- It gives you a link in the form `https://www.mysprykershop.com/agentic-commerce/cart-handoff/<token>` from `get_cart_handoff_link`. The link starts with the address of the shop, not with the address of Glue Storefront.
+
+The shop applies the same rules as for a buyer in the storefront. If the shop refuses a product, for example because it is discontinued, the assistant tells you the reason. Ask for another product.
 
 ## 4) Open the cart and order it in the shop
 
@@ -105,7 +110,7 @@ The link works one time. When you open it a second time, the shop shows that the
 
 ## 5) Disconnect the assistant
 
-1. Open the **Connected apps** page of the shop, `/customer/connected-apps`. On the local environment of the B2B Demo Marketplace, this is [http://yves.eu.spryker.local/customer/connected-apps](http://yves.eu.spryker.local/customer/connected-apps). Check that the app is in the list with its permissions.
+1. Open the **Connected apps** page of the shop, `/customer/connected-apps`. On the local environment of the B2B Demo Marketplace, this is [http://yves.eu.spryker.local/customer/connected-apps](http://yves.eu.spryker.local/customer/connected-apps). Check that the app is in the list with its permissions, the time of its last use, and the time when its access ends.
 2. Select **Disconnect** for the app.
 3. In the client, ask the assistant to show your carts. Check that the shop refuses the request and that the assistant tells you that it has no access anymore.
 
@@ -281,6 +286,30 @@ If you cannot change the configuration, register a client by hand, as described 
 ```bash
 claude mcp add --transport http --client-id <client_id> --callback-port <port> spryker-shop https://glue-storefront.mysprykershop.com/mcp
 ```
+
+### Claude Code shows "The request could not be processed" after you allow access
+
+**Cause:** The token endpoint of the shop answers with the OAuth error `server_error`. A known cause is an empty `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY`, for example because the environment variable of the key is not set on this environment. The consent page still works, so the error shows only after **Allow access**.
+
+**Solution:** Set the refresh token encryption key for this environment, as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration), and deploy. Then authenticate again.
+
+### The client cannot register, and the shop answers with status 429
+
+**Cause:** The rate limit for client registrations is reached. By default, the shop accepts 10 registrations in one hour and then refuses registrations for one hour. This happens when you remove and add the server many times, or when a script registers a new client on each run.
+
+**Solution:** Wait until the time in the `Retry-After` header of the response is over. To avoid the limit, keep the server in the client, or register one client by hand and reuse its client ID with `--client-id`, as described in [Claude Code shows "This service doesn't accept sign-ins from Claude Code"](#claude-code-shows-this-service-doesnt-accept-sign-ins-from-claude-code).
+
+### The shop refuses a client that worked before with invalid_client
+
+**Cause:** The shop does not know the client anymore. This happens on a test or demo environment that creates its database again with each deployment. The clients that registered themselves are lost with it.
+
+**Solution:** In Claude Code, remove the server with `claude mcp remove spryker-shop`, add it again, and authenticate. The client registers itself again.
+
+### The cart link has the wrong host
+
+**Cause:** Glue Storefront builds the link from `ApplicationConstants::BASE_URL_YVES`. In the Glue Storefront application, this value is not the public address of the shop. For example, in an environment that is built with the Docker SDK, the Glue applications do not get the `SPRYKER_FE_HOST` variable, and a configuration that builds the address only from this variable gives a placeholder host.
+
+**Solution:** In `config/Shared/config_default.php`, make sure that `ApplicationConstants::BASE_URL_YVES` is the public address of the shop in every application, also in Glue Storefront. Check the result as described in [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration): `authorization_endpoint` in the metadata of the authorization server starts with the address of the shop.
 
 ### The browser does not open the authorization page
 

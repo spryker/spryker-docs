@@ -15,6 +15,11 @@ For information about installing Spryker, see [Getting started guide](/docs/dg/d
 
 B2B buyers can now use their own item numbers to find and order products, while sellers maintain the mapping to their catalog products. Customer item numbers are managed at company level and can be used across search, quick order, and key order-related touchpoints. This reduces the need to translate buyer-specific product identifiers into seller SKUs.
 
+{% include carousel.html
+images="
+https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/customer-item-numbers.mp4||"
+%}
+
 **Key capabilities:**
 - Map a company-specific customer item number to an existing concrete product
 - Let buyers search and quick-order with customer item numbers and display them across configurable storefront and order touchpoints

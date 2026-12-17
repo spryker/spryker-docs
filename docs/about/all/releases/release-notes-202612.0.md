@@ -52,7 +52,7 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/s
 **Business benefits:**
 - Helps buyers find relevant products faster without knowing exact catalog terms
 - Supports self-service in technical and high-consideration purchase journeys
-- Gives merchants a controlled way to validate AI-assisted buying experiences and learn from buyer questions
+- Gives merchants Back Office control over enablement, prompts, and AI models
 
 **Documentation:**
 - [Storefront Assistant feature overview](/docs/pbc/all/ai-commerce/latest/storefront-assistant)

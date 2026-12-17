@@ -1,8 +1,9 @@
 ---
 title: Data Exchange Jobs feature overview
 description: Import and export data in bulk with schema-driven jobs, asynchronous runs, batch processing, and per-row error reporting, independent of the data type.
-last_updated: Dec 8, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Data Exchange Jobs* feature lets you move data into and out of Spryker in bulk through files. A *job* defines what data is exchanged and which columns the file has, a *run* processes one uploaded file asynchronously, and every rejected row is counted, and recorded with its row number and reason up to the run's error row limit. The feature is provided by the `DataExchange` module and is independent of the data it moves: the data types are plugged in by other modules. Products are the first data type, provided by the [Product Experience Management](/docs/pbc/all/product-experience-management/latest/product-experience-management.html) capability.

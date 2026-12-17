@@ -55,7 +55,8 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/s
 - Gives merchants a controlled way to validate AI-assisted buying experiences and learn from buyer questions
 
 **Documentation:**
-- [Storefront Assistant](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant)
+- [Storefront Assistant feature overview](/docs/pbc/all/ai-commerce/latest/storefront-assistant)
+- [Storefront Assistant developer overview](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant)
 - [Storefront Assistant agents](/docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents)
 - [How document semantic search works](/docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search#how-document-semantic-search-works)
 

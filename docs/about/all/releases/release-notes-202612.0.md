@@ -235,6 +235,26 @@ Storefront pages that update without a reload, such as the cart, used to render 
 
 ## Connected, and AI-Enabled Platform
 
+### AI Dev SDK is now generally available {% include badge.html type="feature" %}
+
+The AI Dev SDK is now generally available. It makes AI coding assistants such as Claude Code and GitHub Copilot Spryker-aware, so development teams can set up, customize, fix, and upgrade Spryker projects faster. The SDK ships tested Spryker workflows, coding rules, and an MCP server that gives the assistant live access to the project's actual structure and data, so generated code fits the project from the start. Early adopters report up to 40% lower development costs and release cycles up to 8x faster.
+
+**Key capabilities:**
+- Guided workflows for project initialization, customization, bugfixing, feature installation, upgrades, performance profiling, and architecture documentation
+- Spryker coding rules, a project context file, and a code review agent that checks changes against Spryker standards before they reach a pull request
+- An MCP server with live access to transfer objects, module interfaces, OMS state machines, and read-only database queries
+- Setup for Claude Code and GitHub Copilot CLI through a plugin, and for other AI assistants through a console command
+
+**Business benefits:**
+- Shortens onboarding and implementation time for partner and customer development teams
+- Reduces rework because generated code follows Spryker conventions and the project's real structure
+- Lowers the effort of recurring work such as feature installation, bugfixing, and upgrades
+
+**Documentation:**
+- [AI Dev SDK](/docs/dg/dev/ai/ai-dev/ai-dev)
+- [Install the AI Dev SDK](/docs/dg/dev/ai/ai-dev/ai-dev-installation)
+- [Workflows, Skills, and Agents](/docs/dg/dev/ai/ai-dev/ai-dev-workflows-skills-and-agents)
+
 ### Spryker Commerce Agent Layer [Buyer Experience] {% include badge.html type="early-access,feature" %}
 
 Spryker provides a governed agent-consumption layer where buyers and company users connect external agents through consent and grant access only to approved actions. Authorized agents use task-oriented tools to read catalog data, customer-specific prices, carts, and order status, and to prepare or update carts for buyers to review and take to checkout in the shop. Agent reads, writes, and denied requests are logged and attributable, while customers can revoke access and use platform controls to block agents or limit request rates.

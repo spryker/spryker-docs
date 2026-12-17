@@ -1,8 +1,9 @@
 ---
 title: Back Office product CSV import and export feature overview
 description: Import and export product data in bulk through the Back Office using CSV files with schema-driven column mapping.
-last_updated: Dec 15, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Back Office Product CSV Import and Export* feature lets Back Office users import and export product data in bulk through CSV files. It is the product data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature: the engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages, while this feature contributes two job types through the `ProductExperienceManagement` module: *products-csv-import* with one row per abstract or concrete product, provided by `ProductCsvSchemaPlugin`, and *simple-product-csv-import* with one row per simple product, provided by `SimpleProductCsvSchemaPlugin`. Both types share the column schema, the import steps, and the export steps; see [Simple product CSV](#simple-product-csv) for the differences.

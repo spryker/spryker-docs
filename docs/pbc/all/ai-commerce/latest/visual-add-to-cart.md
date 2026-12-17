@@ -3,6 +3,7 @@ title: Visual Add to Cart
 description: Let buyers upload a product image or a PDF order form on the Quick Order page to automatically recognize products and populate the order form using AI.
 last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 Visual Add to Cart lets buyers upload a product image, a screenshot, or a PDF order form on the Quick Order page. AI recognizes the ordered products and quantities and pre-fills the quick order form with matching SKUs.

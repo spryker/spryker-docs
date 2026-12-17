@@ -1,8 +1,9 @@
 ---
 title: Back Office company business unit CSV import and export feature overview
 description: Import and export companies with their business unit trees, addresses, and address labels in bulk through the Back Office using CSV files with one row per business unit.
-last_updated: Dec 8, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Back Office Company Business Unit CSV Import and Export* feature lets Back Office users import and export companies, their business units, and the business unit addresses in bulk through CSV files. It is the company data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature. The engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages. This feature contributes the *company-business-unit-csv-import* job type through the `CustomerExperienceManagement` module, provided by `CompanyBusinessUnitCsvSchemaPlugin`. One row describes one business unit with its company, its parent business unit, its contact data, and its addresses, so a single file creates the companies with their business unit trees after a destructive deployment.

@@ -84,7 +84,7 @@ Merchants can now model complex configurable products natively and let buyers co
 
 **Key capabilities:**
 - Set up product configurations in the Back Office: in the Configurator Setup tab of a product variant, download a template or the current configuration, edit it, and upload it.
-- Validate configurations before they're saved: the Back Office lists each error with its location in the file, and the product configuration import rejects invalid rows.
+- Validate configurations before they are saved: the Back Office lists each error with its location in the file, and the product configuration import rejects invalid rows.
 - Connect any product configurator, your own or an external one, through new extension points for recognizing, validating, templating, and summarizing its configurations.
 
 **Business benefits:**
@@ -94,10 +94,10 @@ Merchants can now model complex configurable products natively and let buyers co
 
 **Documentation:**
 - [Creating configurable products](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#creating-configurable-products) 
-- [Install the Product Configuration feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html#set-up-the-configurable-product-configurator) 
-- [Edit product variants](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/products/manage-product-variants/edit-product-variants.html#reference-information) 
+- [Install the Product Configuration feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html#5-set-up-the-configurable-product-configurator) 
+- [Edit product variants](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/products/manage-product-variants/edit-product-variants.html#configurator-setup-tab) 
 - [Create a product configurator (how-to)](/docs/pbc/all/product-information-management/latest/base-shop/tutorials-and-howtos/howto-create-a-product-configurator.html)
-- [Import fiel details](/docs/pbc/all/product-information-management/latest/base-shop/import-and-export-data/import-file-details-product-concrete-pre-configuration.csv.html) 
+- [Import file details](/docs/pbc/all/product-information-management/latest/base-shop/import-and-export-data/import-file-details-product-concrete-pre-configuration.csv.html) 
 
 ### CPQ integration blueprint
 
@@ -138,6 +138,7 @@ Business admins can now target discounts and catalogs to customer groups. This m
 - [Install the B2B Customer Groups feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature) 
 - [Manage Customer Groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-in-the-back-office/manage-customer-groups) 
 - [Edit product lists](/docs/pbc/all/product-information-management/latest/base-shop/manage-in-the-back-office/product-lists/edit-product-lists)  
+- [Backend API: Manage companies and business units of customer groups](/docs/pbc/all/customer-relationship-management/latest/base-shop/manage-using-glue-api/customers/backend-api-manage-companies-and-business-units-of-customer-groups.html)
 
 ### Back Office import/export: expanded configurable types and clearer errors {% include badge.html type="early-access,improvement" %}
 
@@ -160,9 +161,9 @@ Back Office import and export now cover more business objects and simplify catal
 - [Back Office company business unit CSV import and export feature overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview)
 - [Back Office glossary CSV import and export feature overview](/docs/pbc/all/miscellaneous/latest/back-office-glossary-csv-import-and-export-feature-overview)
 
-### Email Editor {% include badge.html type="feature" %}
+### Email Editor {% include badge.html type="early-access,feature" %}
 
-Introducing Back Office capabilities to edit and modify platform emails. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
+Content managers can now edit platform emails in the Back Office. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
 
 **Key capabilities:**
 - Different email versions for different stores and locales
@@ -305,6 +306,7 @@ We improved the AI Dev SDK to reduce token usage, increase workflow predictabili
 - [Project Starter Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard)
 - [Upgrade Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow)
 - [Demo Preparation Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard)
+- [Workflows, Skills, and Agents: Development skills](/docs/dg/dev/ai/ai-dev/ai-dev-workflows-skills-and-agents.html#development-skills)
 - [Technical Specification README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/technical-specification/README.md)
 
 ### Temporary URLs for protected files {% include badge.html type="feature" %}
@@ -333,7 +335,7 @@ We introduced Deployment Pipeline version 2 as an Early Access capability to hel
 The new versions will be rolled out to your environments in December 2026 - January 2027.
 
 **Key capabilities:**
-- 30-40% Faster deployment pipeline execution through pipeline optimizations and parallelized steps
+- 30–40% faster deployment pipeline execution through pipeline optimizations and parallelized steps
 - Improved deployment visibility, including failure notifications
 
 **Business benefits:**
@@ -345,24 +347,25 @@ The new versions will be rolled out to your environments in December 2026 - Janu
 - [Deployment pipelines](/docs/ca/dev/configure-deployment-pipelines/deployment-pipelines)
 - [Configure deployment pipeline notifications](/docs/ca/dev/configure-deployment-pipelines/configure-deployment-pipeline-notifications)
 
-### Maintenance and service updates
+### Maintenance and service updates {% include badge.html type="improvement" %}
 
 We delivered routine maintenance and service updates to keep the platform stable, secure, and ready for continued growth.
 
 **Key capabilities:**
-- Initial support of RabbitMQ 4.3 and 4.4 in Docker SDK
+- Initial support for RabbitMQ 4.3 and 4.4 in Docker SDK
 - Update New Relic and Tideways agents and PHP extensions
 
 **Business benefits:**
-- Helps maintaining a secure and stable cloud environment
+- Helps maintain a secure and stable cloud environment
 
 **Releases:**
 - [Docker SDK Release](https://github.com/spryker/docker-sdk/releases/tag/1.84.0)
-- [PHP Images](/docs/about/all/releases/image-releases/spryker-php/release-notes-spryker-php-20261130)
+- [PHP Images 20261210](/docs/about/all/releases/image-releases/spryker-php/release-notes-spryker-php-20261210.html)
+- [RabbitMQ Images](/docs/about/all/releases/image-releases/rabbitmq/release-notes-spryker-rabbitmq-20261210.html)
 
 ### Platform stability and performance improvements {% include badge.html type="improvement" %}
 
-We introduced a set of stability and performance improvements across queue and event processing, storage publishing, data imports, order management, and platform dependencies. The updates reduce operational overhead, improve processing efficiency for high-volume workload.
+We introduced a set of stability and performance improvements across queue and event processing, storage publishing, data imports, order management, and platform dependencies. The updates reduce operational overhead and improve processing efficiency for high-volume workloads.
 
 **Key capabilities:**
 - Optimized event processing to reduce unnecessary worker overhead when event logging is disabled, and improved queue and message-processing efficiency for heavy workloads and high-volume operations
@@ -377,12 +380,13 @@ We introduced a set of stability and performance improvements across queue and e
 
 **Business benefits:**
 - Reduces the risk of queue congestion, queue stalls, and platform slowdowns during heavy operations
-- Helps prevent failed checkouts caused by lock wait timeouts, reduces the risk of reservation drift
+- Helps prevent failed checkouts caused by lock wait timeouts and reduces the risk of reservation drift
 - Improves publish-and-sync stability for large catalogs
 - Helps prevent out-of-memory failures
 - Speeds up large product price imports
 - Improves overall system efficiency, reliability, and dependency-related security transparency
 
-**Releases:**
+**Documentation & Releases:**
+- [General performance guidelines](/docs/dg/dev/guidelines/performance-guidelines/general-performance-guidelines.html)
 - [Update to latest code releases](https://api.release.spryker.com/release-history)
 

@@ -88,6 +88,10 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/v
 
 Merchants can now model complex configurable products natively and let buyers configure them directly in the storefront. Configurations are defined through an importable file with dependency logic, while the storefront automatically disables incompatible options. 
 
+{% include carousel.html
+images="https://spryker.s3.eu-central-1.amazonaws.com/docs/About/Releases/release-notes-202612/Custom+Configurable+Products.png"
+%}
+
 **Key capabilities:**
 - Set up product configurations in the Back Office: in the Configurator Setup tab of a product variant, download a template or the current configuration, edit it, and upload it.
 - Validate configurations before they are saved: the Back Office lists each error with its location in the file, and the product configuration import rejects invalid rows.
@@ -128,6 +132,11 @@ Spryker now provides an official blueprint for integrating external CPQ (Configu
 ### B2B customer groups: discounts and catalog targeting {% include badge.html type="improvement" %}
 
 Business admins can now target discounts and catalogs to customer groups. This makes it easier to apply shared commercial rules to account segments without setting them up individually for each customer. Existing customer-group membership can be reused for these assignments.
+
+{% include carousel.html
+images="
+https://spryker.s3.eu-central-1.amazonaws.com/docs/About/Releases/release-notes-202612/customer-groups-victor-voice.mp4||"
+%}
 
 **Key capabilities:**
 - Target discounts to customer groups
@@ -194,6 +203,10 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/e
 ### Google Analytics: tracking of eCommerce events {% include badge.html type="feature" %}
 
 Spryker now provides a standardized set of eCommerce tracking events aligned with Google best practices. This makes it easier to connect storefront activity to Google Analytics and collect reliable behavioral and transaction data without building custom tracking first. Customers can then use this data in Google Analytics to create their own reports and dashboards.
+
+{% include carousel.html
+images="https://spryker.s3.eu-central-1.amazonaws.com/docs/About/Releases/release-notes-202612/Google+Analytics+Events+Tracking.png"
+%}
 
 **Key capabilities:**
 - Provide standardized eCommerce tracking events aligned with Google Analytics expectations

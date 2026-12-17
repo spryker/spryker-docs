@@ -1,7 +1,7 @@
 ---
 title: Visual Add to Cart
 description: Let buyers upload a product image or a PDF order form on the Quick Order page to automatically recognize products and populate the order form using AI.
-last_updated: Nov 23, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
 ---
 
@@ -18,7 +18,7 @@ Accepted file formats: JPEG, PNG, and PDF (up to 10 MB). A PDF can be digital or
 3. Upload a photo or a PDF order form where one or more products are recognizable.
    The recognized products are pre-filled in the quick order form.
 4. Review the pre-filled items and adjust if needed.
-5. Add the items to cart.
+5. Add the items to the cart, create an order directly, or request a quote.
 
 ## Enable Visual Add to Cart
 

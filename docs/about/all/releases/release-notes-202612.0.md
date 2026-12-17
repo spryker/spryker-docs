@@ -105,7 +105,7 @@ Merchants can now model complex configurable products natively and let buyers co
 - [Create a product configurator (how-to)](/docs/pbc/all/product-information-management/latest/base-shop/tutorials-and-howtos/howto-create-a-product-configurator.html)
 - [Import file details](/docs/pbc/all/product-information-management/latest/base-shop/import-and-export-data/import-file-details-product-concrete-pre-configuration.csv.html) 
 
-### CPQ integration blueprint
+### CPQ integration blueprint {% include badge.html type="improvement" %}
 
 Spryker now provides an official blueprint for integrating external CPQ (Configure, Price, Quote) solutions. Many B2B companies already rely on a CPQ vendor to configure products with many attributes, dependencies and complex rules. This blueprint gives implementation teams a documented, repeatable way to connect Spryker to CPQ solutions such as Tacton. It defines which system owns configuration, price, stock, and quotes, and recommends integration patterns based on what the CPQ vendor provides.
 
@@ -169,7 +169,7 @@ Back Office import and export now cover more business objects and simplify catal
 
 ### Email Editor {% include badge.html type="early-access,feature" %}
 
-Content managers can now edit platform emails in the Back Office. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
+Content managers, Back Office administrators, and developers can now edit platform emails in the Back Office.
 
 {% include carousel.html
 images="
@@ -243,7 +243,7 @@ Storefront pages that update without a reload, such as the cart, used to render 
 - [Partial rendering of async answers in Yves](/docs/dg/dev/frontend-development/latest/yves/partial-rendering-of-async-answers)
 - [Upgrade the CartPage module](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-cartpage-module)
 
-## Connected, and AI-Enabled Platform
+## Connected and AI-Enabled Platform
 
 ### AI Dev SDK is now generally available {% include badge.html type="feature" %}
 
@@ -319,7 +319,7 @@ The AI Dev SDK now includes a guided workflow to install Spryker features into a
 **Documentation:**
 - [Feature Install Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-feature-install-workflow)
 
-### AI Dev SDK: Token optimization and predictable workflows {% include badge.html type="feature" %}
+### AI Dev SDK: Token optimization and predictable workflows {% include badge.html type="improvement" %}
 
 We improved the AI Dev SDK to reduce token usage, increase workflow predictability, and add a structured technical specification workflow. The update helps developers get more consistent results with lower cost and clearer proof of completion.
 
@@ -384,7 +384,7 @@ We delivered routine maintenance and service updates to keep the platform stable
 
 **Key capabilities:**
 - Initial support for RabbitMQ 4.3 and 4.4 in Docker SDK
-- Update New Relic and Tideways agents and PHP extensions
+- Updated New Relic and Tideways agents and PHP extensions
 
 **Business benefits:**
 - Helps maintain a secure and stable cloud environment
@@ -419,5 +419,5 @@ We introduced a set of stability and performance improvements across queue and e
 
 **Documentation & Releases:**
 - [General performance guidelines](/docs/dg/dev/guidelines/performance-guidelines/general-performance-guidelines.html)
-- [Update to latest code releases](https://api.release.spryker.com/release-history)
+- [Update to the latest code releases](https://api.release.spryker.com/release-history)
 

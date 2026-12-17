@@ -1,8 +1,9 @@
 ---
 title: Storefront Assistant
 description: An AI shopping assistant on the Storefront that answers product questions, shows matching products, compares them, and builds product setups using only your own catalog.
-last_updated: Nov 24, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 related:
   - title: Storefront Assistant technical overview
     link: docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant.html

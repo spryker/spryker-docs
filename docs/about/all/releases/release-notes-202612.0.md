@@ -143,10 +143,10 @@ Business admins can now target discounts and catalogs to customer groups. This m
 
 ### Back Office import/export: expanded configurable types and clearer errors {% include badge.html type="early-access,improvement" %}
 
-Back Office import and export now cover more business objects and simplify catalog onboarding work. Teams can import and export categories, companies, business units, customers, glossaries, and simple products, while also benefiting from clearer error reporting and ready-made import jobs. This reduces manual setup effort and helps operators start working with supplier data more quickly.
+Back Office import and export now cover more business objects and simplify catalog onboarding work. Teams can import and export categories, companies, business units, glossaries, and simple products, while also benefiting from clearer error reporting and ready-made import jobs. This reduces manual setup effort and helps operators start working with supplier data more quickly.
 
 **Key capabilities:**
-- Import and export simple products, categories, companies, business units, customers, and glossaries
+- Import and export simple products, categories, companies, business units, and glossaries
 - Use pre-created import jobs, example CSV files, automatic category creation, and configurable price separators
 - Synchronize category and merchant assignments through import and get clearer row-level success and error visibility
 

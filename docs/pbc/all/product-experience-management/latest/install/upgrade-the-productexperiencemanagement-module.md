@@ -1,7 +1,7 @@
 ---
 title: Upgrade the ProductExperienceManagement module
 description: Learn how to upgrade the ProductExperienceManagement module to the version with a separate Approval Status column in the product CSV, and to the version that moves the Back Office CSV import and export engine to the DataExchange module.
-last_updated: Nov 17, 2026
+last_updated: Dec 15, 2026
 template: module-migration-guide-template
 ---
 
@@ -56,7 +56,7 @@ From 6.0.0:
 | 001 |  | approved |  |
 | 001 | 001_25904006 |  | active |
 
-A file in the old format is rejected row by row: every abstract product row is reported with an empty *Approval Status*, and the concrete product rows that follow it in the same batch are reported with `Abstract product '001' is not imported because its row 2 has errors. Fix that row and try again.`
+A file in the old format is rejected row by row: every abstract product row is reported with an empty *Approval Status*, and the concrete product rows that follow it in the same batch are reported with `Abstract product '001' is not imported because its row 1 has errors. Fix that row and try again.`
 
 Check the files for the following rules that changed in 6.0.0 as well:
 

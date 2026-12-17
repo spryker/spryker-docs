@@ -1,7 +1,7 @@
 ---
 title: Create a product configurator
 description: Learn how to build a custom product configurator and integrate it with a Spryker shop, based on the Water Treatment configurator example.
-last_updated: Nov 27, 2026
+last_updated: Dec 17, 2026
 template: howto-guide-template
 related:
   - title: Integrating an external CPQ with Spryker
@@ -11,6 +11,12 @@ related:
 This document explains how to build a custom [product configurator](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html) at the code level and integrate it with a Spryker shop.
 
 It uses the *Water Treatment* configurator example (`WaterTreatmentConfiguratorPageExample`) as a reference. The example lets a customer configure an industrial water treatment system (flow rate, filtration type, tank material, control system, inlet connection, and power supply). Use it as a blueprint for your own configurator.
+
+{% info_block warningBox "The example configurator application is not production-ready" %}
+
+The configurator application of the example, where customers select the options, is for demonstration only. Before you use it, or an application based on its code, in production, fix its [limitations](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#limitations-of-the-example-product-configurator).
+
+{% endinfo_block %}
 
 Before you start, make sure the [Product Configuration feature is installed](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html). This document does not cover the core modules (`ProductConfiguration`, `ProductConfigurationStorage`, `ProductConfiguratorGatewayPage`, `ProductConfigurationCart`, the configuration widgets) — they are reused as is.
 
@@ -168,13 +174,10 @@ $checkSum = (new CrcOpenSslChecksumGenerator(getenv('SPRYKER_PRODUCT_CONFIGURATO
 
 The configurator UI is a self-contained frontend application (in the example, an Angular app). The example does not build it at the project level. Instead, it reuses the pre-built, data-driven app shipped in the `spryker-shop/date-time-configurator-page-example` package and feeds it the project's own data, so no project-level frontend build or tooling is required.
 
-The app is generic: at runtime, it loads its options from `./configurator.json`, served from `public/WaterTreatmentConfigurator/`. To turn it into a water treatment configurator, the example provides its own `public/WaterTreatmentConfigurator/configurator.json` and translations under `public/WaterTreatmentConfigurator/i18n/`.
+The app is generic. At runtime, it takes its options from one of two sources, depending on the product configuration that the shop passes to it:
 
-{% info_block infoBox "Basis configurations" %}
-
-The app also reads the *basis configuration* format of the `CONFIGURABLE_PRODUCT` product configurator of the package, which Back Office users upload in the **Configurator Setup** tab. If the product configuration that the app receives is a JSON object with a `schemaVersion` or `documentVersion` property, the app takes the options from that configuration instead of `configurator.json`. So keep these properties out of the default configurations of your product configurator. For the `CONFIGURABLE_PRODUCT` product configurator, see [Install the Product Configuration feature](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html#set-up-the-configurable-product-configurator).
-
-{% endinfo_block %}
+- **The product configuration itself.** If the configuration is a JSON object with a `schemaVersion` or `documentVersion` property, it is a *basis configuration* of the `CONFIGURABLE_PRODUCT` product configurator, which Back Office users upload in the **Configurator Setup** tab. The app renders the options, prices, and rules of this configuration and ignores `configurator.json`. For this product configurator, see [Install the Product Configuration feature](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html#set-up-the-configurable-product-configurator).
+- **The static `./configurator.json` file.** For any other configuration, the app loads its options from `configurator.json`, served from the public folder of the configurator host. A custom product configurator, like the one in this document, uses this source: the example provides its own `public/WaterTreatmentConfigurator/configurator.json` and translations under `public/WaterTreatmentConfigurator/i18n/`. Keep the `schemaVersion` and `documentVersion` properties out of the default configurations of your product configurator, so the app does not treat them as basis configurations.
 
 The default `GET` request to the configurator host serves a static shell, `Theme/index.html`, which loads the app assets from `./dist/`:
 
@@ -224,7 +227,7 @@ The example reuses the pre-built app from the `spryker-shop/date-time-configurat
 
 ### Configurator data and translations
 
-The reused app is data-driven: the product, its options, prices, and compatibility rules all come from the project-level `configurator.json`, and the wording comes from the project-level glossary files. Both are served from `public/WaterTreatmentConfigurator/` and are what make this instance a *water treatment* configurator.
+For the configurations of a custom product configurator, the reused app is data-driven: the product, its options, prices, and compatibility rules all come from the project-level `configurator.json`, and the wording comes from the project-level glossary files. Both are served from `public/WaterTreatmentConfigurator/` and are what make this instance a *water treatment* configurator.
 
 `public/WaterTreatmentConfigurator/configurator.json` holds the full product data — the sample product and all possible options:
 

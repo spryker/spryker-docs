@@ -1,8 +1,9 @@
 ---
 title: Back Office glossary CSV import and export feature overview
 description: Import and export glossary keys and their translations in bulk through the Back Office using CSV files with one translation column per locale.
-last_updated: Dec 1, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Back Office Glossary CSV Import and Export* feature lets Back Office users import and export glossary keys and their translations in bulk through CSV files. It is the glossary data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature: the engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages, while this feature contributes the *glossary-csv-import* job type through the `Glossary` module, provided by `GlossaryCsvSchemaPlugin`.

@@ -1,8 +1,9 @@
 ---
 title: Back Office category CSV import and export feature overview
 description: Import and export the category tree in bulk through the Back Office using CSV files with one row per category, including stores, localized names, meta data, and images.
-last_updated: Dec 8, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Back Office Category CSV Import and Export* feature lets Back Office users import and export categories in bulk through CSV files. It is the category data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature: the engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages, while this feature contributes the *category-csv-import* job type through the `ProductExperienceManagement` module, provided by `CategoryCsvSchemaPlugin`, next to the product CSV job types of the [Back Office Product CSV Import and Export](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html) feature. One row describes one category with its parent, additional parents, stores, template, flags, sort order, localized names and meta data, and images, so a single file creates a complete tree after a destructive deployment.

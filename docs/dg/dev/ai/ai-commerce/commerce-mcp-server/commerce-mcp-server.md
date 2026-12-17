@@ -13,7 +13,7 @@ For the business overview, use cases, and capability scope, see [Commerce MCP Se
 
 {% info_block errorBox "Outdated" %}
 
-This page describes the standalone Commerce MCP Server, which is outdated. Use the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) instead. It runs inside the Storefront API and uses the official MCP packages. To enable it, see [Install the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html).
+This page describes the standalone Commerce MCP Server, which is outdated. Use the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) instead. It runs inside the Storefront API and uses the official MCP packages. To enable it, see [Install the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html). To let an AI assistant act for a signed-in buyer with the buyer's consent, see [Agentic Commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html).
 
 {% endinfo_block %}
 

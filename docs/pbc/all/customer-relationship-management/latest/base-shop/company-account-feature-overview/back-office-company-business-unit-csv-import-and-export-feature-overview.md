@@ -1,8 +1,9 @@
 ---
 title: Back Office company business unit CSV import and export feature overview
 description: Import and export companies with their business unit trees, addresses, and address labels in bulk through the Back Office using CSV files with one row per business unit.
-last_updated: Dec 15, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Back Office Company Business Unit CSV Import and Export* feature lets Back Office users import and export companies, their business units, and the business unit addresses in bulk through CSV files. It is the company data type of the [Data Exchange Jobs](/docs/pbc/all/data-exchange/latest/data-exchange-jobs/data-exchange-jobs-feature-overview.html) feature. The engine stores import jobs and runs, processes uploaded files in batches, records per-row errors, and provides the Back Office **Import & Export** pages. This feature contributes the *company-business-unit-csv-import* job type through the `CustomerExperienceManagement` module, provided by `CompanyBusinessUnitCsvSchemaPlugin`. One row describes one business unit with its company, its parent business unit, its contact data, and its addresses, so a single file creates the companies with their business unit trees after a destructive deployment.
@@ -91,7 +92,7 @@ A new company gets the same predefined company roles with the same permissions a
 
 Every new company always gets the default role, *Administrator* by default, as a company created in the Back Office does. So a company user that is created without a role gets the default role.
 
-When you create an import job of this type, the **Options** tab shows the **Company Roles and Permissions** section. In **Roles to create for new companies**, select the roles that the job creates for every new company. All roles are selected by default. The default role is selected and disabled, so it can't be cleared. To create only the default role, as a company in the Back Office after you delete its other roles, clear all other roles. The selection is stored on the job and can't be changed afterward. The job page and the run details show the default role and the selected roles.
+When you create an import job of this type, the **Options** tab shows the **Company Roles and Permissions** section. In **Roles to create for new companies**, select the roles that the job creates for every new company. All roles are selected by default. The default role is selected and disabled, so it can't be cleared. To create only the default role, clear all other roles. The selection is stored on the job and can't be changed afterward. The job page and the run details show the default role and the selected roles.
 
 The selection applies only to companies that the job creates. Existing companies keep their roles, even when a file updates them.
 

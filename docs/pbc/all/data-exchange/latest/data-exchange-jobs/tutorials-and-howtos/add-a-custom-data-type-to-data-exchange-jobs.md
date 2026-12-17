@@ -139,7 +139,7 @@ An import step implements `ImportStepInterface`: `executeBatch()` receives every
 | `ImportStepErrorTransfer` (`csvRowNumber`, `errorMessage`) | Reports that a row failed. The engine stores the error with the row number and counts the row as failed. |
 | `ImportPublishEventTransfer` (`eventName`, `entityId`) | Asks the engine to trigger a publish event for an entity after the current batch has passed through every step. |
 
-`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number in the file, and each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none. Placeholder values in the system property names are lowercase, with `-` replaced by `_`: the header `Name (de_DE)` reaches the step as `name.de_de`.
+`executeBatch()` receives an `ImportStepRequestTransfer` per batch. Its `rows` are indexed by the row number: row 1 is the first record after the header row, blank records after the header are counted, and a quoted value that spans several lines is one row. Each row is indexed by the system property names of the schema columns present in the file header; a column that is not required can be missing from the file and is then missing from the row. `propertyNamesInFile` maps every system property name back to the header in the file, so that error messages can name the column the user sees. `importType` is the type of the job being run, so that one step class can serve several job types. `importJobConfiguration` holds the [job configuration](#optional-make-a-step-configurable), or an empty array when the job has none. Placeholder values in the system property names are lowercase, with `-` replaced by `_`: the header `Name (de_DE)` reaches the step as `name.de_de`.
 
 **src/Pyz/Zed/CustomerDataExchange/Business/ImportStep/CustomerCsvImportStep.php**
 
@@ -282,10 +282,10 @@ An import step becomes configurable by implementing `\Spryker\Zed\DataExchangeEx
 | CONFIGURATION TYPE | CONSTANT | REQUIREMENTS |
 | --- | --- | --- |
 | `radio` | `CONFIGURATION_TYPE_RADIO` | One radio button per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. |
-| `multiselect` | `CONFIGURATION_TYPE_MULTISELECT` | One checkbox per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. The value is the list of the selected option values. When no option is selected, an optional configuration stores an empty list, and a required one is rejected. The options listed in `defaultConfigurationValues` are preselected; `defaultConfigurationOption` isn't used. An option with `isDisabled` is shown selected and can't be cleared; it isn't part of the stored value, and the job page always shows it. |
+| `multiselect` | `CONFIGURATION_TYPE_MULTISELECT` | One checkbox per option. Needs at least one `DataExchangeStepConfigurationOptionTransfer` in `configurationOptions`. The value is the list of the selected option values. When no option is selected, an optional configuration stores an empty list, and a required one is rejected. The options listed in `defaultConfigurationValues` are preselected; `defaultConfigurationOption` isn't used. An option with `isDisabled` is shown selected and can't be cleared. It isn't part of the stored value, so the step applies it at run time, whatever the job stores. The job page shows it before the selected options; a job that stores no value for the configuration shows *Not set*. |
 | `autocomplete` | `CONFIGURATION_TYPE_AUTOCOMPLETE` | A searchable select that loads its options from `optionsDataSourceUrl`, a select2 endpoint that returns `{"results":[{"id":"...","text":"..."}]}`. Any string value is accepted when the job is created, so the step must validate the value at run time. |
 
-The `stepKey` must be unique within the job type, and every `configurationKey` must be unique within its step.
+The `stepKey` must be unique within the job type, and every `configurationKey` must be unique within its step. A step with nothing to choose, for example a `multiselect` without options, returns the collection without configurations: the engine then skips the step, and a job type with only such steps shows no **Options** tab.
 
 ```php
 use Generated\Shared\Transfer\DataExchangeStepConfigurationCollectionTransfer;
@@ -321,7 +321,7 @@ class CustomerCsvImportStep implements ImportStepInterface, ConfigurableDataExch
 }
 ```
 
-The values are stored on the job as `{stepKey: {configurationKey: value}}` and passed to every step in the `importJobConfiguration` property of `ImportStepRequestTransfer`, `ExportDataProviderRequestTransfer`, and `ExportStepRequestTransfer`. When the job has no configuration, the property is an empty array, so read a value with a fallback, as shown in the example. A `multiselect` value is stored as a list, for example `{"company_roles":{"role_names":["Administrator","Buyer"]}}`.
+The values are stored on the job as `{stepKey: {configurationKey: value}}` and passed to every step in the `importJobConfiguration` property of `ImportStepRequestTransfer`, `ExportDataProviderRequestTransfer`, and `ExportStepRequestTransfer`. When the job has no configuration, the property is an empty array, so read a value with a fallback, as shown in the example. A `multiselect` value is stored as a list, for example `{"company_roles":{"role_names":["Buyer","Approver"]}}`.
 
 `DataExchangeFacade::createImportJobCollection()` validates the configuration of a new job and returns the following errors:
 

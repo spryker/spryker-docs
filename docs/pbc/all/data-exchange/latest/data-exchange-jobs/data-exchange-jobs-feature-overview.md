@@ -1,8 +1,9 @@
 ---
 title: Data Exchange Jobs feature overview
 description: Import and export data in bulk with schema-driven jobs, asynchronous runs, batch processing, and per-row error reporting, independent of the data type.
-last_updated: Dec 15, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
+label: early-access
 ---
 
 The *Data Exchange Jobs* feature lets you move data into and out of Spryker in bulk through files. A *job* defines what data is exchanged and which columns the file has, a *run* processes one uploaded file asynchronously, and every rejected row is counted, and recorded with its row number and reason up to the run's error row limit. The feature is provided by the `DataExchange` module and is independent of the data it moves: the data types are plugged in by other modules. Products are the first data type, provided by the [Product Experience Management](/docs/pbc/all/product-experience-management/latest/product-experience-management.html) capability.
@@ -48,7 +49,7 @@ The CSV file has the following columns:
 | `name` | The name of the job shown in the Back Office, for example `Products CSV Import`. |
 | `description` | The description of the job. Optional. |
 | `definition` | The column mapping stored on the job as a JSON array. When empty, the job gets the schema of the schema plugin of its type. Imports, exports, and templates always use the current schema of the schema plugin, not this column. A run of a job whose type has no schema plugin fails with `Unhandled exception during import: No schema plugin found for job type "<type>".` |
-| `configuration` | The [job configuration](#terminology) as a JSON object `{"stepKey":{"configurationKey":"value"}}`. When empty, the job gets no configuration. The demo jobs `products-csv-import` and `simple-product-csv-import` use `{"prices":{"price_format":"."}}`. An option with several values takes a list, for example `{"company_roles":{"role_names":["Administrator","Buyer"]}}` for the company business unit import. |
+| `configuration` | The [job configuration](#terminology) as a JSON object `{"stepKey":{"configurationKey":"value"}}`. When empty, the job gets no configuration. The demo jobs `products-csv-import` and `simple-product-csv-import` use `{"prices":{"price_format":"."}}`. An option with several values takes a list, for example `{"company_roles":{"role_names":["Buyer","Approver"]}}` for the company business unit import. |
 
 A row whose reference already has a job is skipped, so importing the file again changes nothing, and jobs created in the Back Office are kept. An invalid `configuration` value fails its row: the import report lists the error, and the other rows are still imported. With the `--throw-exception` option, the first invalid row stops the import. The row fails with one of the following errors:
 

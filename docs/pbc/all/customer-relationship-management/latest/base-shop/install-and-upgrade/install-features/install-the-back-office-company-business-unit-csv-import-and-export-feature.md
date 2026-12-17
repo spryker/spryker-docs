@@ -43,6 +43,12 @@ A new company gets the predefined company roles that `CompanyRoleFacade::getPred
 
 Every new company gets the default role, the role with `isDefault`. Each import job chooses which of the other roles it creates for new companies in the **Company Roles and Permissions** section of its **Options** tab. A job created without this option, for example a job of `import_job.csv` without a `configuration` value, creates all predefined roles.
 
+{% info_block warningBox "Upgrading from version 4.*" %}
+
+In version 5.0.0, `parent::getPredefinedCompanyRoles()` returns no roles, and `getAdminRolePermissionKeys()` was removed. If your project overrides these methods in `CustomerExperienceManagementConfig`, as the previous version of this guide showed, remove both overrides. Imported companies then get the roles of `CompanyRoleConfig::getPredefinedCompanyRoles()`. If you keep an override of `getPredefinedCompanyRoles()`, return all roles from it, including one role with `isDefault`, because the import creates only the roles it returns.
+
+{% endinfo_block %}
+
 Only when imported companies need other roles than companies created in the Back Office, override `getPredefinedCompanyRoles()`. When it returns at least one role, the import uses these roles instead of the roles of the `CompanyRole` module. Keep one role with `isDefault`, otherwise new companies get no default role:
 
 **src/Pyz/Zed/CustomerExperienceManagement/CustomerExperienceManagementConfig.php**
@@ -78,6 +84,8 @@ class CustomerExperienceManagementConfig extends SprykerFeatureCustomerExperienc
 ```
 
 {% info_block warningBox "Verification" %}
+
+After you complete [Register the company business unit schema plugin](#register-the-company-business-unit-schema-plugin), check the roles:
 
 1. In the Back Office, go to **Import&nbsp;& Export&nbsp;> Import** and click **Create Import Job**.
 2. Select the *company-business-unit-csv-import* type and open the **Options** tab.

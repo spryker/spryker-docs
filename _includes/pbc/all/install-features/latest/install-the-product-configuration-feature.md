@@ -2094,6 +2094,12 @@ Make sure that product configuration data is displayed on the *Product Details*,
 
 Follow the steps below to install an exemplary date-time product configurator.
 
+{% info_block warningBox "Not production-ready" %}
+
+The configurator application of this example is not meant for production. For the reasons, see [Limitations of the example product configurator](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#limitations-of-the-example-product-configurator).
+
+{% endinfo_block %}
+
 ### Prerequisites
 
 Install the required features:

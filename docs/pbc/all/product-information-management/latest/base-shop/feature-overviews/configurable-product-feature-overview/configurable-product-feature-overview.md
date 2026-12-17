@@ -1,7 +1,7 @@
 ---
 title: Configurable Product feature overview
 description: Learn about selling complex products with modular designs or services using the Spryker Configurable product feature.
-last_updated: Nov 30, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
 related:
   - title: Integrating an external CPQ with Spryker
@@ -90,15 +90,42 @@ In the orders, a Back Office user can see which products are configurable. They 
 
 A *product configurator* is a tool that lets customers customize the product parameters provided by the shop owner or product manufacturer.
 
-You can create a product configurator as a part of your shop or integrate a third-party one. To connect an external configure, price, quote (CPQ) system, see [Integrating an external CPQ with Spryker](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html). The feature is shipped with an example product configurator. The example product configurator allows configuring the parameters of an industrial water treatment system, such as *Flow Rate*, *Filtration Type*, *Tank Material*, *Control System*, *Inlet Connection*, and *Power Supply*.
+You can create a product configurator as a part of your shop or integrate a third-party one. To connect an external configure, price, quote (CPQ) system, see [Integrating an external CPQ with Spryker](/docs/integrations/custom-building-integrations/external-cpq/guideline-external-cpq-integration.html). The feature is shipped with an [example product configurator](#example-product-configurator). The example product configurator allows configuring the parameters of an industrial water treatment system, such as *Flow Rate*, *Filtration Type*, *Tank Material*, *Control System*, *Inlet Connection*, and *Power Supply*.
 
 ![examplary-product-configurator](https://spryker.s3.eu-central-1.amazonaws.com/docs/Features/Product+Management/Configurable+Product/Configurable+Product+feature+overview/examplary-product-configurator.png)
+
+### Example product configurator
+
+The example product configurator shows how a product configurator works with a Spryker shop. Use it to try the feature and as a reference when you build or integrate your own product configurator. The example product configurator is part of the `spryker-shop/date-time-configurator-page-example` module. To install it, see [Install an example date-time product configurator](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/install-and-upgrade/install-features/install-the-product-configuration-feature.html#install-an-example-date-time-product-configurator).
+
+The example product configurator has no product data of its own. It shows the [configuration file](#configuration-files) saved for the product: when a customer clicks **Configure**, the shop passes this configuration to the configurator, which renders its option groups, options, rules, and prices. So the configuration that a Back Office user uploads in the **Configurator Setup** tab is what customers select from. For how a new configuration affects products that customers already configured, see [Configured products after a configuration change](#configured-products-after-a-configuration-change).
+
+The static `configurator.json` file next to the configurator entry point is used only for configurations in other formats, not for configurations uploaded in the Back Office. For details, see [Frontend application](/docs/pbc/all/product-information-management/{{page.version}}/base-shop/tutorials-and-howtos/howto-create-a-product-configurator.html#frontend-application).
+
+#### Limitations of the example product configurator
+
+The product configurations, the **Configurator Setup** tab, and the integration of configurable products with the shop are ready for production. The limitations below apply only to the example configurator application, where customers select the options.
+
+{% info_block warningBox "Do not use the example configurator application in production" %}
+
+Before you use the example configurator application, or an application based on its code, in production, fix the following issues:
+
+- **The configurator signs any data that it receives.** The shop accepts a configurator response only if its checksum is valid. The example configurator calculates this checksum on its server for any data that the browser sends to it. A customer can send their own price or mark their configuration as complete and get a valid checksum for it.
+- **Prices and rules are evaluated only in the browser.** The shop uses the price that the configurator returns. By default, the shop checks only the mandatory fields, the checksum, and the timestamp of a configurator response. It does not recalculate the price or check the selected options against the configuration saved for the product.
+- **The configurator does not authenticate customers.** It trusts the customer, store, currency, and price mode parameters that it receives. The token in the configurator URL is the ID of the configurator session, so anyone who has the URL can read the request data of this session.
+- **The configurator is an example module.** The `spryker-shop/date-time-configurator-page-example` module has a `0.x` version, so its updates can break backward compatibility.
+
+To use a product configurator in production, calculate the price on the server from the configuration saved for the product, sign the response only after this calculation, and validate the returned selection and price in the shop before saving them.
+
+{% endinfo_block %}
+
+Functionally, the example product configurator lets customers select exactly one option per option group, and its rules can only exclude or require options of other groups.
 
 ### How a Spryker shop interacts with a product configurator
 
 A Spryker shop interacts with product configurators using parameters. When a customer is redirected from a Spryker shop to the configurator page, the shop passes the customer and product parameters. When the customer is redirected back to the shop, the configurator passes the updated parameters back.
 
-The behavior of the configurator is based on the parameters passed by a shop. For example, a shop passes the `store_name` parameter. If a customer is redirected from a US store, the language of the configurator is English. Also, the shop passes the URL of the page the customer is redirected from. After the customer saves the configuration, the configurator uses this URL to redirect them back to the same page.
+The behavior of the configurator is based on the parameters passed by a shop. For example, a shop passes the `localeName` parameter. If a customer is redirected from a page in German, the configurator is shown in German. Also, the shop passes the URL of the page the customer is redirected from. After the customer saves the configuration, the configurator uses this URL to redirect them back to the same page.
 
 The selected configuration is also passed back to the shop as parameters. The shop uses the parameters to display the selected configuration on all related pages and process the order with the product.
 

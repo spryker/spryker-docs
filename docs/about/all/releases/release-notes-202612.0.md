@@ -61,12 +61,12 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/s
 
 ### Visual add to cart: PDF support {% include badge.html type="early-access,feature" %}
 
-Visual add to cart now supports PDF uploads in addition to images. On the Quick Order page, buyers can upload order forms or requisition lists, including multi-page PDFs, and use the same flow to add the recognized items to the cart.
+Visual add to cart now supports PDF uploads in addition to images. On the Quick Order page, buyers can upload order forms or requisition lists, including multi-page PDFs. The recognized items can then be added to the cart, turned directly into an order, or sent as a request for quote.
 
 **Key capabilities:**
 - Upload PDF documents to Visual add to cart on the Quick Order page
 - Support for text-based and scanned PDFs
-- Read items across multiple pages and add them to the cart
+- Read items across multiple pages and add them to the cart, turn them directly into an order, or request a quote (RFQ)
 
 **Business benefits:**
 - Reduces manual re-entry for document-based B2B orders

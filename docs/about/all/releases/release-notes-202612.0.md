@@ -169,7 +169,7 @@ Back Office import and export now cover more business objects and simplify catal
 
 ### Email Editor {% include badge.html type="early-access,feature" %}
 
-Content managers can now edit platform emails in the Back Office. Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
+Content managers, Back Office administrators and even developers can use the new email editor to modify platform emails from the Back Office.
 
 {% include carousel.html
 images="

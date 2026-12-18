@@ -1,7 +1,7 @@
 ---
 title: Test types best practices
 description: Learn how a Spryker test suite is weighted across its test tiers, from static analysis to end-to-end journeys, and in which tier a new test belongs.
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 redirect_from:
   - /docs/scos/dev/guidelines/testing-guidelines/testing-best-practices/test-types-best-practices.html

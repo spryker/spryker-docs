@@ -1,7 +1,7 @@
 ---
 title: API Platform security
 description: Understanding authentication and authorization in API Platform resources.
-last_updated: Sep 16, 2026
+last_updated: Dec 9, 2026
 template: concept-topic-template
 related:
   - title: API Platform
@@ -82,6 +82,8 @@ class SubjectClaimUserIdentityCriteriaExpanderPlugin implements UserIdentityCrit
 
 The default security configuration grants `PUBLIC_ACCESS` to all paths. This means all endpoints are publicly accessible unless a resource explicitly defines a `security` expression. This approach lets you selectively protect resources rather than maintaining a global allowlist.
 
+A `security` expression protects the routes of the resource that declares it. For the same resource delivered through `?include=`, see [Security of included resources](#security-of-included-resources).
+
 ## Security expressions
 
 Security expressions are the primary mechanism for protecting API resources. They use [Symfony's ExpressionLanguage](https://symfony.com/doc/current/security/expressions.html) and are evaluated at different stages of request processing.
@@ -153,6 +155,28 @@ resource:
 ```
 
 When each audience gets its own routes, prefer one resource per audience with a single resource-level role instead of narrowing per operation. The merchant profile resources follow this pattern: `merchant-profile` (`/merchant-profile`) declares `is_granted('ROLE_MERCHANT_USER')`, and `merchant-profiles` (`/merchant-profiles/{merchantReference}`) declares `is_granted('ROLE_BACK_OFFICE_USER')`; each resource then also has its own JSON:API type.
+
+{% endinfo_block %}
+
+### Security of included resources
+
+A `security` expression protects the routes of its resource. A client can also receive the resource through `?include=` on another resource. How the resource is protected there depends on how the parent resource declares the include:
+
+| Include declared with | Who checks access |
+|-----------------------|-------------------|
+| `uriVariableMappings` | The framework. Before it loads the related resources, it evaluates the `security` expression of the read operation the include points to. |
+| `resolverClass` | The resolver class. The framework does not evaluate the `security` expression of the target resource. |
+
+For an include declared with `uriVariableMappings`:
+
+- When access is denied, the relationship is left out of the response. The request for the parent resource still succeeds, and no error is returned for the include.
+- The expression is evaluated as if the client requested the included resource directly. Voters and expressions that read the current request get the operation and the URI variables of the included resource, not of the parent.
+- The URI variables of the include are available as expression variables. The `object` variable is `null`, because the check runs before the resources are loaded.
+- The operation is selected by the `uriTemplate` of the include. Without a matching `uriTemplate`, the framework takes the read operations that have the same URI variables as the include. If none match, every read operation of the target resource must grant access.
+
+{% info_block warningBox "Custom resolvers own their authorization" %}
+
+A relationship resolver set with `resolverClass` returns resources directly, so the `security` expression of the target resource is not applied to them. The resolver must return only the data that the current user is allowed to read. For example, a resolver that loads wishlists by the customer reference of the parent returns them only when the parent is the authenticated customer. See [Custom relationship resolvers](/docs/integrations/spryker-api/api-platform/relationships.html#custom-relationship-resolvers).
 
 {% endinfo_block %}
 

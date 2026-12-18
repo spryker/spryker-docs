@@ -1,12 +1,14 @@
 ---
 title: Development getting started guide
 description: This is a step-by-step checklist that you can follow through all the stages of working with Spryker.
-last_updated: Sep 4, 2026
+last_updated: Dec 14, 2026
 template: concept-topic-template
 redirect_from:
   - /docs/scos/dev/module-migration-guides/about-migration-guides.html
   - /docs/pbc/all/punchout/202307.0/punchout-catalogs-overview.html
   - /docs/scos/dev/developer-getting-started-guide.html
+  - /docs/dev-getting-started
+  - /docs/getting-started-with-docker
 ---
 
 This document helps you get started with the Spryker Cloud Commerce OS. It has been structured as a step-by-step checklist to help get you through all the stages involved in working with Spryker. If you have any questions after following these instructions, you can connect with the Spryker community on [Slack]({{ site.community_slack_invite }}).
@@ -25,7 +27,7 @@ We recommend Claude Code as your AI coding assistant for Spryker development. It
 
 Steps 4 and 7 of this guide describe the project setup work in detail: configuring CI, registering a project namespace, defining stores and services, adapting demo data, and replacing the demo test suites. The `project-starter-wizard` skill from the AI Dev SDK performs that work for you.
 
-The wizard asks everything once in a developer interview — project identity, namespace, services, stores, data mode, catalog scope, localization, and CI — and then drives nine specialist skills in the order that works, ending with a booted and verified shop. It records your answers in a resumable state file, so an interrupted run continues where it stopped. It stages all changes but never commits them.
+The wizard asks everything once in a developer interview — project identity, namespace, services, stores, data mode, catalog scope, localization, and CI — and then drives nine specialist skills in the order that works, ending with a booted and verified shop. It records your answers in a resumable state file, so an interrupted run continues where it stopped. It leaves all changes unstaged and never commits them unless you ask.
 
 For what each step does and how to run it, see [Project Starter Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html).
 

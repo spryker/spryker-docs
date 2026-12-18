@@ -1,7 +1,7 @@
 ---
 title: Install the Merchant Product Restrictions feature
 description: Merchant Product Restrictions allows setting access to particular products. This guide describes the process of integrating the feature into a project.
-last_updated: Jun 16, 2021
+last_updated: Dec 8, 2026
 template: feature-integration-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/merchant-product-restrictions-feature-integration
 originalArticleId: e9b57fe0-4e95-4757-b9bd-5a7850138616
@@ -13,6 +13,7 @@ redirect_from:
   - /docs/scos/dev/feature-integration-guides/202200.0/merchant-product-restrictions-feature-integration.html
   - /docs/scos/dev/feature-integration-guides/202311.0/merchant-product-restrictions-feature-integration.html
   - /docs/scos/dev/feature-integration-guides/202204.0/merchant-product-restrictions-feature-integration.html
+  - /docs/pbc/all/merchant-management/202307.0/base-shop/install-and-upgrade/install-the-merchant-product-restrictions-feature.html
 related:
   - title: Install the Configurable Bundle feature
     link: docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-configurable-bundle-feature.html

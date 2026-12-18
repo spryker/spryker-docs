@@ -5,12 +5,8 @@ last_updated: Dec 14, 2026
 template: howto-guide-template
 ---
 
-
-This document describes how to enable [Dynamic Multistore](/docs/pbc/all/dynamic-multistore/latest/base-shop/dynamic-multistore-feature-overview.html) (DMS).
-
-## Prerequisites
-
-If your project version is below 202307.0, [Install Dynamic Multistore](/docs/pbc/all/dynamic-multistore/latest/base-shop/install-and-upgrade/install-features/install-dynamic-multistore.html).
+This document describes how to enable [Dynamic Multistore](/docs/pbc/all/dynamic-multistore/latest/base-shop/dynamic-multistore-feature-overview.html) (DMS), and assumes that you already 
+[Installed dynamic multistore](/home/andreyt/data/spryker-docs/docs/pbc/all/dynamic-multistore/latest/base-shop/install-and-upgrade/install-features/install-dynamic-multistore).
 
 ## Enable Dynamic Multistore
 

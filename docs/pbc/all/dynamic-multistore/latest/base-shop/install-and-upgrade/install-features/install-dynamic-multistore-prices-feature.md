@@ -12,23 +12,19 @@ This document describes how to install [Dynamic Multistore](/docs/pbc/all/dynami
 
 ## Prerequisites
 
-Install the required features:
+Make sure that you have installed the following features in at least these versions:
 
 | NAME | VERSION |
 | --- | --- |
-| Spryker Core | {{page.release_tag}} |
-| Prices | {{page.release_tag}} |
+| spryker-feature/sprykercore | 202307.0  |
+| spryker-feature/prices | 202307.0 |
 
 ## 1) Set up configuration
-
-{% info_block warningBox "stores.php configuration" %}
 
 Since Dynamic Multistore is now enabled, configuration of stores is stored in the database, making `config/Shared/stores.php` deprecated.
 
 The default store configuration is imported using new data import modules, like `CurrencyDataImport`. These modules populate the store configuration in the database.
 The `Currency` module is responsible for extending store data and configuring it in the database. For upgrade instructions, see [Upgrade the Currency module](/docs/pbc/all/dynamic-multistore/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-currency-module.html).
-
-{% endinfo_block %}
 
 
 ## 2) Set up the database schema and transfer objects
@@ -72,17 +68,6 @@ Make sure that the following changes have been applied in the database:
 
 {% endinfo_block %}
 
-
-{% info_block warningBox "Verification" %}
-
-Make sure the following changes have been applied in transfer objects:
-
-| TRANSFER | TYPE | EVENT | PATH |
-| --- | --- | --- | --- |
-| CurrencyCriteria | class | created | src/Generated/Shared/Transfer/CurrencyCriteriaTransfer  |
-| Store.defaultCurrencyIsoCode     | property | added | src/Generated/Shared/Transfer/CustomerTransfer  |
-
-{% endinfo_block %}
 
 {% info_block warningBox "Verification" %}
 

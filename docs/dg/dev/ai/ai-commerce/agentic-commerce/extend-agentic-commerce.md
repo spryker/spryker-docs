@@ -1,6 +1,6 @@
 ---
 title: Extend and configure Agentic Commerce
-description: Learn how to add an MCP tool to the Agentic Commerce feature, change what the tools return, use the plugin extension points, run housekeeping, and test your changes.
+description: Learn how to add an MCP tool to the Agentic Commerce feature, change what the tools return, use the plugin extension points, and test your changes.
 last_updated: Dec 18, 2026
 template: howto-guide-template
 label: early-access
@@ -500,76 +500,34 @@ The feature signs its access tokens with its own key pair. A token of an assista
 
 ## Order placement checks
 
-The Zed module contains the checks that decide whether an order that an assistant places is allowed under its consent. The checks run in the following order. The first check that does not allow the order wins:
+{% info_block infoBox "Coming soon" %}
 
-<div class="width-100">
-
-| CHECK | REFUSES WHEN |
-| --- | --- |
-| Request consent | The consent of the call is not the consent of the check (`consent_mismatch`), or the consent is not active (`consent_inactive`). |
-| Consent owner | The consent does not belong to the person who checks out (`consent_mismatch`). |
-| Scope `order:place` | The consent does not grant the scope (`scope_missing`). |
-| Order total limit of a customer | The principal is a customer and has no order total limit (`no_limit_for_customer`). |
-| Order constraint checker plugins | A stored limit of the consent is broken. The plugins of `AgenticCommerceOrderConstraintCheckerPluginInterface` decide. |
-| Order placement checker plugins | The authority of the principal does not cover the order, for example because of a quote approval. The plugins of `AgenticCommerceOrderPlacementCheckerPluginInterface` decide. A result can also be `requires_approval`. |
-
-</div>
-
-The module also has checker classes for the limits that a buyer can set on a consent:
-
-<div class="width-100">
-
-| LIMIT | REASON WHEN REFUSED |
-| --- | --- |
-| Order total limit | `limit_exceeded` |
-| Merchant allowlist | `merchant_not_allowed` |
-| Category allowlist | `category_not_allowed` |
-| Order budget for a period, including the orders that were already placed in the period | `budget_exceeded` |
-
-</div>
-
-The code also has the reason `delivery_address_not_allowed`, but version 0.15.1 has no checker that returns it. The module has no plugin for quote approval and no plugin that offers the limits on the consent page. These checks need plugins of your project.
-
-{% info_block warningBox "Orders are not available yet" %}
-
-In version 0.15.1, no facade method, gateway call, or checkout plugin starts these checks, and no tool places an order. The assistant cannot place orders, also with the scope `order:place`. The checks are the base for order placement in a later release. Do not rely on them to protect your project yet.
+Order placement by an AI assistant is planned for a later release. In version 0.15.1, an assistant cannot place orders, also with the scope `order:place`.
 
 {% endinfo_block %}
+
+When order placement is available, the shop checks every order that an assistant places against the consent of the buyer. The shop refuses the order in the following cases:
+
+- The consent is not active, or it does not belong to the buyer who checks out.
+- The consent does not grant the scope `order:place`.
+- The order breaks a limit that the buyer set on the consent: an order total limit, a list of allowed merchants, a list of allowed categories, or an order budget for a period.
+- The authority of the buyer does not cover the order, for example because the order needs a quote approval.
 
 ## Housekeeping
 
-Delegated access creates data that grows over time: consents, consent events, and clients that registered themselves. Housekeeping keeps this data small. The module has the following steps, in this order:
+{% info_block infoBox "Coming soon" %}
 
-<div class="width-100">
-
-| STEP | WHAT IT DOES | CONFIGURATION METHOD (DEFAULT) |
-| --- | --- | --- |
-| Expire consents | Moves every consent that is past its end date to the status `expired`, and runs the post-revoke plugins. | None |
-| Delete unused clients | Deletes a client that registered itself and never got a consent, after the given days. | `getUnusedClientRetentionDays()` (7 days) |
-| Prune consent events | Deletes consent events that are older than the given days. It keeps the newest event of each consent, and every event that a retention plugin keeps. | `getConsentEventRetentionDays()` (365 days) |
-| Prune inactive consents | Deletes a revoked or expired consent after the given days since its last change, unless a retention plugin keeps one of its events. | `getInactiveConsentRetentionDays()` (365 days) |
-| Clear client data | Clears the IP address and the user agent of a consent event after the given days. The event stays. | `getConsentEventClientDataRetentionDays()` (30 days) |
-
-</div>
-
-Each step works in batches. `getHousekeepingBatchSize()` sets the number of rows for each batch (500 by default). The retention methods are in `SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig`. To change one, override it in `Pyz\Zed\AgenticCommerce\AgenticCommerceConfig`, as in the following example:
-
-**src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php**
-
-```php
-public function getConsentEventRetentionDays(): int
-{
-    return 180;
-}
-```
-
-Wire a retention plugin before you rely on the pruning steps. Without a plugin of `AgenticCommerceConsentEventRetentionPluginInterface`, housekeeping cannot know which events an order uses. It skips both pruning steps, and writes a warning to the log on every run. The other steps still run.
-
-{% info_block warningBox "No command in version 0.15.1" %}
-
-Version 0.15.1 has the housekeeping steps and the class that runs them (`HousekeepingRunner`), but it has no console command, no cron job, and no facade method that starts them. In the module, only the tests start the runner. Housekeeping does not run on its own. Until a later release adds a trigger, no consent is moved to `expired` and no old data is deleted.
+Automatic housekeeping is planned for a later release. In version 0.15.1, housekeeping does not run, so consents are not moved to `expired` and old data is not deleted.
 
 {% endinfo_block %}
+
+Delegated access creates data that grows over time: consents, consent events, and clients that registered themselves. When housekeeping is available, it keeps this data small with the following steps:
+
+- Expire consents that are past their end date.
+- Delete clients that registered themselves and never got a consent, after 7 days.
+- Delete consent events that are older than 365 days. The newest event of each consent and every event that an order uses are kept.
+- Delete revoked and expired consents 365 days after their last change.
+- Clear the IP address and the user agent of consent events after 30 days.
 
 ## Test your changes
 

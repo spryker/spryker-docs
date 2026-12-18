@@ -79,7 +79,7 @@ bundle exec jekyll build --config=_config.yml,_config_production.yml -t
 bundle exec jekyll validate
 bundle exec rake check_about check_ca check_pbc check_dg check_integrations
 ```
-This is the one gate that may not run locally. The Gemfile pins Ruby 3.2.2, so a different local Ruby fails with `Bundler::RubyVersionMismatch` before any task starts. Report that the gate could not run and let CI cover it — never record it as passed.
+This is the one gate that may not run locally. The Gemfile pins Ruby 3.3 (`~> 3.3.0`), so a different local Ruby fails with `Bundler::RubyVersionMismatch` before any task starts. Report that the gate could not run and let CI cover it — never record it as passed.
 
 Data-backed pages — see Fix guidelines.
 ```bash

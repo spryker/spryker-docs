@@ -2,7 +2,7 @@
 title: Test Glue API with HTTP integration tests
 description: Learn how to write HTTP integration tests that check the Glue API contract over real HTTP requests in your Spryker-based projects.
 template: howto-guide-template
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 redirect_from:
   - /docs/scos/dev/guidelines/testing-guidelines/executing-tests/test-glue-api.html
   - /docs/dg/dev/integrate-and-configure/integrate-apis/glue-api.html

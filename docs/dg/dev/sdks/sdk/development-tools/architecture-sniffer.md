@@ -1,7 +1,7 @@
 ---
 title: Architecture Sniffer
 description: Use Architecture Sniffer to ensure the quality of Spryker project architecture
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/architecture-sniffer
 originalArticleId: 33ab1b5b-fce7-4439-8722-87e5ecd9f3c5

@@ -1,7 +1,7 @@
 ---
 title: What static analysis proves
 description: Look up whether a property you are about to assert in a test is already enforced by PHPStan, Code Sniffer, or Architecture Sniffer, and which properties still need a test.
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: PHPStan

@@ -1,7 +1,7 @@
 ---
 title: PHPStan
 description: Learn how to install and use PHPStan, a static code analyzer within your Spryker SDK projects.
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/phpstan
 originalArticleId: 91b7f7ec-2097-422c-9a63-4cc7076216e5

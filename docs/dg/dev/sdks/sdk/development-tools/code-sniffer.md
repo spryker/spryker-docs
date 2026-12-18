@@ -1,7 +1,7 @@
 ---
 title: Code Sniffer
 description: With the Code Sniffer tool, you can keep your code clean, find issues, and fix them automatically.
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/code-sniffer
 originalArticleId: 5fd3244a-f387-4188-a8d0-076eb8afe1f1

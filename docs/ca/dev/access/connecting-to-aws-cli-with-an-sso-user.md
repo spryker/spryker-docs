@@ -1,8 +1,15 @@
 ---
-title: Connecting to AWS CLI with an SSO user
+title: Connect to AWS CLI with an SSO user
 description: Learn how to configure and use SAML2AWS to authenticate and access the AWS CLI using your SSO credentials.
 template: howto-guide-template
-last_updated: Jul 10, 2026
+last_updated: Nov 30, 2026
+related:
+  - title: SSO access
+    link: docs/ca/dev/access/sso-access.html
+  - title: Connect to AWS Console and CLI with an IAM user
+    link: docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html
+  - title: AWS permissions
+    link: docs/ca/dev/access/aws-permissions.html
 ---
 
 {% info_block infoBox %}
@@ -20,7 +27,7 @@ SAML2AWS is a command-line tool that lets you authenticate against an identity p
 - [SAML2AWS installed](https://github.com/Versent/saml2aws#install) on your machine.
 - [AWS CLI installed](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) on your machine.
 - An SSO user. See [User Management SSO](/docs/ca/dev/cloud-hub/sso-user-management.html).
-- Your SSO login page URL. To get it, see [SSO Access](/docs/ca/dev/access/sso-access.html).
+- Your SSO login page URL. To get it, see [SSO access](/docs/ca/dev/access/sso-access.html).
 
 ## Step 1: Configure SAML2AWS
 
@@ -151,9 +158,3 @@ Chrome on macOS may not work for all users. If you experience issues, use `webki
 | Authentication fails or credentials are not saved. | Verify that `--browser-type` matches a browser installed on your machine and that the `--url` value is correct. |
 | The AWS CLI does not recognize the profile. | Ensure the `--profile` value in the login command matches the one used during configuration. |
 | `Error authenticating to IDP.: please install the driver (vx.x.x) and browsers first: %!w(<nil>)` | Add `--download-browser-driver` to the login command to let SAML2AWS download the required browser driver automatically. |
-
-## Next steps
-
-- [SSO Access](/docs/ca/dev/access/sso-access.html)
-- [Connecting to AWS Console and CLI with an IAM user](/docs/ca/dev/access/connecting-to-aws-console-and-cli-with-an-iam-user.html)
-- [AWS permissions](/docs/ca/dev/access/aws-permissions.html)

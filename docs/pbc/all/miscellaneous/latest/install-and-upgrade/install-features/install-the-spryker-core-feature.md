@@ -1,7 +1,7 @@
 ---
 title: Install the Spryker Core feature
 description: The procedure to integrate Spryker Core feature into your Spryker Cloud Commerce OS project.
-last_updated: May 20, 2025
+last_updated: Nov 10, 2026
 template: feature-integration-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/spryker-core-feature-integration
 originalArticleId: f99d3cf9-e933-4a3b-888e-72cf8f4ea31b
@@ -19,6 +19,7 @@ redirect_from:
   - /docs/scos/dev/feature-integration-guides/202204.0/spryker-core-feature-integration.html
   - /docs/pbc/all/miscellaneous/202403.0/install-and-upgrade/install-features/install-the-spryker-core-feature.html
   - /docs/pbc/all/miscellaneous/202505.0/install-and-upgrade/install-features/install-the-spryker-core-feature.html
+  - /docs/pbc/all/miscellaneous/202307.0/install-and-upgrade/install-features/install-the-spryker-core-feature.html
 related:
     - title: Install the Spryker Core Glue API
       link: docs/pbc/all/miscellaneous/latest/install-and-upgrade/install-glue-api/install-the-spryker-core-glue-api.html

@@ -1,7 +1,7 @@
 ---
 title: Testing the Publish and Synchronization process
 description: Learn how to test the publish and synchronization process with this helpful guide for your Spryker based projects.
-last_updated: Sep 17, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/publish-and-synchronization-testing
 originalArticleId: 5691dcf2-a612-4cf9-bdff-8609f299ffec

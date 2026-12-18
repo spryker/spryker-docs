@@ -1,7 +1,7 @@
 ---
 title: Testing guidelines
 description: This section lists documents inside the Testing guidelines to help you be able to test your Spryker projects effectively.
-last_updated: Sep 25, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 redirect_from:
   - /docs/scos/dev/guidelines/testing-guidelines/testing-guidelines.html

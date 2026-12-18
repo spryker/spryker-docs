@@ -1,7 +1,7 @@
 ---
 title: Testing strategy
 description: Learn which test type answers which question in a Spryker project, how the test types map onto the testing trophy, and how to keep the gaps between them from lining up.
-last_updated: Sep 25, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: Testing strategy examples

@@ -1,7 +1,7 @@
 ---
 title: Testing strategy examples
 description: Worked examples that apply the testing strategy to concrete changes, showing which test types own the change, which tests buy nothing, and which gaps are left on purpose.
-last_updated: Sep 18, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: Testing strategy

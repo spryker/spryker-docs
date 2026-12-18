@@ -1,7 +1,7 @@
 ---
 title: Testing the Publish and Synchronization golden path
 description: Learn how a golden path test proves that queue, storage, and search are wired correctly on a fully assembled project after a full data import, and where such tests live.
-last_updated: Sep 23, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: Testing strategy

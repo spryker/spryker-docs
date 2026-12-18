@@ -1,7 +1,7 @@
 ---
 title: Executing tests
 description: Learn how to execute regular tests, how to test console commands and the publish and synchronize process.
-last_updated: Aug 28, 2023
+last_updated: Dec 18, 2026
 template: concept-topic-template
 redirect_from:
   - /docs/scos/dev/guidelines/testing-guidelines/executing-tests/executing-tests.html

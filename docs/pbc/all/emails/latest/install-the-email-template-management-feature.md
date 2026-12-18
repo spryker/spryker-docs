@@ -1,7 +1,7 @@
 ---
 title: Install the Email Template Management feature
 description: Learn how to install the Email Template Management feature, including the visual email builder, in your Spryker project.
-last_updated: Dec 10, 2026
+last_updated: Dec 11, 2026
 template: feature-installation-guide-template
 label: early-access
 related:
@@ -300,6 +300,8 @@ Consider the following when you adjust the block plugin stack:
 - Keep every block type unique. A template block key in a mail type declaration that equals the type of a registered block plugin fails the catalog scan.
 
 Wire only Twig plugins whose filters or functions are registered on the application environment directly. Do not wire a plugin that registers a Twig extension, such as `DateTimeFormatterTwigPlugin` or `CmsBlockTwigExtensionPlugin`. The mail Twig environment already copies that extension, and Twig cannot register an extension twice.
+
+If a mail layout or an email template of your project calls `yves_url()`, also wire `ApplicationTwigPlugin` from `Spryker\Zed\Application\Communication\Plugin\Twig` in `getTwigPlugins()`. This plugin registers `yves_url` on the application environment directly, so the mail Twig environment does not have it. Without the plugin, every email that uses such a layout fails to render and is not sent. For example, a header-and-footer layout that loads its logo with `yves_url('/assets/static/images/email/logo-main.png')` needs this plugin.
 
 You verify these plugins in the Back Office after you build the assets, in [step 9](#9-build-the-back-office-assets).
 

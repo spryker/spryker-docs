@@ -14,7 +14,7 @@ related:
     link: docs/dg/dev/guidelines/testing-guidelines/cypress-testing/identifying-what-to-test.html
 ---
 
-Spryker does not follow the testing pyramid. The pyramid puts most of its weight on unit tests that mock their collaborators. In a modular monolith like Spryker, most defects live in the interaction between a facade, its Persistence layer, and the plugins a project registers. Mocking those interactions away tests the mock instead of the code.
+Spryker does not follow the testing pyramid. The pyramid puts most of its weight on unit tests that mock their collaborators. In a modular system like Spryker, most defects live in the interaction between a facade, its Persistence layer, and the plugins a project registers. Mocking those interactions away tests the mock instead of the code.
 
 A Spryker test suite has the shape of the *testing trophy* instead. Each part of the trophy is a test tier, and each tier holds one or more test types:
 

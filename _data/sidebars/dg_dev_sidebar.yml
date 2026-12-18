@@ -136,6 +136,8 @@ entries:
                 url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
               - title: Use and test Agentic Commerce
                 url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
+              - title: Extend and configure Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html
       - title: AI Dev SDK
         url: /docs/dg/dev/ai/ai-dev/ai-dev.html
         nested:

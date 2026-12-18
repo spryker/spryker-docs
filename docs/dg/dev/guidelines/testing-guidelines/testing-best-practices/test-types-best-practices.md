@@ -23,6 +23,15 @@ A Spryker test suite has the shape of the *testing trophy* instead. Each part of
 - **Integration tests** carry the volume of the suite. Facade tests run the real code of several modules against the real database in one process, using the [Testify](/docs/dg/dev/guidelines/testing-guidelines/testify.html) helpers instead of mocks. Application programming interface (API) contract tests prove what an API request may send and what its response contains.
 - **End-to-end tests** are a thin top. Each Cypress journey walks one critical customer or Back Office user flow through the browser. Journeys stay few, and they never enumerate cases or assert business rules.
 
+## Test tiers at a glance
+
+| Tier | Share of the suite | Test types | Tools | What a test in this tier proves |
+|---|---|---|---|---|
+| Static analysis | Runs on every file | Type checks, coding style checks, architecture checks | PHPStan, Code Sniffer, Architecture Sniffer | Types, coding style, and application layer boundaries are correct. |
+| Unit tests | Small | Class unit tests | Codeception | One class handles a branch that a facade test cannot reach without a heavy arrange section. |
+| Integration tests | Largest | Facade tests, API contract tests | Codeception, Testify | A business rule holds across several modules and the real database. An API request and response match the contract. |
+| End-to-end tests | Smallest | Cypress journeys | Cypress | One critical customer or Back Office user flow works in the browser. |
+
 ## Choose the tier for a new test
 
 Put a test in the cheapest tier that can still see the defect you want it to catch. Each step up the trophy boots more of the system, needs more running services, and names the broken module less precisely when it fails.

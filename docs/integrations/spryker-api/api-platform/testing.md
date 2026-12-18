@@ -1,7 +1,7 @@
 ---
 title: Test API Platform resources
 description: Learn how to write and run tests for your API Platform resources in Spryker.
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: howto-guide-template
 related:
   - title: Prove API Platform contract coverage

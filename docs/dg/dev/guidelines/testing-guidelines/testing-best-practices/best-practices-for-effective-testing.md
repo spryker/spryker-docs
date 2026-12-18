@@ -1,7 +1,7 @@
 ---
 title: Best practices for effective testing
 description: The article describes how to write and organize your tests efficiently for your Spryker based projects.
-last_updated: Sep 29, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/testing-best-practices
 originalArticleId: 3bee0606-3660-4935-b990-33cc4adb6d0a

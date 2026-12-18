@@ -2,7 +2,7 @@
 title: Packaged Business Capabilities
 description: Welcome to the Packaged Business Capabilities (PBC), everything you need to know for all the features in Spryker.
 template: concept-topic-template
-last_updated: September 1, 2026
+last_updated: December 18, 2026
 redirect_from:
   - /docs/scos/user/features/202200.0/features.html
   - /docs/scos/user/features/202212.0/features.html
@@ -29,6 +29,8 @@ This section is in beta because not all the PBCs are covered. Marketplace functi
 
 ## Spryker PBCs
 
+<div class="width-100">
+
 | NAME | DESCRIPTION | BENEFITS |
 | --- | --- | --- |
 | [AI Foundation](/docs/pbc/all/ai-foundation/{{site.version}}/ai-foundation.html) | Provider agnostic AI layer that connects Spryker Commerce OS to leading AI providers through one common interface. | Accelerates delivery of AI features and keeps freedom to choose and change AI providers and models per use case. |
@@ -43,6 +45,7 @@ This section is in beta because not all the PBCs are covered. Marketplace functi
 | [Dynamic Multistore](/docs/pbc/all/dynamic-multistore/{{site.version}}/dynamic-multistore.html) | Manage stores in the Back Office | Make changes to your stores setup quickly and easily. |
 | [Emails](/docs/pbc/all/emails/{{site.version}}/emails.html) | You can send automated account e-mails and confirmations or offer different types of newsletter subscriptions. | Keep in touch with your customers. |
 | [Gift Cards](/docs/pbc/all/gift-cards/{{site.version}}/gift-cards.html) | Lets your customers purchase and redeem gift cards. Enabling gift card purchases can boost your brand awareness and help you reach new customers. | Lets you acquire new customers through gift card payment options. |
+| [Google Analytics Event Tracking](/docs/pbc/all/miscellaneous/{{site.version}}/third-party-integrations/marketing-and-conversion/analytics/google-analytics/google-analytics-event-tracking.html) | Sends storefront shopping activity to Google Analytics 4: product list and product page views, cart changes, wishlist additions, checkout steps, and completed purchases. In the Back Office, you choose which events to track, globally or per store, without changing code or redeploying. Tracking can start only after the shopper gives cookie consent. | Helps you understand your shopping funnel and find which products, brands, categories, and product lists perform best, so you can improve conversion rates. |
 | [Identity Access Management (IAM)](/docs/pbc/all/identity-access-management/{{site.version}}/identity-access-management.html) | Enables the creation of new accounts for end customers and B2B customers. It also allows users to define password settings and utilize multi-login blockers for security purposes. Moreover, a third-party access management function is integrated. | Allows for quick and easy authorization and authentication of customers |
 | [Merchant Management](/docs/pbc/all/merchant-management/{{site.version}}/merchant-management.html) | For efficient Merchant Management, two parts are important. One, the overview and management on the Operator side, like approvals, edits, etc. And two, the self-service management of the Merchants, where they can take care of their daily business, like order or product management. | Gives you an overview of all your Merchants' activities. |
 | Miscellaneous | This category holds the documents that are not related to any PBC.  |  |
@@ -52,6 +55,7 @@ This section is in beta because not all the PBCs are covered. Marketplace functi
 | [Price Management](/docs/pbc/all/price-management/{{site.version}}/price-management.html) | The Spryker Cloud Commerce OS supports multiple currencies and automatically detects the payment currency based on a customer's preference. You can manage gross and net prices per product and per country. You can also offer volume discounts to encourage customers to purchase products in larger quantities. | Saves you time by letting you implement your pricing strategy in one place and catering it to your business needs. |
 | [Product Information Management (PIM)](/docs/pbc/all/product-information-management/{{site.version}}/product-information-management.html) | Encompasses all functionality that is needed to set up your product catalog. With PIM, you can create and extend the product catalog to match your business needs. | Helps you expand your business by organizing your products in a fast and efficient way. |
 | [Product Relationship Management](/docs/pbc/all/product-relationship-management/{{site.version}}/product-relationship-management.html) | Helps you enhance your shop with cross- and up-selling capabilities to increase sales. | Increases average order values with product relations. |
+| [PunchOut Gateway](/docs/pbc/all/punchout-gateway/punchout-gateway.html) | Connects your shop to your B2B customers' procurement systems through the OCI and cXML PunchOut protocols. Buyers open your shop from inside their own e-procurement system, fill a cart, and send it back for internal approval and purchase order creation. One shop can run any number of OCI and cXML connections at the same time. | Makes it easy for large B2B customers to buy from you within their existing purchasing process, which increases order volume and customer loyalty. |
 | [Ratings and Reviews](/docs/pbc/all/ratings-reviews/{{site.version}}/ratings-and-reviews.html) | Lets you incorporate user reviews and ratings. You can receive and moderate feedback in the Back Office. The Ratings and Reviews feature also comes with the functionality to add text-free reviews and star ratings. | Inspires trust among customers with ratings and reviews. |
 | [Request for Quote (RFQ)](/docs/pbc/all/request-for-quote/{{site.version}}/request-for-quote.html) | Your customers can request a quote for products and services that you sell. The Request for Quote feature supports all functionalities of the price engine and product capabilities, such as Volume Prices, Customer Specific Prices, Measuring and Packaging units, Shipping costs, Product Options, etc. | Enhances customer loyalty and increase conversion rates. |
 | [Return Management](/docs/pbc/all/return-management/{{site.version}}/marketplace/marketplace-return-management-feature-overview.html) | Lets you establish a return policy and execute returns. | Increase customer satisfaction and loyalty. |
@@ -62,6 +66,9 @@ This section is in beta because not all the PBCs are covered. Marketplace functi
 | [User Management](/docs/pbc/all/user-management/{{site.version}}/user-management.html) | Lets the Back Office users manage user access, set rights, and onboard customers. | Ensures high security and compliance through managed user flows. |
 | [Warehouse Management System (WMS)](/docs/pbc/all/warehouse-management-system/{{site.version}}/warehouse-management-system.html) | Lets you keep an overview of your stock levels in the Back Office to determine accurate availabilities on your store's website. Any open orders or reserved items are taken into consideration when stock availabilities are displayed. | Helps you save your time by keeping an eye on your stock levels. |
 | [Workflows](/docs/pbc/all/back-office/latest/base-shop/workflows-feature-overview.html) | Workflows lets operations teams design, run, and improve multi-step processes for different entities directly in the Back Office, without relying on developers for every change. Teams can manage process definitions and their versions, so they can work on process improvements without disrupting processes that are currently running. | Speeds up process changes and reduces developer dependency by letting business teams design and adjust workflows directly in the Back Office. |
+
+</div>
+
 <!--
 | Digital Asset Management (DAM) | The DAM system provides impactful visuals while simultaneously maintaining fast response times, thus helping you reduce your bounce rate effectively and create an enhanced shopping experience. With the DAM, you can add images and videos to any of your pages. | Offers an exceptional brand experience with impactful visuals, banners, and media assets. |
 -->
@@ -69,10 +76,14 @@ This section is in beta because not all the PBCs are covered. Marketplace functi
 
 ### Application PBCs
 
+<div class="width-100">
+
 | NAME | DESCRIPTION | BENEFITS |
 | --- | --- | --- |
 | Back Office | The administration interface that allows you to manage all back-office tasks. In the Back Office, you can manage and create customer accounts and define who can access the Back Office. You can also keep track of all your internal processes including the management of your products, orders, customers and many more. | Keeps your back-end processes running efficiently, protects your data and administers all accounts. |
 | Storefront | The out-of-the-box online shop application that includes all regular functionalities and workflows. You can use the Storefront as a boilerplate to kick-start your project. | Lets you easily start your online shop from our boilerplate solution. |
+
+</div>
 
 ## App Composition Platform apps
 

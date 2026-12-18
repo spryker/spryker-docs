@@ -32,13 +32,3 @@ Put a test in the cheapest tier that can still see the defect you want it to cat
 - If a change touches a flow that a Cypress journey already walks, extend that journey. Add a new journey only when no cheaper test type can see the defect. For what a journey may assert, see [Identifying what to test](/docs/dg/dev/guidelines/testing-guidelines/cypress-testing/identifying-what-to-test.html).
 
 If a test in a higher tier catches a defect and no test in a lower tier fails, the lower tier is missing a test. Write it there.
-
-## Earlier recommendations on this page
-
-Earlier versions of this page recommended the testing pyramid. The tiers on this page replace that advice:
-
-| Earlier recommendation | Current recommendation |
-|---|---|
-| Most tests are unit tests with mocked dependencies. | Most tests are facade tests on the real code and the real database. Class unit tests cover only the branches a facade test cannot reach. |
-| Integration tests are written only where unit tests are not enough. | Integration tests are the default, and a facade test is where a business rule is proven. |
-| Acceptance tests render pages in the Presentation layer and are avoided where possible. | Cypress journeys prove the flows that only a browser can reach, one journey per critical flow. |

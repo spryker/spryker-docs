@@ -1,11 +1,16 @@
 source "https://rubygems.org"
 
 # Specify the Ruby version for the project.
-ruby '3.2.2'
+# Pin the minor version only: ruby/setup-ruby builds just the latest patch for new runner images.
+ruby "~> 3.3.0"
 
 gem "jekyll", "~> 4.2.0"
 
 gem "webrick", "~> 1.7"
+
+# Jekyll 4.2 logger (Jekyll::Stevenson) does not call Logger#initialize, which logger 1.6+ requires.
+# Ruby 3.3 ships logger 1.6, so keep 1.5 until Jekyll is upgraded to 4.3 or newer.
+gem "logger", "~> 1.5.3"
 
 gem "jekyll-feed", "~> 0.12"
 gem "jekyll-redirect-from"
@@ -15,7 +20,7 @@ group :jekyll_plugins do
   gem "jekyll-algolia", "~> 1.0"
   gem "page_template_validator", path: "./_plugins/page_template_validator"
   gem "jekyll-sitemap"
-  gem "jekyll-last-modified-at"
+  gem "jekyll-last-modified-at", "~> 1.3.2"
   gem "jekyll-include-cache"
 end
 

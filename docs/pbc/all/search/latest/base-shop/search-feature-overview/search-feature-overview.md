@@ -15,6 +15,7 @@ redirect_from:
   - /docs/pbc/all/search/202311.0/search-feature-overview/search-feature-overview/search-feature-overview.html
   - /docs/scos/dev/feature-walkthroughs/202204.0/search-feature-walkthrough.html
   - /docs/scos/user/features/202204.0/search-feature-overview/search-feature-overview.html
+  - /docs/pbc/all/search/latest/base-shop/search-feature-overview
 ---
 
 Spryker is shipped with Elasticsearch as the default search solution. Elasticsearch provides all the basic search functionalities. You can extend or customize it to fit your needs.
@@ -65,7 +66,7 @@ The feature has the following functional constraints which are going to be resol
 | |  [Upgrade the ProductListSearch module](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-productlistsearch-module.html) | | | [Configure search for multi-currency](/docs/pbc/all/search/latest/base-shop/tutorials-and-howtos/configure-search-for-multi-currency.html) | [On-site search](/docs/pbc/all/search/latest/base-shop/best-practices/on-site-search.html) |
 | |  [Upgrade the ProductPageSearch module](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-productpagesearch-module.html) | | | [Expand search data](/docs/pbc/all/search/latest/base-shop/tutorials-and-howtos/expand-search-data.html) | [Other best practices](/docs/pbc/all/search/latest/base-shop/best-practices/other-best-practices.html) |
 | |  [Upgrade the ProductReviewSearch module](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-productreviewsearch-module.html) | | | [Facet filter overview and configuration](/docs/pbc/all/search/latest/base-shop/tutorials-and-howtos/facet-filter-overview-and-configuration.html) | [Personalization - dynamic pricing](/docs/pbc/all/search/latest/base-shop/best-practices/personalization-dynamic-pricing.html) |
-| |  [Upgrade the ProductSetPageSearch module](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-productsetpagesearch-module.html) | | | [Tutorial: Integrate any search engine into a project](/docs/pbc/all/search/latest/base-shop/tutorials-and-howtos/tutorial-integrate-any-search-engine-into-a-project.html) | [Precise search by super attributes](/docs/pbc/all/search/latest/base-shop/best-practices/precise-search-by-super-attributes.html) |
+| |  [Upgrade the ProductSetPageSearch module](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-productsetpagesearch-module.html) | | | | [Precise search by super attributes](/docs/pbc/all/search/latest/base-shop/best-practices/precise-search-by-super-attributes.html) |
 | | [Upgrade the Search module](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-modules/upgrade-the-search–module.html) | | | | [Simple spelling suggestions](/docs/pbc/all/search/latest/base-shop/best-practices/simple-spelling-suggestions.html) |
 | | [Upgrade search initialization](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/upgrade-search-initialization.html) | | | | [Usage-driven schema and document structure](/docs/pbc/all/search/latest/base-shop/best-practices/usage-driven-schema-and-document-structure.html) |
 | | [Search migration concept](/docs/pbc/all/search/latest/base-shop/install-and-upgrade/search-migration-concept.html) | | | | |

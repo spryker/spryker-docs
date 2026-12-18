@@ -1,7 +1,7 @@
 ---
 title: Integrate API Platform security
 description: This document describes how to set up authentication and authorization for API Platform in your Spryker application.
-last_updated: Aug 7, 2026
+last_updated: Dec 9, 2026
 template: howto-guide-template
 related:
   - title: Security
@@ -12,6 +12,10 @@ related:
     link: docs/dg/dev/architecture/symfony-bundles.html
   - title: Resource schemas
     link: docs/integrations/spryker-api/api-platform/resource-schemas.html
+  - title: Integrate Persistent ACL for merchant API endpoints
+    link: docs/integrations/spryker-api/authenticating-and-authorization/integrate-persistent-acl-for-merchant-api-endpoints.html
+  - title: API Platform configuration
+    link: docs/integrations/spryker-api/api-platform/configuration.html
 redirect_from:
   - /docs/dg/dev/upgrade-and-migrate/integrate-api-platform-security.html
 ---
@@ -164,6 +168,12 @@ Use the same configuration as above.
 | `entryPoint(GlueAuthenticationEntryPoint::class)` | Returns the standard `403` `Missing access token.` error when an unauthenticated request hits a protected resource. |
 | `accessControl()->roles(['PUBLIC_ACCESS'])` | Grants public access to all paths by default. Individual resources opt in to authentication using `security` expressions. |
 
+{% info_block warningBox "Path rules protect URLs, not data" %}
+
+An `accessControl()` rule matches the path of the request. It does not protect a resource that a client receives through `?include=` on a resource with another path. Protect the data with a `security` expression on the resource, and check the includes that return it as described in [Security of included resources](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#security-of-included-resources).
+
+{% endinfo_block %}
+
 ## 3. Add security expressions to resources
 
 After the SecurityBundle is configured, you can protect resources using `security` expressions in your YAML resource schemas, either for an entire resource or for specific operations. For the expression syntax, available variables, and examples, see [API Platform security](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#security-expressions).
@@ -220,9 +230,3 @@ your bundles.php to enable security expression evaluation.
 ```
 
 This validation is performed by the `SecurityServiceRegistrationPass` compiler pass.
-
-## Next steps
-
-- [Security](/docs/integrations/spryker-api/authenticating-and-authorization/security.html) - Understanding authentication and authorization
-- [Resource schemas](/docs/integrations/spryker-api/api-platform/resource-schemas.html) - Security expression syntax
-- [API Platform configuration](/docs/integrations/spryker-api/api-platform/configuration.html) - Configuration options

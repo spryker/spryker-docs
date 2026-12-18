@@ -14,6 +14,21 @@ related:
     link: docs/dg/dev/guidelines/testing-guidelines/testing-best-practices/best-practices-for-effective-testing.html
 ---
 
+{% info_block infoBox "Let an AI assistant check your test for you" %}
+
+This page is a lookup table and is long to read from top to bottom. To check a test against it, give this prompt to your AI coding assistant:
+
+```text
+Read https://docs.spryker.com/docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html.
+Then check the assertions in <path to your test file>.
+For each assertion, tell me if PHPStan, Code Sniffer, or Architecture Sniffer already enforces it.
+Name the tool and the rule. Check the conditions in "When a guarantee holds" against
+phpstan.neon, phpcs.xml, phpmd.xml, and our CI pipeline.
+List the assertions I can remove and the ones that must stay.
+```
+
+{% endinfo_block %}
+
 Static analysis is the base tier of a Spryker test suite. PHPStan, Code Sniffer, and Architecture Sniffer check every analyzed file on every change, without anybody writing a test. Every rule they enforce is a rule no test has to assert.
 
 This page lists those rules at the level you need when you write a test: *you do not need a test for this*. Before you assert a property, look it up here. If a tool already enforces it, drop the assertion and spend the test on behavior instead. If the property is listed under [What static analysis does not prove](#what-static-analysis-does-not-prove), the test is yours to write.

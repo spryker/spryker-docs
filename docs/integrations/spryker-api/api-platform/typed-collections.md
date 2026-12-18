@@ -1,7 +1,7 @@
 ---
 title: Typed collections in the published contract
 description: How object collections are published in the OpenAPI contract in API Platform, and the constraints on adopting them for an existing field.
-last_updated: Jul 31, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: Resource schemas
@@ -219,6 +219,37 @@ the single form differ:
 
 Both publish a reference to the same shared component schema. See
 [Project-defined canonical nested objects](/docs/integrations/spryker-api/api-platform/resource-schemas.html#project-defined-canonical-nested-objects).
+
+## Report untyped collections
+
+The `api:collections:report` command lists every list-shaped resource property of all API types that it finds on disk, and how well the published contract describes the elements. Use it to find the properties that still publish an untyped list, and to track progress while you adopt typed collections.
+
+```bash
+GLUE_APPLICATION=GLUE_STOREFRONT vendor/bin/glue api:collections:report
+```
+
+The command writes two files to `tests/api-contract`: `untyped-collections.json` and `untyped-collections.md`. Use `--output-dir` to write them to another directory. Resources under `vendor/` are not part of the report.
+
+Each row of the report has one of these states:
+
+<div class="width-100">
+
+| STATE | MEANING |
+|-------|---------|
+| `typed` | The property declares an `items` block, so the contract publishes a referenceable component schema. |
+| `canonical` | The property references a shared canonical object with `objectName`, so the contract publishes a referenceable component schema. |
+| `handwritten` | The element shape is repeated by hand in `openapiContext`. |
+| `example-only` | Only an `openapiContext.example` of object elements exists. Nothing referenceable is published. |
+| `unknown` | Nothing describes the elements. |
+| `relationship` | The property is the placeholder that an `includes` entry generates. It is listed so that a new `includes` entry shows up as a change, and you cannot adopt it. |
+
+</div>
+
+To fail a CI job when the report is out of date, commit the generated files and run the command with `--check`. The command writes nothing in this mode. It fails when a new untyped list appears and when a property changed its state, so every change goes through a review:
+
+```bash
+GLUE_APPLICATION=GLUE_STOREFRONT vendor/bin/glue api:collections:report --check
+```
 
 ## Adoption status
 

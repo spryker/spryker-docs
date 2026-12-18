@@ -1,7 +1,7 @@
 ---
 title: Test API Platform resources
 description: Learn how to write and run tests for your API Platform resources in Spryker.
-last_updated: Sep 23, 2026
+last_updated: Dec 18, 2026
 template: howto-guide-template
 related:
   - title: Prove API Platform contract coverage
@@ -36,6 +36,18 @@ API Platform provides a comprehensive testing infrastructure built on top of:
 - **Test Helpers**: Custom helpers for test data management
 
 The testing infrastructure supports both Backend and Storefront API types with dedicated base classes and configuration.
+
+{% info_block infoBox "API Platform 5" %}
+
+`spryker/api-platform` accepts API Platform 4 and API Platform 5. On API Platform 5, the shipped API test cases need the `api-platform/test` package. Install it as a development dependency:
+
+```bash
+composer require --dev api-platform/test
+```
+
+For the other changes of API Platform 5, see [Upgrade to API Platform 5](/docs/integrations/spryker-api/migrate-from-glue-to-api-platform/upgrade-to-api-platform-5.html).
+
+{% endinfo_block %}
 
 ## Test tiers
 
@@ -723,6 +735,19 @@ protected function tearDown(): void
 }
 ```
 
+## Send form-encoded requests
+
+Some endpoints, such as an OAuth token endpoint, take a form-encoded body (`application/x-www-form-urlencoded`) instead of JSON:API. Use `handleApiFormRequest()` to send such a request. It takes the HTTP method, the URI, the form parameters, and optional headers. The parameters are sent in the request body and in the request parameters:
+
+```php
+$response = $this->tester->handleApiFormRequest('POST', '/oauth/token', [
+    'grant_type' => 'password',
+    'client_id' => 'example-client',
+]);
+```
+
+`handleApiFormRequest()` is available on `AbstractApiTestCase`, on the `ApiRequestHelper` helper, and, as a protected method, in `ApiRequestHelperTrait`. To send a JSON:API request, use `handleApiRequest()`.
+
 ## Testing different media types
 
 ### JSON-LD (default)
@@ -1050,6 +1075,25 @@ These keys are all opt-in. Omitting one keeps the slower per-method boot with de
 ```
 
 With `bootOnce`, the kernel is built once per suite rather than once per test method, and `ApiPlatformHelper` takes it before each method runs. The container is still reset between methods, which is what lets each method bind its own stubs—a service already bound in the container cannot be replaced.
+
+### Add bundles and package configuration to the test kernel
+
+The test kernel loads the bundles of `config/<Application>/bundles.php` and the package files of `config/<Application>/packages/`. A suite can add more, for example for a feature that the suite project does not install. Use these keys of `ApiPlatformHelper`:
+
+- `bundles` — a list of bundle classes that the kernel registers on top of the application bundles.
+- `packages` — a list of package configuration files. A file replaces the file of the same name in `config/<Application>/packages/`. When the application has no file with this name, the kernel loads it next to the others. Paths are relative to the `codeception.yml` of the suite.
+
+```yaml
+- \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+      mode: 'project'
+      apiType: 'Storefront'
+      bundles:
+          - SprykerFeature\Glue\AgenticCommerce\AgenticCommerceBundle
+      packages:
+          - ../../../../_data/GlueStorefront/packages/security.php
+```
+
+A path that does not exist makes the helper throw an exception. The kernel of a suite with `bundles` or `packages` uses its own cache directory, so it does not change the compiled container of other suites.
 
 #### Register stubs before you resolve the system under test
 

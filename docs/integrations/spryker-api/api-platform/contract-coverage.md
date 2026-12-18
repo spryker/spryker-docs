@@ -1,7 +1,7 @@
 ---
 title: Prove API Platform contract coverage
 description: Declare which API Platform operations, validation rules, and response attributes your tests cover, and let a CI gate fail the build on any gap.
-last_updated: Sep 23, 2026
+last_updated: Dec 18, 2026
 template: howto-guide-template
 related:
   - title: Test API Platform resources
@@ -21,6 +21,8 @@ Contract coverage turns "the tests pass" into "every operation, validation rule,
 - `CoversApiRequiredResponseAttributes`: marks the test that asserts every required attribute of the operation's success response.
 
 All three live in the `Spryker\ApiPlatform\Contract\Attribute` namespace.
+
+The gate also measures further dimensions: error codes, request attributes, includes, ownership scenarios, example replay, thrown statuses, and typed attributes. A dimension is only reported until you enforce it. See [Enforce more dimensions](#enforce-more-dimensions).
 
 This gives you two things a green test run alone does not:
 
@@ -48,6 +50,8 @@ public function testGivenABlankNameWhenPostWishlistThenItRespondsUnprocessableEn
 `CoversApiValidation` binds to the `CoversApiOperation` on the same method, which names the operation the rule was exercised against. A method that carries `CoversApiValidation` without a `CoversApiOperation` fails the coverage collection.
 
 `CoversApiOperation` and `CoversApiValidation` are repeatable, but keep one asserted operation per test method.
+
+`CoversApiOperation` has two more optional arguments: `code` declares the error code that the test asserts on, and `scenario` declares a named scenario, such as `Scenario::FOREIGN_OWNER`. See [Declared error codes](#declared-error-codes) and [Ownership scenarios](#ownership-scenarios).
 
 ## Cover the response attributes
 
@@ -129,6 +133,178 @@ An item `GET` with no provider—neither on the operation nor on the resource—
 
 An operation the resource schema marks with `internal: true` is unreachable on purpose. The gate reports it as internal and does not count it as a gap either.
 
+## Enforce more dimensions
+
+Operations, validation rules, and response attributes always fail the gate. The dimensions in the following table are computed and reported on every run, but they fail the gate and the test run only when you list them in `contract_coverage_enforced_dimensions`. This way you can adopt them one at a time:
+
+<div class="width-100">
+
+| DIMENSION | WHAT THE GATE OWES | HOW A TEST CLAIMS IT |
+|-----------|--------------------|----------------------|
+| `error-codes` | Each error code that a response declares under `codes`. | `#[CoversApiOperation(..., status: 422, code: '3301')]` |
+| `error-mappings` | Each entry of a registered Zed error mapping. | A declared code, or `notAnswered` in the resource schema. |
+| `validation-evidence` | Runtime only: each `#[CoversApiValidation]` must be proven by a `422` response. | A `422` response that reports the rule for that attribute. |
+| `request-attributes` | Each writable attribute of an input operation. | `#[CoversApiRequestAttributes]` |
+| `includes` | Each declared include of a read operation. | `#[CoversApiIncludes]` |
+| `ownership-scenarios` | Each operation that an ownership voter guards. | `#[CoversApiOperation(..., scenario: Scenario::FOREIGN_OWNER)]` |
+| `non-empty-arrays` | Runtime only: every asserted response attribute needs a non-empty value. | A fixture with at least one element. |
+| `openapi-example-replay` | Each resource with a servable operation. | `#[ReplaysOpenApiExamples]` on a replay test case. |
+| `thrown-statuses` | Each error status that the processor or provider of an operation can throw. | Declare the status under `responses` of the operation. |
+| `unconstrained-attributes` | Each typed writable attribute of an input operation needs a constraint. | A constraint on the operation, or an exclusion in the configuration. |
+
+</div>
+
+Enforce dimensions in `config/GlueStorefront/packages/spryker_api_platform.php`. Use `all` to enforce every dimension:
+
+```php
+$sprykerApiPlatform->contractCoverageEnforcedDimensions(['error-codes', 'request-attributes']);
+```
+
+A dimension that is not enforced lists its gaps under `Reported, not enforced (contract_coverage_enforced_dimensions)`, so they stay visible on every run. To see what enforcing a dimension costs, preview it. The preview widens the configured set and never narrows it:
+
+```bash
+vendor/bin/glue api:contract:coverage --enforce=request-attributes
+```
+
+Repeat `--enforce` for more than one dimension, or use `--enforce=all`. For a test run, set the environment variable `API_CONTRACT_COVERAGE_ENFORCE=error-codes,includes`.
+
+A claim of a new kind is always verified at runtime, whatever you enforce. Only the checks that newly apply to existing declarations wait for their dimension: validation evidence, non-empty arrays, and codes that a status does not declare.
+
+### Declared error codes
+
+A response lists the error codes it answers with under `codes` in the resource schema. The resource-level `commonErrorCodes` join every response of the resource that declares codes. For the syntax, see [Declaring responses and error codes](/docs/integrations/spryker-api/api-platform/resource-schemas.html#declaring-responses-and-error-codes).
+
+Each code becomes one coverage item, for example `DELETE /carts/{cartUuid}/cart-codes/{code} 422 code 3301`. A test claims it with `status` and `code`. This also covers the item of the status. Only a response that carries the code proves the claim:
+
+```php
+#[CoversApiOperation('DELETE', '/carts/{cartUuid}/cart-codes/{code}', status: Response::HTTP_UNPROCESSABLE_ENTITY, code: '3301')]
+```
+
+When `error-codes` is enforced, a response that carries a code that its status does not declare fails the test. The shared error codes of the API, such as `803` on the Storefront API, are accepted on every status that declares codes, and no test owes them. See [Shared error codes](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#shared-error-codes).
+
+### Error mappings
+
+A resource can register the Zed error mappings that it answers. The mapping resolves to the override of your project first:
+
+```yaml
+errorMappings:
+  - source: 'Spryker\Glue\CartsRestApi\CartsRestApiConfig::getErrorIdentifierToRestErrorMapping'
+    notAnswered:
+      '1507': 'Raised only by the legacy shopping-list merge endpoint.'
+```
+
+Each mapped code and status must be declared on an operation of a registering resource, or be listed under `notAnswered` with a reason. A `notAnswered` code that the mapping does not contain is stale.
+
+### Validation evidence
+
+When `validation-evidence` is enforced, each `#[CoversApiValidation]` needs a `422` response on its operation that reports the declared rule for the full path of the declared attribute. Only a structured violation counts. The error detail text is never read.
+
+### Request attributes
+
+Every writable attribute of an input operation must be sent by a successful request of a test. This includes the writable children of a nested value object, one level deep, and the fields of an `Assert\Collection`. `#[CoversApiRequestAttributes]` claims all attributes of the operation on the same method. Name paths to claim only some of them, so several tests can split the set:
+
+```php
+#[CoversApiOperation('POST', '/carts')]
+#[CoversApiRequestAttributes('currency', 'priceMode')]
+public function testGivenAPriceModeWhenPostCartThenItIsCreated(): void
+```
+
+A property that one operation ignores declares `writableOn: ['Post']` in the resource schema.
+
+### Includes
+
+Every declared include is owed by the servable read operations of its resource, or by the operation types that its `includedOn` names. `#[CoversApiIncludes('vouchers')]` is proven by a successful request with `?include=vouchers` together with `assertIncludedRelationship()`, which checks the referenced IDs and their presence in `included`:
+
+```php
+#[CoversApiOperation('GET', '/carts/{uuid}')]
+#[CoversApiIncludes('vouchers')]
+public function testGivenACartWithAVoucherWhenGetCartWithIncludeThenTheVoucherIsIncluded(): void
+{
+    // ...
+    $this->assertIncludedRelationship($response, 'vouchers', [$voucherCode]);
+}
+```
+
+### Ownership scenarios
+
+An operation whose security grants access through a voter attribute of `contract_coverage_ownership_security_attributes` owes a foreign-owner test. List the attributes in the configuration, for example `$sprykerApiPlatform->contractCoverageOwnershipSecurityAttributes(['CUSTOMER_OWNER']);`. The test claims the scenario:
+
+```php
+#[CoversApiOperation('GET', '/customers/{customerReference}/carts', status: Response::HTTP_FORBIDDEN, scenario: Scenario::FOREIGN_OWNER)]
+```
+
+The claim is proven only by an authenticated request that an access decision denied. A missing token or an unknown ID does not prove it.
+
+### Non-empty arrays
+
+An array that a test asserts as `[]` has no element, so the element paths of the array, for example `discounts[].code`, are not owed by that test. A test with a fixture that has an element proves them. When `non-empty-arrays` is enforced, an attribute that a test asserts only as `[]` or `null` no longer counts as asserted.
+
+### Example replay
+
+A replay test case sends the generated example of every servable operation of the resources that it names. It fails on a `5xx` response. A `4xx` response is correct for a placeholder value. Extend `SprykerTest\ApiPlatform\Test\AbstractOpenApiExampleReplayTestCase`, name the resources in `#[ReplaysOpenApiExamples]`, and fill the path variables, headers, and fixture values in `createReplayContext()`:
+
+```php
+#[ReplaysOpenApiExamples('wishlists', 'wishlist-items')]
+class WishlistsOpenApiExampleReplayStorefrontApiIntegrationTest extends AbstractOpenApiExampleReplayTestCase
+{
+    protected function createReplayContext(ApiOperation $operation): OpenApiExampleReplayContext
+    {
+        $this->tester->actingAsCustomer($this->tester->haveCustomer());
+
+        return new OpenApiExampleReplayContext(['wishlistUuid' => $this->tester->haveWishlist()->getUuidOrFail()]);
+    }
+}
+```
+
+The request body comes from the `openapiContext.example` of the writable properties, and the query from the parameter examples. To skip an operation, return `OpenApiExampleReplayContext::skip('reason')`.
+
+### Thrown statuses
+
+Every error status that the processor or provider of an operation can throw must be declared on that operation in the resource schema. The gate reads the statuses from the source code and runs nothing:
+
+- A processor that extends `AbstractProcessor` owes what its `processPost()`, `processPatch()`, or `processDelete()` can throw.
+- A provider that extends `AbstractProvider` adds what `provideItem()` or `provideCollection()` can throw to every operation that reads. These are all operations except `POST` and operations with `read: false`.
+- A processor or provider that implements `process()` or `provide()` itself owes all statuses on every operation that it serves.
+
+A status counts when the method, or a method it calls, throws an HTTP exception with a status that the gate can read. An `AccessDeniedException` counts as `403`. A status that is only known at runtime is not followed.
+
+An item has the form `<dispatch key> <status>`, for example `PATCH /carts/{uuid} 400`. No test claims it. To cover it, declare the status under `responses` of the operation. If the status can never be answered, remove the `throw` instead.
+
+### Unconstrained attributes
+
+A writable attribute with a typed value, such as a date or a closed set of values, needs a constraint on every input operation that accepts it. Otherwise a client can write any string into it. An attribute counts as typed when:
+
+- its property is a `DateTimeInterface`,
+- its `openapiContext` declares an `enum` or a `format`,
+- its name is `store`, `currency`, `priceMode`, or `locale`, or
+- its name reads as a date, such as `validFrom`, `validTo`, or a name that ends in `Date` or `At`.
+
+Any constraint whose validation groups are active on the operation covers it. To exclude an attribute on every operation, list it as `<resource>.<attribute path>` in `contract_coverage_excluded_unconstrained_attributes`. An entry that names no typed writable attribute is reported as stale:
+
+```php
+$sprykerApiPlatform->contractCoverageExcludedUnconstrainedAttributes(['carts.priceMode']);
+```
+
+## Baseline of known product bugs
+
+Some items stay uncovered because of a known product bug that you will fix later, for example an include that is never loaded. List them per dimension in `contract_coverage_baseline` with the bug in plain language. The dimension can then be enforced while the bug is open:
+
+```php
+$sprykerApiPlatform->contractCoverageBaseline([
+    'includes' => [
+        'GET /orders  include merchants' => 'The merchants include names a relationship resolver that does not exist, so it is never loaded.',
+    ],
+    'non-empty-arrays' => [
+        'GET /orders/{orderReference}  items[].calculatedDiscounts' => 'Order items never carry their calculated discounts.',
+    ],
+]);
+```
+
+- The key is the item as the report prints it under the gaps of the dimension. Operations, validation rules, and response attributes take no baseline.
+- A baselined item does not fail its dimension. The report lists it apart from the gaps, with its reason.
+- An entry fails the gate when a test covers its item, so fixing the bug removes the entry. The baseline only shrinks.
+- Describe the bug in the reason, not a ticket. Write a `%` in a reason as `%%`.
+
 ## Guarantees
 
 Declarations are verified, not claimed. The base test case records every operation a booted request actually matches, and fails the test when a declared operation was never dispatched. It also records every response attribute the assertion helpers read, and fails a `CoversApiRequiredResponseAttributes` test that left a required one unasserted. You cannot annotate an operation your test does not exercise, nor claim a response contract it does not assert.
@@ -158,6 +334,8 @@ vendor/bin/glue api:contract:coverage -m wishlists -m wishlist-items   # both
 Matching is exact once normalized, so `-m Wishlist` selects `wishlists` only and does not pull in `wishlist-items`. A filter naming no known resource fails the command and lists what is selectable, so a typo cannot quietly report on nothing.
 
 Narrowing changes only what the run enforces. Stale claims are still measured against every generated resource.
+
+Use `--enforce` to preview a dimension as enforced. See [Enforce more dimensions](#enforce-more-dimensions).
 
 ### Prerequisites
 
@@ -207,6 +385,10 @@ $sprykerApiPlatform->contractCoverageExcludedResources(['some-resource']);
 Each application compiles its own container, so the Storefront and Backend lists are independent. A short name both API types share, such as `customers`, can be enforced in one and excluded in the other. A name that matches no generated resource fails the gate, so an exclusion cannot outlive the resource it was written for.
 
 The exclusion covers all three dimensions: excluding a resource drops its operations, validation rules, and response attributes from the gate together.
+
+### Tests in module directories
+
+The gate reads the annotations of the `tests` directory of the project. It also reads the API tests of modules in the source directories of the configuration, for example `src/SprykerFeature`. For each module, it looks for test namespace directories in `tests/<namespace>/Glue`, so a feature module can keep its own API tests and still count toward coverage.
 
 ## Adopt a resource
 

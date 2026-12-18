@@ -137,9 +137,6 @@ Set up the following configuration:
 
 | CONFIGURATION                                                  | SPECIFICATION                                                              | NAMESPACE                    |
 |----------------------------------------------------------------|----------------------------------------------------------------------------|------------------------------|
-| CartPageConfig::IS_CART_CART_ITEMS_VIA_AJAX_LOAD_ENABLED       | Enables cart items to be loaded via AJAX.                                  | SprykerShop\Yves\CartPage    |
-| CartPageConfig::IS_LOADING_UPSELLING_PRODUCTS_VIA_AJAX_ENABLED | Enables upselling products to be loaded via AJAX.                          | SprykerShop\Yves\CartPage    |
-| CartPageConfig::IS_CART_ACTIONS_ASYNC_MODE_ENABLED             | Enables cart actions to be performed via AJAX.                             | SprykerShop\Yves\CartPage    |
 | CatalogPageConfig::IS_MINI_CART_ASYNC_MODE_ENABLED             | Enables the mini cart to be rendered async during the AJAX add to cart action. | SprykerShop\Yves\CatalogPage |
 | CartPageConfig::IS_QUOTE_VALIDATION_ENABLED_FOR_AJAX_CART_ITEMS| Disables quote validation when retrieving cart items via AJAX.              | SprykerShop\Yves\CartPage    |
 
@@ -157,21 +154,6 @@ class CartPageConfig extends SprykerCartPageConfig
     /**
      * @var bool
      */
-    protected const IS_CART_CART_ITEMS_VIA_AJAX_LOAD_ENABLED = true;
-
-    /**
-     * @var bool
-     */
-    protected const IS_LOADING_UPSELLING_PRODUCTS_VIA_AJAX_ENABLED = true;
-
-    /**
-     * @var bool
-     */
-    protected const IS_CART_ACTIONS_ASYNC_MODE_ENABLED = true;
-    
-    /**
-     * @var bool
-     */
     protected const IS_QUOTE_VALIDATION_ENABLED_FOR_AJAX_CART_ITEMS = false;
 }
 ```
@@ -179,8 +161,7 @@ class CartPageConfig extends SprykerCartPageConfig
 {% info_block warningBox "Verification" %}
 
 Make sure the following applies on the **Cart** page:
-- Cart items are loaded via AJAX
-- Upselling products are loaded via AJAX
+- Cart items and upselling products are loaded via AJAX
 - Cart actions, like changing item quantity or removing an item, are performed via AJAX
 
 {% endinfo_block %}

@@ -19,7 +19,7 @@ Install the required features:
 Install the required modules using Composer:
 
 ```bash
-composer require spryker-feature/merchant-custom-prices:"{{page.release_tag}}" spryker/price-product-merchant-relationship-gui:"^1.0.0" --update-with-dependencies
+composer require spryker-feature/merchant-custom-prices:"{{page.release_tag}}" --update-with-dependencies
 ```
 
 {% info_block warningBox "Verification" %}
@@ -42,6 +42,7 @@ Adjust the schema definition so that entity changes can trigger events:
 | AFFECTED ENTITY | TRIGGERED EVENTS |
 | --- | --- |
 | spy_price_product_merchant_relationship | Entity.spy_price_product_merchant_relationship.create<br>Entity.spy_price_product_merchant_relationship.update<br>Entity.spy_price_product_merchant_relationship.delete |
+| spy_merchant_relationship_to_company_business_unit | Entity.spy_merchant_relationship_to_company_business_unit.create<br>Entity.spy_merchant_relationship_to_company_business_unit.update<br>Entity.spy_merchant_relationship_to_company_business_unit.delete |
 
 **src/Pyz/Zed/PriceProductMerchantRelationship/Persistence/Propel/Schema/spy_price_product_merchant_relationship.schema.xml**
 
@@ -57,6 +58,27 @@ Adjust the schema definition so that entity changes can trigger events:
 		<behavior name="event">
 			<parameter name="spy_price_product_merchant_relationship_all" column="*"/>
 		</behavior>
+    </table>
+
+</database>
+```
+
+The events of `spy_merchant_relationship_to_company_business_unit` let the event subscriber of step 3 publish the merchant relationship prices of a company business unit when you assign it to a merchant relationship or remove it from one:
+
+**src/Pyz/Zed/MerchantRelationship/Persistence/Propel/Schema/spy_merchant_relationship.schema.xml**
+
+```xml
+<?xml version="1.0"?>
+<database xmlns="spryker:schema-01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          name="zed"
+          xsi:schemaLocation="spryker:schema-01 https://static.spryker.com/schema-01.xsd"
+          namespace="Orm\Zed\MerchantRelationship\Persistence"
+          package="src.Orm.Zed.MerchantRelationship.Persistence">
+
+    <table name="spy_merchant_relationship_to_company_business_unit">
+        <behavior name="event">
+            <parameter name="spy_merchant_relationship_to_company_business_unit_all" column="*"/>
+        </behavior>
     </table>
 
 </database>
@@ -81,9 +103,10 @@ Make sure that the following changes in transfer objects have been applied:
 {% endinfo_block %}
 
 {% info_block warningBox "Verification" %}
+
 Make sure that the following changes have been applied by checking your database.
 
-| TRANSFER | TYPE | EVENT |
+| DATABASE ENTITY | TYPE | EVENT |
 | --- | --- | --- |
 | spy_price_product_merchant_relationship | table | created |
 | spy_price_product_concrete_merchant_relationship_storage | table | created |
@@ -98,21 +121,23 @@ Make sure that the changes were implemented successfully. For this purpose, trig
 | CLASS PATH | METHOD NAME |
 | --- | --- |
 | src/Orm/Zed/PriceProductMerchantRelationship/Persistence/Base/SpyPriceProductMerchantRelationship.php | prepareSaveEventName()<br>addSaveEventToMemory()  <br>addDeleteEventToMemory()|
+| src/Orm/Zed/MerchantRelationship/Persistence/Base/SpyMerchantRelationshipToCompanyBusinessUnit.php | prepareSaveEventName()<br>addSaveEventToMemory()<br>addDeleteEventToMemory() |
 
 {% endinfo_block %}
 
 ### 3) Configure export to the key-value store (Redis or Valkey)
 
 {% info_block infoBox %}
-With this step, you will be able to publish prices on change (create, edit, delete to `spy_price_product_abstract_merchant_relationship_storage`, `spy_price_product_concrete_merchant_relationship_storage` and synchronize the data to Storage.
 
- {% endinfo_block %}
+This step publishes created, updated, and deleted prices to the `spy_price_product_abstract_merchant_relationship_storage` and `spy_price_product_concrete_merchant_relationship_storage` tables and synchronizes the data to the key-value store (Redis or Valkey).
+
+{% endinfo_block %}
 
 #### Set up event listeners
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| PriceProductMerchantRelationshipStorageEventSubscriber | Registers listeners that are responsible for publishing merchant prices to storage when a related entity changes. | None | Spryker\Zed\ProductListStorage\Communication\Plugin\Event\Subscriber |
+| PriceProductMerchantRelationshipStorageEventSubscriber | Registers listeners that are responsible for publishing merchant prices to storage when a related entity changes. | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Event\Subscriber |
 
 **src/Pyz/Zed/Event/EventDependencyProvider.php**
 
@@ -121,31 +146,32 @@ With this step, you will be able to publish prices on change (create, edit, dele
 
 namespace Pyz\Zed\Event;
 
+use Spryker\Zed\Event\Dependency\EventSubscriberCollectionInterface;
 use Spryker\Zed\Event\EventDependencyProvider as SprykerEventDependencyProvider;
 use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Event\Subscriber\PriceProductMerchantRelationshipStorageEventSubscriber;
 
 class EventDependencyProvider extends SprykerEventDependencyProvider
 {
-	public function getEventSubscriberCollection()
-		{
-			$eventSubscriberCollection = parent::getEventSubscriberCollection();
-			$eventSubscriberCollection->add(new PriceProductMerchantRelationshipStorageEventSubscriber());
+    public function getEventSubscriberCollection(): EventSubscriberCollectionInterface
+    {
+        $eventSubscriberCollection = parent::getEventSubscriberCollection();
+        $eventSubscriberCollection->add(new PriceProductMerchantRelationshipStorageEventSubscriber());
 
-			return $eventSubscriberCollection;
-		}
+        return $eventSubscriberCollection;
+    }
 }
 ```
 
 {% info_block warningBox "Verification" %}
 
-Make sure when prices are exported, created, updated, or deleted manually in Zed UI, they are exported (or removed to the key-value store (Redis or Valkey) accordingly.
+After you import data in [Import data](#import-price-product-merchant-relationships), make sure that the imported prices are exported to the key-value store (Redis or Valkey). After you add the price form plugins in [Set up behavior](#set-up-merchant-relationship-related-price-handling), make sure that prices you create, update, or delete in the Back Office are exported to or removed from the key-value store.
 
 | STORAGE TYPE                      | TARGET ENTITY | EXAMPLE EXPECTED DATA IDENTIFIER |
 |-----------------------------------| --- | --- |
 | Key-value store (Redis or Valkey) | Product Abstract Price | kv:price_product_abstract_merchant_relationship:de:1:1 |
 | Key-value store (Redis or Valkey) | Product Concrete Price | kv:price_product_concrete_merchant_relationship:de:1:1 |
 
- {% endinfo_block %}
+{% endinfo_block %}
 
 **Example Expected Data Fragment: Product Abstract Price**
 
@@ -205,12 +231,53 @@ Make sure when prices are exported, created, updated, or deleted manually in Zed
 }
 ```
 
+#### Set up publishing
+
+To publish all merchant relationship prices with `console publish:trigger-events`, register the following plugins:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| PriceProductAbstractMerchantRelationEventResourceBulkRepositoryPlugin | Allows publishing all `price_product_abstract_merchant_relationship` entries. | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Event |
+| PriceProductConcreteMerchantRelationEventResourceBulkRepositoryPlugin | Allows publishing all `price_product_concrete_merchant_relationship` entries. | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Event |
+
+**src/Pyz/Zed/EventBehavior/EventBehaviorDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\EventBehavior;
+
+use Spryker\Zed\EventBehavior\EventBehaviorDependencyProvider as SprykerEventBehaviorDependencyProvider;
+use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Event\PriceProductAbstractMerchantRelationEventResourceBulkRepositoryPlugin;
+use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Event\PriceProductConcreteMerchantRelationEventResourceBulkRepositoryPlugin;
+
+class EventBehaviorDependencyProvider extends SprykerEventBehaviorDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\EventBehavior\Dependency\Plugin\EventResourcePluginInterface>
+     */
+    protected function getEventTriggerResourcePlugins(): array
+    {
+        return [
+            new PriceProductAbstractMerchantRelationEventResourceBulkRepositoryPlugin(),
+            new PriceProductConcreteMerchantRelationEventResourceBulkRepositoryPlugin(),
+        ];
+    }
+}
+```
+
+{% info_block warningBox "Verification" %}
+
+Make sure that `console publish:trigger-events --help` lists `price_product_abstract_merchant_relationship` and `price_product_concrete_merchant_relationship` as available resources.
+
+{% endinfo_block %}
+
 #### Add synchronization plugins
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-| PriceProductAbstractMerchantRelationSynchronizationDataPlugin | Can be executed to synchronize all `price_product_abstract_merchant_relationship` entries from the database to the key-value store (Redis or Valkey). | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization |
-| PriceProductConcreteMerchantRelationSynchronizationDataPlugin | Can be executed to synchronize all `price_product_concrete_merchant_relationship` entries from the database to the key-value store (Redis or Valkey). | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization |
+| PriceProductAbstractMerchantRelationSynchronizationDataBulkPlugin | Can be executed to synchronize all `price_product_abstract_merchant_relationship` entries from the database to the key-value store (Redis or Valkey). | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization |
+| PriceProductConcreteMerchantRelationSynchronizationDataBulkPlugin | Can be executed to synchronize all `price_product_concrete_merchant_relationship` entries from the database to the key-value store (Redis or Valkey). | None | Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization |
 
 **src/Pyz/Zed/Synchronization/SynchronizationDependencyProvider.php**
 
@@ -219,8 +286,8 @@ Make sure when prices are exported, created, updated, or deleted manually in Zed
 
 namespace Pyz\Zed\Synchronization;
 
-use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization\PriceProductAbstractMerchantRelationSynchronizationDataPlugin;
-use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization\PriceProductConcreteMerchantRelationSynchronizationDataPlugin;
+use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization\PriceProductAbstractMerchantRelationSynchronizationDataBulkPlugin;
+use Spryker\Zed\PriceProductMerchantRelationshipStorage\Communication\Plugin\Synchronization\PriceProductConcreteMerchantRelationSynchronizationDataBulkPlugin;
 use Spryker\Zed\Synchronization\SynchronizationDependencyProvider as SprykerSynchronizationDependencyProvider;
 
 class SynchronizationDependencyProvider extends SprykerSynchronizationDependencyProvider
@@ -231,8 +298,8 @@ class SynchronizationDependencyProvider extends SprykerSynchronizationDependency
 	protected function getSynchronizationDataPlugins(): array
 	{
 		return [
-			new PriceProductAbstractMerchantRelationSynchronizationDataPlugin(),
-			new PriceProductConcreteMerchantRelationSynchronizationDataPlugin(),
+			new PriceProductAbstractMerchantRelationSynchronizationDataBulkPlugin(),
+			new PriceProductConcreteMerchantRelationSynchronizationDataBulkPlugin(),
 		];
 	}
 }
@@ -283,8 +350,8 @@ mr-003,,051_30107816,DEFAULT,DE,CHF,12533,10333
 | COLUMN | REQUIRED | DATA TYPE | DATA EXAMPLE | DATA EXPLANATION |
 | --- | --- | --- | --- | --- |
 |merchant_relation_key | ✓ | string | mr-001 | Unique identifier used to identify a merchant contract. |
-| abstract_sku | mandatory (optional if `concrete_sku` provided) | string(unique) | 051 | Existing abstract product SKU to assign to the product list. |
-| concrete_sku | mandatory (optional if `abstract_sku` provided) | string(unique) | 051_29567823 | Existing concrete product SKU to assign to the product list. |
+| abstract_sku | mandatory (optional if `concrete_sku` provided) | string(unique) | 051 | Existing abstract product SKU to set the price for. |
+| concrete_sku | mandatory (optional if `abstract_sku` provided) | string(unique) | 051_29567823 | Existing concrete product SKU to set the price for. |
 | price_type | ✓ | string | DEFAULT | Name of the price type. By default it's 'DEFAULT', but could be project specific (strike, sale, ...). |
 | store | ✓ | string | DE | Store name. |
 | currency | ✓ | string | EUR | Currency ISO code. |
@@ -320,7 +387,7 @@ class DataImportDependencyProvider extends SprykerDataImportDependencyProvider
 Import data:
 
 ```bash
-Import data:
+console data:import product-price-merchant-relationship
 ```
 
 {% info_block warningBox "Verification" %}
@@ -338,13 +405,13 @@ Enable the following behaviors by registering the plugins:
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
 | MerchantRelationshipPriceQueryCriteriaPlugin | Extends `PriceProduct` select prices SQL query for selecting prices from merchant relationship dimension if they are requested in `PriceProductCriteriaTransfer`→`priceDimension` or `PriceProductFilterTransfer`→`priceDimension` equals `PriceProductMerchantRelationshipConfig::PRICE_DIMENSION_MERCHANT_RELATIONSHIP` or `PriceProductFilterTransfer`→`priceDimension`→`idMerchantRelationship` is provided. | None | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
-| MerchantRelationshipPriceDimensionAbstractWriterPlugin | Enables saving product abstract prices to the `spy_price_product_merchant_relationship` table. | Expects `PriceProductTransfer.priceDemnsion.idMerchantRelationshop`, otherwise skips element. | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
-| MerchantRelationshipPriceDimensionConcreteWriterPlugin | Enables saving product concrete prices to the `spy_price_product_merchant_relationship` table. | Expects `PriceProductTransfer.priceDemnsion.idMerchantRelationshop`, otherwise skips element. | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
-| MerchantRelationshipPriceProductDimensionExpanderStrategyPlugin | Sets `PriceProductTransfer.PriceDimension.idMerchantRelationship` and `PriceProductTransfer.PriceDimension.name`. | None | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
-| MerchantRelationshipPriceProductFilterPlugin | Selects min prices from the MR prices available for the current customer (company business can be assigned for multiple MRs). | None |  Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProductExtension |
+| MerchantRelationshipPriceDimensionAbstractWriterPlugin | Enables saving product abstract prices to the `spy_price_product_merchant_relationship` table. | Requires `PriceProductTransfer.priceDimension.idMerchantRelationship`. | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
+| MerchantRelationshipPriceDimensionConcreteWriterPlugin | Enables saving product concrete prices to the `spy_price_product_merchant_relationship` table. | Requires `PriceProductTransfer.priceDimension.idMerchantRelationship`. | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
+| MerchantRelationshipPriceProductDimensionExpanderStrategyPlugin | Sets the type, the merchant relationship name, and the merchant status in a `PriceProductDimensionTransfer` that has `idMerchantRelationship`. | None | Spryker\Zed\PriceProductMerchantRelationship\Communication\Plugin\PriceProduct |
+| MerchantRelationshipPriceProductFilterPlugin | Filters out the merchant relationship prices of inactive merchants. If the price filter has `idMerchantRelationship`, also filters out the prices of other merchant relationships. Register it before the other price filter plugins, such as `PriceProductVolumeFilterPlugin`, so that they never select a price it removes. | None | Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProduct |
 | PriceProductMerchantRelationshipStorageDimensionPlugin | Adds MR prices to the list of available prices for the current customer when they are read from the key-value store (Redis or Valkey). | None | Spryker\Client\PriceProductMerchantRelationshipStorage\Plugin\PriceProductStorageExtension |
-| MerchantRelationshipProductAbstractFormExpanderPlugin | Adds select control to PIM (abstract products) where an admin can choose Merchant Relationship on the Prices tab to manage prices for a concrete Merchant Relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
-| MerchantRelationshipProductConcreteFormExpanderPlugin | Adds select control to PIM (product variants) where an admin can choose Merchant Relationship on the Prices tab to manage prices for a concrete Merchant Relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
+| MerchantRelationshipProductAbstractFormExpanderPlugin | Adds the **Merchant Price Dimension** drop-down to the **Price & Tax** tab of the abstract product edit page, so you can manage the prices of a specific merchant relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
+| MerchantRelationshipProductConcreteFormExpanderPlugin | Adds the **Merchant Price Dimension** drop-down to the **Price & Stock** tab of the product variant edit page, so you can manage the prices of a specific merchant relationship. | None | Spryker\Zed\PriceProductMerchantRelationshipGui\Communication\Plugin\ProductManagement |
 
 **src/Pyz/Zed/ProductManagement/ProductManagementDependencyProvider.php**
 
@@ -446,7 +513,7 @@ class PriceProductDependencyProvider extends SprykerPriceProductDependencyProvid
 namespace Pyz\Service\PriceProduct;
 
 use Spryker\Service\PriceProduct\PriceProductDependencyProvider as SprykerPriceProductDependencyProvider;
-use Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProductExtension\MerchantRelationshipPriceProductFilterPlugin;
+use Spryker\Service\PriceProductMerchantRelationship\Plugin\PriceProduct\MerchantRelationshipPriceProductFilterPlugin;
 
 class PriceProductDependencyProvider extends SprykerPriceProductDependencyProvider
 {
@@ -456,6 +523,8 @@ class PriceProductDependencyProvider extends SprykerPriceProductDependencyProvid
 	protected function getPriceProductDecisionPlugins(): array
 	{
 		return [
+			// Register this plugin first: it removes the merchant relationship prices of inactive merchants,
+			// so the next filter plugins, such as PriceProductVolumeFilterPlugin, never select one of them.
 			new MerchantRelationshipPriceProductFilterPlugin(),
 		];
 	}
@@ -488,13 +557,14 @@ class PriceProductStorageDependencyProvider extends SprykerPriceProductStorageDe
 
 {% info_block warningBox "Verification" %}
 
-Make sure that there is the "Merchant Price Dimension" drop-down in the Back Office on the Product Abstract and Concrete variants edit page (on the Price &amp; Tax tab). When you select some Merchant Relationship, the current page should be reloaded and the prices table should display prices from the selected Merchant Relationship if they exist or an empty table should be displayed when they do not exist. Make sure that when you added/changed prices for some Merchant Relationship, they appear after submitting the form and reloading the page. Make sure that key-value store (Redis or Valkey) keys are updated/created for this product and business units are assigned to the selected MR.
+Make sure that the **Merchant Price Dimension** drop-down is displayed on the **Price & Tax** tab of the abstract product edit page and on the **Price & Stock** tab of the product variant edit page. When you select a merchant relationship, the page reloads and the prices table shows the prices of that merchant relationship, or an empty table if it has none. When you add or change prices for a merchant relationship and save the form, the prices are displayed after the page reloads, and the key-value store (Redis or Valkey) keys of this product are created or updated for the business units assigned to that merchant relationship.
 
 {% endinfo_block %}
 
 {% info_block warningBox "Verification" %}
 
 Make sure that a logged in user, who belongs to a company business unit and that business unit is assigned to some Merchant Relationship with specified prices, sees Merchant Relationship prices on the Catalog and on the Product page.<br>Make sure that this user sees MIN price if their business unit is assigned to multiple Merchant Relationships with different prices for the same product.
+
 {% endinfo_block %}
 
 ### Ensure compatibility

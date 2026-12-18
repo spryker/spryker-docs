@@ -129,9 +129,80 @@ Make sure that the configured data are added to the `spy_product_list` table in 
 
 ### 4) Set up behavior
 
+#### Expand the customer with the product lists of their merchant relationships
+
+A logged-in customer sees products according to the product lists on their customer transfer. There are two ways to add the product lists of merchant relationships to it. Use the plugin stack for a new project, and for a project that also assigns product lists to customer groups.
+
+##### Recommended: Use the customer product list collection stack
+
+The `ProductList` module builds the product list collection of a customer from a stack of plugins, one per source of product lists. Merchant relationships are one source, and customer groups of the [B2B Customer Groups feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-b2b-customer-groups-feature.html#install-product-lists-per-customer-group) are another. This way requires `spryker/product-list-extension` 1.2.0 or later.
+
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
-|ProductListCustomerTransferExpanderPlugin | <ul><li>Expands the customer transfer object with their assigned product lists.</li><li>The product list information is based on the customer's merchant relationship.</li></ul> | None |  Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\Customer |
+| ProductListCollectionCustomerTransferExpanderPlugin | Starts an empty product list collection on the customer, runs the `CustomerProductListCollectionExpanderPluginInterface` stack, and removes duplicate product list IDs. | Registered after the plugins that expand the customer with its company user. | Spryker\Zed\ProductList\Communication\Plugin\Customer |
+| MerchantRelationshipCustomerProductListCollectionExpanderPlugin | Adds the product lists of the merchant relationships of the business unit of the customer's company user. | `ProductListCollectionCustomerTransferExpanderPlugin` is registered. | Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\ProductList |
+
+**src/Pyz/Zed/Customer/CustomerDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Customer;
+
+use Spryker\Zed\BusinessOnBehalf\Communication\Plugin\Customer\DefaultCompanyUserCustomerTransferExpanderPlugin;
+use Spryker\Zed\CompanyUser\Communication\Plugin\Customer\CustomerTransferCompanyUserExpanderPlugin;
+use Spryker\Zed\Customer\CustomerDependencyProvider as SprykerCustomerDependencyProvider;
+use Spryker\Zed\ProductList\Communication\Plugin\Customer\ProductListCollectionCustomerTransferExpanderPlugin;
+
+class CustomerDependencyProvider extends SprykerCustomerDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\Customer\Dependency\Plugin\CustomerTransferExpanderPluginInterface>
+     */
+    protected function getCustomerTransferExpanderPlugins(): array
+    {
+        return [
+            new CustomerTransferCompanyUserExpanderPlugin(),
+            new DefaultCompanyUserCustomerTransferExpanderPlugin(),
+            new ProductListCollectionCustomerTransferExpanderPlugin(),
+        ];
+    }
+}
+```
+
+**src/Pyz/Zed/ProductList/ProductListDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\ProductList;
+
+use Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\ProductList\MerchantRelationshipCustomerProductListCollectionExpanderPlugin;
+use Spryker\Zed\ProductList\ProductListDependencyProvider as SprykerProductListDependencyProvider;
+
+class ProductListDependencyProvider extends SprykerProductListDependencyProvider
+{
+    /**
+     * @return list<\Spryker\Zed\ProductListExtension\Dependency\Plugin\CustomerProductListCollectionExpanderPluginInterface>
+     */
+    protected function getCustomerProductListCollectionExpanderPlugins(): array
+    {
+        return [
+            new MerchantRelationshipCustomerProductListCollectionExpanderPlugin(),
+        ];
+    }
+}
+```
+
+`ProductListCollectionCustomerTransferExpanderPlugin` replaces the product list collection that is already on the customer transfer. If your project sets product list IDs on the customer transfer in another place, move that code into a plugin that implements `CustomerProductListCollectionExpanderPluginInterface` and register it in the stack. Otherwise, those IDs are dropped.
+
+##### Deprecated: Expand the customer with a single plugin
+
+Projects that installed this feature before the plugin stack existed register the following plugin. It is deprecated and still works, but it adds only the product lists of merchant relationships. To switch to the stack, replace it with `ProductListCollectionCustomerTransferExpanderPlugin` at the same position and register `MerchantRelationshipCustomerProductListCollectionExpanderPlugin` as described above. Do not register both customer plugins.
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| ProductListCustomerTransferExpanderPlugin | Expands the customer transfer with the product lists of the merchant relationships of the business unit of the customer's company user. Deprecated: use `ProductListCollectionCustomerTransferExpanderPlugin` and `MerchantRelationshipCustomerProductListCollectionExpanderPlugin` instead. | None | Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\Customer |
 
 **src/Pyz/Zed/Customer/CustomerDependencyProvider.php**
 
@@ -146,9 +217,9 @@ use Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\Customer\Pr
 class CustomerDependencyProvider extends SprykerCustomerDependencyProvider
 {
     /**
-     * @return \Spryker\Zed\Customer\Dependency\Plugin\CustomerTransferExpanderPluginInterface[]
+     * @return array<\Spryker\Zed\Customer\Dependency\Plugin\CustomerTransferExpanderPluginInterface>
      */
-    protected function getCustomerTransferExpanderPlugins()
+    protected function getCustomerTransferExpanderPlugins(): array
     {
         return [
             new ProductListCustomerTransferExpanderPlugin(),
@@ -159,7 +230,7 @@ class CustomerDependencyProvider extends SprykerCustomerDependencyProvider
 
 {% info_block warningBox "Verification" %}
 
-Make sure, that when a customer (with an assigned merchant relationship that has assigned product lists) logs in, sees products only according their product list restrictions.
+Make sure that a customer whose merchant relationship has product lists assigned sees products only according to these product lists after logging in.
 
 {% endinfo_block %}
 

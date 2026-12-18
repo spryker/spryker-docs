@@ -1,7 +1,7 @@
 ---
 title: Install Search by Image
 description: Learn how to install the Search by Image feature that lets customers upload a photo to search for products using AI-powered image analysis.
-last_updated: Jul 16, 2026
+last_updated: Dec 14, 2026
 template: feature-integration-guide-template
 ---
 
@@ -18,7 +18,7 @@ Install the required features:
 | NAME | VERSION | INSTALLATION GUIDE |
 |------|---------|-------------------|
 | AI Commerce | {{page.release_tag}} | [Install AI Commerce](/docs/dg/dev/ai/ai-commerce/install-ai-commerce.html) |
-| Configuration Management | {{page.release_tag}} | [Install the Configuration Management feature](/docs/dg/dev/integrate-and-configure/integrate-confguration-feature.html) |
+| Configuration Management | {{page.release_tag}} | [Install the Configuration Management feature](/docs/dg/dev/integrate-and-configure/integrate-configuration-feature.html) |
 | Catalog | {{page.release_tag}} | |
 
 ### 1) Add translations
@@ -189,10 +189,15 @@ interface AiCommerceConstants extends SprykerFeatureAiCommerceConstants
 
 ```php
 $config[\Spryker\Shared\AiFoundation\AiFoundationConstants::AI_CONFIGURATIONS][\Pyz\Shared\AiCommerce\AiCommerceConstants::AI_CONFIGURATION_SEARCH_BY_IMAGE_OPENAI] = [
-    'provider_name' => \Spryker\Shared\AiFoundation\AiFoundationConstants::PROVIDER_OPENAI,
+    'provider_name' => \Spryker\Shared\AiFoundation\AiFoundationConstants::PROVIDER_OPENAI_RESPONSES,
     'provider_config' => [
         'key' => \Spryker\Shared\AiFoundation\AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . \Pyz\Shared\AiCommerce\AiCommerceConstants::CONFIGURATION_KEY_OPENAI_API_TOKEN,
         'model' => \Spryker\Shared\AiFoundation\AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . \Pyz\Shared\AiCommerce\AiCommerceConstants::CONFIGURATION_KEY_SEARCH_BY_IMAGE_OPENAI_MODEL,
+        'parameters' => [
+            'reasoning' => [
+                'effort' => 'none',
+            ],
+        ],
     ],
 ];
 ```
@@ -253,7 +258,7 @@ features:
                         default_value: 'AI_COMMERCE:AI_CONFIGURATION_SEARCH_BY_IMAGE_OPENAI'
                         enabled: true
                         secret: false
-                        storefront: false
+                        storefront: true
                         order: 1
                         scopes:
                             - global
@@ -267,14 +272,19 @@ features:
                       - key: openai_model
                         name: OpenAI Model
                         description: The OpenAI model used for the Search by Image AI configuration. Model must support image input and structured output.
-                        type: string
-                        default_value: 'gpt-4o-mini'
+                        type: select
+                        default_value: 'gpt-6-luna'
                         enabled: true
                         secret: false
                         storefront: false
                         order: 2
                         scopes:
                             - global
+                        options:
+                            - value: 'gpt-6-luna'
+                              label: GPT-6 Luna
+                            - value: 'gpt-6.1-terra'
+                              label: GPT-6.1 Terra
                         dependencies:
                             - when:
                                   any:
@@ -284,14 +294,19 @@ features:
                       - key: aws_model
                         name: AWS Bedrock Model
                         description: The AWS Bedrock model identifier used for the Search by Image AI configuration. Model must support image input and structured output.
-                        type: string
-                        default_value: 'eu.anthropic.claude-haiku-4-5-20251001-v1:0'
+                        type: select
+                        default_value: 'eu.anthropic.claude-haiku-5-5'
                         enabled: true
                         secret: false
                         storefront: false
                         order: 3
                         scopes:
                             - global
+                        options:
+                            - value: 'eu.anthropic.claude-haiku-5-5'
+                              label: Claude Haiku 5.5
+                            - value: 'eu.anthropic.claude-sonnet-5-5'
+                              label: Claude Sonnet 5.5
                         dependencies:
                             - when:
                                   any:
@@ -301,14 +316,19 @@ features:
                       - key: anthropic_model
                         name: Anthropic Model
                         description: The Anthropic model used for the Search by Image AI configuration. Model must support image input and structured output.
-                        type: string
-                        default_value: 'claude-haiku-4-5'
+                        type: select
+                        default_value: 'claude-haiku-5-5'
                         enabled: true
                         secret: false
                         storefront: false
                         order: 4
                         scopes:
                             - global
+                        options:
+                            - value: 'claude-haiku-5-5'
+                              label: Claude Haiku 5.5
+                            - value: 'claude-sonnet-5-5'
+                              label: Claude Sonnet 5.5
                         dependencies:
                             - when:
                                   any:

@@ -1,7 +1,7 @@
 ---
 title: Install Smart CMS Content Assistant
 description: Learn how to install the Smart CMS Content Assistant feature that provides an AI-powered panel in the Back Office CMS Page and CMS Block glossary editors.
-last_updated: Jul 16, 2026
+last_updated: Dec 14, 2026
 template: feature-integration-guide-template
 ---
 
@@ -73,10 +73,15 @@ use Pyz\Shared\AiCommerce\AiCommerceConstants;
 use Spryker\Shared\AiFoundation\AiFoundationConstants;
 
 $config[AiFoundationConstants::AI_CONFIGURATIONS][AiCommerceConstants::AI_CONFIGURATION_SMART_CMS_OPENAI] = [
-    'provider_name' => AiFoundationConstants::PROVIDER_OPENAI,
+    'provider_name' => AiFoundationConstants::PROVIDER_OPENAI_RESPONSES,
     'provider_config' => [
         'key' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_OPENAI_API_TOKEN,
         'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SMART_CMS_OPENAI_MODEL,
+        'parameters' => [
+            'reasoning' => [
+                'effort' => 'none',
+            ],
+        ],
     ],
     'system_prompt' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SMART_CMS_SYSTEM_PROMPT,
 ];
@@ -108,9 +113,9 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS][AiCommerceConstants::AI_CONFIG
 The model configured for Smart CMS Content Assistant must support both image input and structured output.
 
 Default model values:
-- OpenAI: `gpt-4.1`
-- AWS Bedrock: `eu.anthropic.claude-sonnet-4-5-20250929-v1:0`
-- Anthropic: `claude-sonnet-4-5`
+- OpenAI: `gpt-6-luna`
+- AWS Bedrock: `eu.anthropic.claude-haiku-5-5`
+- Anthropic: `claude-haiku-5-5`
 
 {% endinfo_block %}
 
@@ -395,14 +400,19 @@ features:
                       - key: openai_model
                         name: OpenAI Model
                         description: The OpenAI model used for the Smart CMS AI configuration. Model must support image input and structured output.
-                        type: string
-                        default_value: 'gpt-4.1'
+                        type: select
+                        default_value: 'gpt-6-luna'
                         enabled: true
                         secret: false
                         storefront: false
                         order: 2
                         scopes:
                             - global
+                        options:
+                            - value: 'gpt-6-luna'
+                              label: GPT-6 Luna
+                            - value: 'gpt-6.1-terra'
+                              label: GPT-6.1 Terra
                         dependencies:
                             - when:
                                   any:
@@ -412,14 +422,19 @@ features:
                       - key: aws_model
                         name: AWS Bedrock Model
                         description: The AWS Bedrock model identifier used for the Smart CMS AI configuration. Model must support image input and structured output.
-                        type: string
-                        default_value: 'eu.anthropic.claude-sonnet-4-5-20250929-v1:0'
+                        type: select
+                        default_value: 'eu.anthropic.claude-haiku-5-5'
                         enabled: true
                         secret: false
                         storefront: false
                         order: 3
                         scopes:
                             - global
+                        options:
+                            - value: 'eu.anthropic.claude-haiku-5-5'
+                              label: Claude Haiku 5.5
+                            - value: 'eu.anthropic.claude-sonnet-5-5'
+                              label: Claude Sonnet 5.5
                         dependencies:
                             - when:
                                   any:
@@ -429,14 +444,19 @@ features:
                       - key: anthropic_model
                         name: Anthropic Model
                         description: The Anthropic model used for the Smart CMS AI configuration. Model must support image input and structured output.
-                        type: string
-                        default_value: 'claude-sonnet-4-5'
+                        type: select
+                        default_value: 'claude-haiku-5-5'
                         enabled: true
                         secret: false
                         storefront: false
                         order: 4
                         scopes:
                             - global
+                        options:
+                            - value: 'claude-haiku-5-5'
+                              label: Claude Haiku 5.5
+                            - value: 'claude-sonnet-5-5'
+                              label: Claude Sonnet 5.5
                         dependencies:
                             - when:
                                   any:
@@ -458,7 +478,7 @@ Enable Smart CMS Content Assistant in the Back Office:
 
 1. In the Back Office, go to **AI Commerce&nbsp;<span aria-label="and then">></span>&nbsp;Smart CMS&nbsp;<span aria-label="and then">></span>&nbsp;AI Vendor**.
 2. Select the desired **AI Configuration** (OpenAI, AWS Bedrock, or Anthropic).
-3. Set the model for the selected provider.
+3. Optional: In the model dropdown of the selected provider, select another supported model. For the supported models, see [Select the active provider per feature](/docs/dg/dev/ai/ai-commerce/configure-multiple-ai-providers.html#4-select-the-active-provider-per-feature).
 4. Click **Save**.
 
 {% info_block warningBox "Verification" %}

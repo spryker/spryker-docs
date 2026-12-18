@@ -1,6 +1,6 @@
 ---
 title: Execution order of data importers
-last_updated: Apr 27, 2023
+last_updated: Dec 8, 2026
 template: data-import-template
 originalLink: https://documentation.spryker.com/2021080/docs/execution-order-of-data-importers-in-demo-shop
 originalArticleId: 976a9f67-fc56-4fb7-811e-f30a2842e5d0
@@ -160,6 +160,12 @@ The following list illustrates the order followed to run the data importers and 
   - merchant-relationship-sales-order-threshold
   - merchant-relationship-product-list
   - product-price-merchant-relationship
+- Customer groups. Import them after customers, companies, business units, and product lists:
+  - [customer-group](/docs/pbc/all/customer-relationship-management/latest/base-shop/import-and-export-data/file-details-customer-group.csv.html)
+  - [customer-group-company](/docs/pbc/all/customer-relationship-management/latest/base-shop/import-and-export-data/file-details-customer-group-to-company.csv.html)
+  - [customer-group-company-business-unit](/docs/pbc/all/customer-relationship-management/latest/base-shop/import-and-export-data/file-details-customer-group-to-company-business-unit.csv.html)
+  - [customer-group-customer](/docs/pbc/all/customer-relationship-management/latest/base-shop/import-and-export-data/file-details-customer-group-to-customer.csv.html)
+  - [customer-group-product-list](/docs/pbc/all/customer-relationship-management/latest/base-shop/import-and-export-data/file-details-customer-group-to-product-list.csv.html)
 - B2B Shopping List:
   - shopping-list:
     - B2B shop: [shopping_list.csv](https://github.com/spryker-shop/b2b-demo-shop/blob/master/data/import/common/common/shopping_list.csv)

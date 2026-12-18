@@ -132,7 +132,7 @@ Analyze the overall tone to align with technical documentation styles (Google De
 
 ### Tables
 
-The site renders tables with fewer than three columns at 50% width, and long code names break mid-word. To make a table full width, wrap it in `<div class="width-100">` with a blank line after the opening tag and before the closing tag:
+The site renders tables with fewer than three columns at 50% width, and long words and code names break mid-word in tables of any width. Wrap every Markdown table on a new or edited page in `<div class="width-100">`, whatever its column count, with a blank line after the opening tag and before the closing tag. One `<div>` per table; do not wrap several tables or surrounding prose in one `<div>`. Do not wrap tables on pages you do not otherwise change.
 
 ```markdown
 <div class="width-100">

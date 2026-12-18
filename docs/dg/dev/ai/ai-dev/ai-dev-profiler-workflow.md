@@ -1,8 +1,7 @@
 ---
 title: Profiler Workflow
 description: Read the Spryker WebProfiler as hard performance numbers — driven by the spryker-profiler skill
-last_updated: Oct 23, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, spryker-profiler, performance, webprofiler, n+1, sql
 template: concept-topic-template
 related:
@@ -16,9 +15,9 @@ related:
 
 ## Availability
 
-The `spryker-profiler` skill is available from `spryker-sdk/ai-dev` version 0.6.4, which ships version 0.4.0 of the `spryker-ai-dev-sdk` plugin.
+The `spryker-profiler` skill ships with the `spryker-ai-dev-sdk` plugin.
 
-To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to version 0.4.0 or later. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
+To update the plugin, run `/plugin` in Claude Code and update `spryker-ai-dev-sdk` from the `spryker-plugins-official` marketplace to the latest version. In GitHub Copilot, run `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official`. For installation instructions, see [Installation](/docs/dg/dev/ai/ai-dev/ai-dev-installation.html).
 
 ## What the skill does
 

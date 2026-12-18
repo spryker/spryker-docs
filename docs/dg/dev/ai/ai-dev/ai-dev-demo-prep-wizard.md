@@ -1,8 +1,7 @@
 ---
 title: Demo Preparation Wizard
 description: Prepare a customer demo on a Spryker demoshop clone — from the briefing through the build to a check of every demo point and a handover report
-last_updated: Oct 23, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, demo-prep-wizard, demo, briefing, presales, handover report
 template: concept-topic-template
 related:
@@ -22,6 +21,8 @@ The wizard asks only about content, look, and story. It makes the technical deci
 
 The wizard is an orchestrator. It does not harvest, design or import data itself. Each phase goes to a named skill:
 
+<div class="width-100">
+
 | Phase | Skill | What happens |
 |-------|-------|--------------|
 | 1. Intake | `demo-intake` | Reads the briefing — a `.docx`, `.pdf` or `.txt` file, a demo script, a reference URL, or a verbal brief — into one structured block. Everything the brief does not answer stays an open question. |
@@ -29,8 +30,10 @@ The wizard is an orchestrator. It does not harvest, design or import data itself
 | 3. Design reference | `match-reference-design` | Captures the reference site — the customer's site or another site that you name — and writes a composition spec. |
 | 4. Harvest | `harvest-source-materials` | Collects product data, product images, editorial images and brand assets from the customer's public site or a supplied export, into a folder beside the project. Only what the needs list asks for is collected. |
 | 5. Build | `project-starter-wizard`, `project-data`, `define-stores`, `translate-content`, `match-reference-design`, `boot-and-verify`, `spryker-customization` | Builds the demo on the project track. A small custom feature goes to `spryker-customization` with its demo preset. |
-| 6. Check | `spryker-verifier` agent | Checks the needs list against the data, then walks every demo point in the browser. Each demo point gets a pass or a named gap. |
+| 6. Check | `spryker-verifier` agent | Checks the needs list against the data, then walks every demo point in the browser. Each demo point gets a pass or a named gap. After a fix, only the demo points that were not a pass and the demo points that the fix touches are walked again; after a full rebuild or a data reset, every demo point is walked again. |
 | 7. Handover report | `demo-run-sheet` | Writes the handover report for the presenter. |
+
+</div>
 
 A demo can start at any phase. For example, *"Here is the briefing for the demo"* starts at phase 1, and *"I already have the material — build it"* starts at phase 5. If a previous run left the state file, the wizard continues from the first open phase.
 
@@ -40,11 +43,15 @@ For the full flow, the design decisions, and the known limits, see the [`demo-pr
 
 The routing table is the only place where you confirm the scope. Each requirement of the brief gets one of three labels:
 
+<div class="width-100">
+
 | Label | Meaning | Built by |
 |-------|---------|----------|
 | **Shown — look and content** | The default for most of a demo: setup, data, design, or something that already works | The project track, no custom code |
 | **Shown — a small working version** | A custom feature, with what it looks like and about how long it takes | `spryker-customization` at the PoC quality bar |
 | **Left out** | Not worth the cost for the story. The handover report offers it as a talking point | Nobody |
+
+</div>
 
 A requirement that the source cannot supply is a named gap. The wizard never fills a gap with a substitute.
 
@@ -58,6 +65,8 @@ The run has three moments with you:
 
 In an autonomous run, only a hard stop interrupts the run between the sitting and the final review — for example, starting Docker or adding the `/etc/hosts` entry. In a collaborative run, the wizard asks *"Continue to the next phase?"* at each phase boundary.
 
+A phase is marked done only by a check script, which needs the evidence of the phase — for example, the verifier report for the build, a check result for every demo point, and the handover report. A rebuild or a data import does not interrupt you: the wizard checks the import data before each one, and a plugin hook blocks the command while the check has a blocking finding.
+
 ## The handover report
 
 The handover report is the document that the presenter opens on a second screen during the call. The team that takes over the demo uses it too. It has seven sections:
@@ -70,7 +79,9 @@ The handover report is the document that the presenter opens on a second screen 
 6. **Watch out during the demo** — what can stop a live run, and what to do instead.
 7. **How each part is built** — per feature: `Standard`, `Configured`, `Custom`, `Custom (small)`, `Custom (mocked)`, or `Content page only (mocked)`.
 
-Every link, login, price, stock value and facet comes from the running shop and is tested before it goes into the report. `Ready` means tested.
+Every link, login, price, stock value and facet comes from the running shop and is tested before it goes into the report. A script reads the product URLs, prices, stock per warehouse, and account roles from the database, so these values are not typed by hand. `Ready` means tested.
+
+Before the handover, a check script compares the report with the check of phase 6: the report must have the seven sections, one demo point for each requirement of the brief, and a status that agrees with the result of that demo point — for example, a demo point that was not walked cannot be `Ready`. The phase is done only when this check passes.
 
 The wizard asks once for the format:
 
@@ -81,11 +92,16 @@ The wizard asks once for the format:
 
 The run writes these files under `.ai-dev/` in the clone:
 
+<div class="width-100">
+
 | File | Role |
 |------|------|
 | `demo-prep.md` | The state: the confirmed routing table, the answers of the sitting, the needs list, the decision log, and the accepted gaps. Resume reads this file. |
 | `rehearsal.md` | Pass or gap per demo point, written after the last rebuild |
+| `rehearsal-fixes.md` | One line per fix, with the demo points that the fix touches; it decides which demo points are walked again |
 | `demo-handover-report.html` or `.md` | The handover report |
+
+</div>
 
 ## Before you start
 

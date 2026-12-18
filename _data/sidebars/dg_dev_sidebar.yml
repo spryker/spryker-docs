@@ -6,6 +6,8 @@ entries:
   - title: Developer getting started guide
     url: /docs/dg/dev/development-getting-started-guide.html
     nested:
+      - title: AI-ready quality gates
+        url: /docs/dg/dev/ai-ready-quality-gates.html
       - title: Development tools
         url: /docs/dg/dev/development-tools.html
         nested:
@@ -127,13 +129,20 @@ entries:
                 url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html
               - title: Add tools to the Storefront MCP server
                 url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html
-          - title: Commerce MCP Server (outdated)
-            url: /docs/dg/dev/ai/ai-commerce/commerce-mcp-server/commerce-mcp-server.html
+          - title: Agentic Commerce
+            url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html
+            nested:
+              - title: Install Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
+              - title: Use and test Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
       - title: AI Dev SDK
         url: /docs/dg/dev/ai/ai-dev/ai-dev.html
         nested:
           - title: Installation
             url: /docs/dg/dev/ai/ai-dev/ai-dev-installation.html
+          - title: AI-ready quality gates
+            url: /docs/dg/dev/ai-ready-quality-gates.html
           - title: Workflows, Skills, and Agents
             url: /docs/dg/dev/ai/ai-dev/ai-dev-workflows-skills-and-agents.html
             nested:
@@ -624,6 +633,8 @@ entries:
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves.html
       - title: Frontend builder for Yves v2
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves-v2.html
+      - title: Partial rendering of async answers in Yves
+        url: /docs/dg/dev/frontend-development/yves/partial-rendering-of-async-answers.html
       - title: Custom twig functions for Yves
         url: /docs/dg/dev/frontend-development/yves/custom-twig-functions-for-yves.html
       - title: Multi-theme
@@ -1609,7 +1620,7 @@ entries:
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/execute-tests.html
           - title: Test console commands
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/test-console-commands.html
-          - title: Test Glue API
+          - title: Test Glue API with HTTP integration tests
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/test-glue-api.html
           - title: Test Glue Backend API
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/test-glue-backend-api.html

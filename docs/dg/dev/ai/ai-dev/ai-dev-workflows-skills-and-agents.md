@@ -1,8 +1,7 @@
 ---
 title: Workflows, Skills, and Agents
 description: Reference of the workflows, skills, and agents shipped with the AI Dev SDK
-last_updated: Nov 20, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, windsurf, copilot, workflows, wizards, skills, agents, subagents, spryker
 template: concept-topic-template
 redirect_from:
@@ -39,6 +38,8 @@ You do not need to remember the names — the assistant picks the right skill or
 
 Eight shipped workflows cover the work most projects need on day one, so you get value before you write anything of your own. Each has its own page, listed under this one in the sidebar:
 
+<div class="width-100">
+
 | Workflow | Skill | What it does |
 |----------|-------|--------------|
 | [Project Starter Wizard](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html) | `project-starter-wizard` | Turns a fresh demoshop clone into your project |
@@ -49,6 +50,8 @@ Eight shipped workflows cover the work most projects need on day one, so you get
 | [Upgrade Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow.html) | `spryker-upgrade` | Upgrades a customized project to a newer Spryker release |
 | [Profiler Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-profiler-workflow.html) | `spryker-profiler` | Reads the Spryker WebProfiler as hard performance numbers |
 | [Architecture Workflow](/docs/dg/dev/ai/ai-dev/ai-dev-architecture-workflow.html) | `architecture-prep` | Turns project discovery into a filled `architecture/` folder |
+
+</div>
 
 All but the Profiler Workflow are orchestrators: they own a full workflow and delegate each stage to the specialist skills and agents listed below. Alongside them, `product-requirement-document` turns a feature idea into a research-grounded spec, and `technical-specification` turns that spec into a technical design, so you can go from idea to specification to implementation without leaving your assistant.
 
@@ -84,6 +87,8 @@ Every skill ships a README in its own directory in the plugin repository, coveri
 
 These skills own a full workflow and delegate each stage to the specialist skills and agents below. Each has its own page.
 
+<div class="width-100">
+
 | Skill | Command | Purpose | Benefits | Reference |
 |-------|---------|---------|----------|---------|
 | [`project-starter-wizard`](/docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html) | `/spryker-ai-dev-sdk:project-starter-wizard` | Turn a fresh clone of a demoshop into the customer's project | One developer interview up front, then nine orchestrated steps to a verified running shop; a resumable state file survives interruptions | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/project-starter-wizard/README.md) |
@@ -94,9 +99,13 @@ These skills own a full workflow and delegate each stage to the specialist skill
 | [`spryker-feature-install`](/docs/dg/dev/ai/ai-dev/ai-dev-feature-install-workflow.html) | `/spryker-ai-dev-sdk:spryker-feature-install` | Install a Spryker feature into an existing project, from a capability card or a feature name | Turns the integration guide into a checklist with one row per step, compares every step with the reference demo shop, moves only the modules the feature needs, covers the feature with tests, and proves the release steps; a Definition of Done script decides when the install is done | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-feature-install/README.md) |
 | [`spryker-upgrade`](/docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow.html) | `/spryker-ai-dev-sdk:spryker-upgrade` | Upgrade the project's modules and features to a newer Spryker release | Checks first whether the customizations are covered by tests at all, resolves the constraint blockers that stop a release-group bump, then detects the silent damage a heavily customized project would otherwise ship; also updates the Docker SDK, the deploy files, and the developer tools, applies security and performance fixes, finds the release steps, and writes a report of the upgrade | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-upgrade/README.md) |
 
+</div>
+
 ### Project setup skills
 
 The `project-starter-wizard` runs these as its steps, and each also works standalone on an existing project.
+
+<div class="width-100">
 
 | Skill | Command | Purpose | Benefits | Reference |
 |-------|---------|---------|----------|---------|
@@ -107,13 +116,17 @@ The `project-starter-wizard` runs these as its steps, and each also works standa
 | `define-stores` | `/spryker-ai-dev-sdk:define-stores` | Create or redefine a DMS project's stores and region before the first boot | Clears the hardcoded store and locale literals that otherwise abort the boot | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/define-stores/README.md) |
 | `project-data` | `/spryker-ai-dev-sdk:project-data` | Populate, reshape, reduce, clean up, or remove the project's import data | One skill for every `data/import` change — adapt the demo shop to your stores, generate a catalog from images, or start with no demo data at all | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/project-data/README.md) |
 | `spryker-import-tools` | `/spryker-ai-dev-sdk:spryker-import-tools` | Read, filter, edit, and validate data import CSV files and manifests | Reliable where shell tools corrupt multi-line quoted fields; the `validate.php gate` command runs all data checks in one call and catches boot-aborting data in seconds | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-import-tools/README.md) |
-| `boot-and-verify` | `/spryker-ai-dev-sdk:boot-and-verify` | Take a transformed project from "files written" to "verified running" | Per-store verification of storefront, Back Office, search, and queues; an independent verifier agent gives the verdict | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/boot-and-verify/README.md) |
+| `boot-and-verify` | `/spryker-ai-dev-sdk:boot-and-verify` | Take a transformed project from "files written" to "verified running" | Per-store verification of storefront, Back Office, search, and queues against a fixed check list built from the project; scripts run the mechanical checks over HTTP and from the database, and an independent verifier agent checks the browser flows; every check needs a verdict | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/boot-and-verify/README.md) |
 | `curate-golive-data` | `/spryker-ai-dev-sdk:curate-golive-data` | Make the data the project keeps production-safe before go-live | Resolves the go-live warnings the data and boot steps surface — placeholder tax rates, Spryker CDN imagery, demo accounts | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/curate-golive-data/README.md) |
 | `translate-content` | `/spryker-ai-dev-sdk:translate-content` | Translate storefront content into a project locale | Strictly per-locale and opt-in; covers glossary as well as catalog, CMS, navigation, and labels | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/translate-content/README.md) |
+
+</div>
 
 ### Demo preparation skills
 
 The `demo-prep-wizard` runs these as its phases, and each also works standalone.
+
+<div class="width-100">
 
 | Skill | Command | Purpose | Benefits | Reference |
 |-------|---------|---------|----------|---------|
@@ -122,42 +135,54 @@ The `demo-prep-wizard` runs these as its phases, and each also works standalone.
 | `match-reference-design` | `/spryker-ai-dev-sdk:match-reference-design` | Make the storefront look like a reference site — homepage composition, navigation, and CMS blocks | One change per cycle, each with a screenshot before and after; every step is reversible | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/match-reference-design/README.md) |
 | `demo-run-sheet` | `/spryker-ai-dev-sdk:demo-run-sheet` | Write the demo handover report: environment, demo accounts, products, categories, demo points, what to watch out for, and how each part is built | Every link, login, price, and facet is read from the running shop and tested; HTML that keeps its format when pasted into a document, or Markdown | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/demo-run-sheet/README.md) |
 
+</div>
+
 ### Development skills
+
+<div class="width-100">
 
 | Skill | Command | Purpose | Benefits | Reference |
 |-------|---------|---------|----------|---------|
 | `ai-dev-setup` | `/spryker-ai-dev-sdk:ai-dev-setup` | Generate rules, an agents/context file, and skills for the project and the chosen AI tool | One command sets up consistent AI tooling for the whole team; detects the coding agent (Claude Code, GitHub Copilot CLI, VS Code) and writes the files it reads; also refreshes the rules and context file from the latest upstream content, or installs only the rules without Docker and Composer | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/ai-dev-setup/README.md) |
-| `code-review` | `/spryker-ai-dev-sdk:code-review` | Review staged or PR changes against Spryker coding standards | Catches Spryker-specific issues before they reach a pull request | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/code-review/README.md) |
-| `propel-schema` | `/spryker-ai-dev-sdk:propel-schema` | Create and modify Propel ORM schema files | Follows Spryker schema conventions automatically | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/propel-schema/README.md) |
-| `data-import` | `/spryker-ai-dev-sdk:data-import` | Create and modify data import CSV files and importers | Generates importers that fit Spryker's data-import path | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/data-import/README.md) |
+| `code-review` | `/spryker-ai-dev-sdk:code-review` | Review a diff, a branch, a PR, or a list of files against Spryker coding standards — by default, the diff against `master` | Splits the change across parallel reviewer agents, checks frontend files against the Yves, Back Office, and Merchant Portal rules, and returns findings with file and line references; you choose which ones to fix | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/code-review/README.md) |
+| `propel-schema` | `/spryker-ai-dev-sdk:propel-schema` | Create, update, and review Propel ORM schema files | Follows Spryker schema conventions automatically; a generator writes a new table with its primary key, foreign keys, indexes, and behaviors | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/propel-schema/README.md) |
+| `data-import` | `/spryker-ai-dev-sdk:data-import` | Create or fix the data importer of an entity — the import module, its plugin registration, the `data/import` entry, and a sample CSV | Generates importers that fit Spryker's data-import path from the table's Propel schema; checks an import by the row count in the database. To fill or change existing import CSV files, use `project-data` | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/data-import/README.md) |
 | `static-validation` | `/spryker-ai-dev-sdk:static-validation` | Run static analysis over only the code that changed against a base branch — PHP and frontend | Validates the diff rather than the whole project; groups PHP by changed file or by whole changed module | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/static-validation/README.md) |
 | `payment-template` | `/spryker-ai-dev-sdk:payment-template` | Scaffold payment method integration | Follows Spryker payment module patterns end-to-end | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/payment-template/README.md) |
-| `yves-atomic-frontend` | `/spryker-ai-dev-sdk:yves-atomic-frontend` | Create and override atomic design components for the Yves storefront — Twig, SCSS, and TypeScript | Components match the project's atomic conventions; catches project-specific pitfalls such as an `index.ts` that replaces the core entry or a same-name component that silently shadows a core one | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/yves-atomic-frontend/README.md) |
+| `yves-atomic-frontend` | `/spryker-ai-dev-sdk:yves-atomic-frontend` | Create and override atomic design components for the Yves storefront — Twig, SCSS, and TypeScript | Components match the project's atomic conventions; a generator writes a new component and refuses a name that shadows a core component; catches project-specific pitfalls such as an `index.ts` that replaces the core entry or a same-name component that silently shadows a core one | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/yves-atomic-frontend/README.md) |
 | `yves-twig-integration` | `/spryker-ai-dev-sdk:yves-twig-integration` | Place a feature's Yves widgets and components in the project's own Twig templates after an install or upgrade | Finds widgets that templates the project overrides no longer render; takes what goes where from the vendor templates and how it looks from the project's design; applies only the placements the developer picks | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/yves-twig-integration/README.md) |
 | `backoffice-frontend` | `/spryker-ai-dev-sdk:backoffice-frontend` | Build or override Back Office pages — Zed Twig templates, navigation and ACL, and Back Office JavaScript and SCSS | Overrides extend core blocks instead of copying them; covers the cache warm-ups a new template, menu entry, or action needs before it shows up | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/backoffice-frontend/README.md) |
 | `find-existing-capability` | `/spryker-ai-dev-sdk:find-existing-capability` | Check whether Spryker already ships a capability before anything new is designed | Searches the Spryker capability map, reads the install status from `composer.lock`, and gives one verdict per capability: extend it, install the missing part, install the feature and then extend it, build only the gap, or build new; report-only | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/find-existing-capability/README.md) |
 | `product-requirement-document` | `/spryker-ai-dev-sdk:product-requirement-document` | Turn a feature idea into a research-grounded product requirement document before any code is written | Spec-before-code; assigns a real Spryker actor to every story; cuts ambiguity before implementation | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/product-requirement-document/README.md) |
 | `technical-specification` | `/spryker-ai-dev-sdk:technical-specification` | Design, together with you, how a new feature fits into the Spryker architecture — from a product requirement document or your business requirements — before any code is written. Starts only when you run the command; the assistant does not load it on its own | One Markdown file per ticket with Mermaid diagrams — module dependency graph with release types, ERD, transfer model, and flow diagrams — plus module API signatures, a test coverage outline, and risks; no implementation code. Saved to `resources/plan/tech-spec/<Domain>/<TICKET>-<feature-name>-tech-spec.md` by default; your project can use another location | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/technical-specification/README.md) |
-| `spryker-refresher` | `/spryker-ai-dev-sdk:spryker-refresher` | Run the right post-change console and composer commands after edits | Owns the file-to-command mapping (codegen, caches, frontend builds, class-resolver); no missed cache rebuilds | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-refresher/README.md) |
+| `spryker-refresher` | `/spryker-ai-dev-sdk:spryker-refresher` | Run the right post-change console and composer commands after edits | Owns the file-to-command mapping (codegen, caches, frontend builds, class-resolver); a script plans the commands for the changed files, runs them in dependency order, and stops at the first failure; no missed cache rebuilds | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-refresher/README.md) |
 | `spryker-docs-research` | `/spryker-ai-dev-sdk:spryker-docs-research` | Look up the right answer in official Spryker documentation | Grounds AI work in documented behavior rather than the model's memory; falls back gracefully when MCP tools are unavailable | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-docs-research/README.md) |
-| `spryker-runtime` | `/spryker-ai-dev-sdk:spryker-runtime` | Drive the running Spryker application — Yves, Back Office, Merchant Portal, console, HTTP | Real authenticated sessions; read-only DB, Redis, and queue inspection; reusable building block for higher-level skills and agents | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-runtime/README.md) |
+| `spryker-runtime` | `/spryker-ai-dev-sdk:spryker-runtime` | Drive the running Spryker application — Yves, Back Office, Merchant Portal, console, HTTP | Real authenticated sessions; reads the hosts and the seeded accounts from the project, and logs in and fetches pages by script without a browser — on a local shop only; read-only DB, Redis, and queue inspection; reusable building block for higher-level skills and agents | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-runtime/README.md) |
 | `ai-runtime-debugging` | `/spryker-ai-dev-sdk:ai-runtime-debugging` | Inspect Spryker runtime state safely from an AI session | `[AI-DEBUG]` tagged-log pattern plus optional XDebug step-debug; built-in cleanup of debug instrumentation before commit | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/ai-runtime-debugging/README.md) |
+
+</div>
 
 ### Testing and performance skills
 
+<div class="width-100">
+
 | Skill | Command | Purpose | Benefits | Reference |
 |-------|---------|---------|----------|---------|
-| `codecept-functional` | `/spryker-ai-dev-sdk:codecept-functional` | Generate Codeception functional tests | Tests follow Spryker test patterns out of the box | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/codecept-functional/README.md) |
+| `codecept-functional` | `/spryker-ai-dev-sdk:codecept-functional` | Write, fix, and run Codeception unit and functional tests | Tests follow Spryker test patterns out of the box; for a new module, a generator writes the test class, the tester, and the suite configuration | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/codecept-functional/README.md) |
 | `cypress-tests` | `/spryker-ai-dev-sdk:cypress-tests` | Create, run, review, and validate Cypress end-to-end tests | Day-to-day E2E work against your project's own suite — storefront, Back Office, Merchant Portal, and Glue API | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/cypress-tests/README.md) |
 | `cypress-migration` | `/spryker-ai-dev-sdk:cypress-migration` | Replace Spryker's demoshop test suites with a project-owned Cypress baseline | One-time migration; vendors in a proven reference implementation, wires up CI, and generates the companion `cypress-tests` skill for the project | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/cypress-migration/README.md) |
 | `spryker-qa-coverage` | `/spryker-ai-dev-sdk:spryker-qa-coverage` | Turn acceptance criteria into a four-bucket test plan executed against the live app | Coverage goes beyond literal acceptance criteria — happy, negative, authorization, and corner cases; reports pass/fail with real evidence | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-qa-coverage/README.md) |
 | [`spryker-profiler`](/docs/dg/dev/ai/ai-dev/ai-dev-profiler-workflow.html) | `/spryker-ai-dev-sdk:spryker-profiler` | Read and configure the Spryker WebProfiler — every metric it recorded about a request | Real measurements instead of guesses; finds N+1 duplicates, Redis and search call counts, and the heaviest request; also fixes a profiler that shows no data | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-profiler/README.md) |
 
+</div>
+
 ## Agents
 
 Agents are delivered through `ai-dev:setup` (every supported AI tool with an agents directory) or the plugin (Claude Code and GitHub Copilot CLI).
 
-Each agent does one narrowly defined job in its own context and reports back — the "never" boundaries in the table are what make the results trustworthy.
+Each agent does one narrowly defined job in its own context and reports back — the "never" boundaries in the table are what make the results trustworthy. In Claude Code, the tool settings of the agents enforce the read-only boundaries: `spryker-code-reviewer`, `spryker-feature-expert`, `spryker-issue-diagnoser`, and `spryker-screenshot-collector` cannot use the file edit and write tools, and `spryker-verifier` cannot edit files. Other coding agents apply these boundaries through the agent instructions only.
+
+<div class="width-100">
 
 | Agent | Purpose | Benefits |
 |-------|---------|----------|
@@ -167,3 +192,5 @@ Each agent does one narrowly defined job in its own context and reports back —
 | `spryker-issue-diagnoser` | Investigate why something failed and return a root cause | Reads logs, DB state, queue, search, browser console — returns a suggested direction; never attempts the fix itself |
 | `spryker-data-seeder` | Create small additive test data through Spryker's existing import path | Safe and incremental — CSV + `data:import` only; never edits code, never writes directly to the database |
 | `spryker-screenshot-collector` | Capture screenshots and GIFs of pages and flows for demos and documentation | Pure capture — never asserts whether something works, never investigates failures, never edits |
+
+</div>

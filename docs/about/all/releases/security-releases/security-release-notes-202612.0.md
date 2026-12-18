@@ -1,33 +1,42 @@
 ---
-title: Security release notes 202611.0
-description: Security updates released for version 202611.0
-last_updated: Dec 1, 2026
+title: Security release notes 202612.0
+description: Security updates released for version 202612.0
+last_updated: Dec 11, 2026
 template: concept-topic-template
 publish_date: "2026-10-13"
 redirect_from:
 - /docs/about/all/releases/security-releases/security-release-notes-202610.0.html
+- /docs/about/all/releases/security-releases/security-release-notes-202611.0.html
 ---
 
 This document describes the security-related issues that have been recently resolved.
 
 For additional support with this content, [contact our support](https://support.spryker.com/). If you found a new security vulnerability, contact us at [security@spryker.com](mailto:security@spryker.com).
 
-## Brute-force attacks on login
+## Brute-force protection and CAPTCHA for login
 
-The login protection counted failed logins per IP address. An attacker who switched IP addresses was never blocked, so they could keep guessing the password of an account or try one password against many accounts, an attack known as password spraying. Also, the login forms had no CAPTCHA to slow down automated password guessing. This affected the logins of the Storefront, Back Office, Merchant Portal, Agent Assist, and the APIs.
+{% info_block infoBox "Security improvement" %}
 
-### Fix the vulnerability
+This is a security improvement, not a fix of a vulnerability. We recommend that you install it to harden the logins of your shop against automated password guessing.
 
-The fix consists of two features:
+{% endinfo_block %}
 
-- The login brute-force protection also counts the login attempts per account, regardless of the IP address, and blocks the account after too many attempts. With the CAPTCHA feature, it also requires a CAPTCHA for every login after many failed logins across all accounts, which protects against password spraying.
-- The CAPTCHA feature adds a CAPTCHA to the login forms of the Storefront, Back Office, and Merchant Portal, and checks the solution before the password. As the CAPTCHA provider, you can use ALTCHA, which works without third-party services, or Google reCAPTCHA.
+The login protection counted failed logins per IP address. An attacker who switched IP addresses was not blocked, so they could keep guessing the password of an account. This applies to the logins of the Storefront, Back Office, Merchant Portal, Agent Assist, and the APIs.
 
-To install the features, follow these guides:
+### Install the security improvement
 
-1. [Install the login brute-force protection](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-login-brute-force-protection.html).
-2. To add a CAPTCHA to the login forms, [install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html).
-3. If you installed the CAPTCHA feature, install [ALTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-altcha.html) or [Google reCAPTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-google-recaptcha.html) as the CAPTCHA provider.
+The login brute-force protection also counts the login attempts per account, regardless of the IP address, and blocks the account after too many attempts.
+
+To install the login brute-force protection, follow [Install the login brute-force protection](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-login-brute-force-protection.html).
+
+### Optional: Add a CAPTCHA to the login forms
+
+The CAPTCHA feature adds a CAPTCHA to the login forms of the Storefront, Back Office, and Merchant Portal, and checks the solution before the password, which slows down automated password guessing. With the CAPTCHA feature, the login brute-force protection also requires a CAPTCHA for every login after many failed logins across all accounts. This protects against password spraying, an attack that tries one password against many accounts. As the CAPTCHA provider, you can use ALTCHA, which works without third-party services, or Google reCAPTCHA.
+
+To add the CAPTCHA, follow these guides:
+
+1. [Install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html).
+2. Install [ALTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-altcha.html) or [Google reCAPTCHA](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-google-recaptcha.html) as the CAPTCHA provider.
 
 ## Stripe payment page can be accessed by unauthenticated users
 
@@ -599,6 +608,68 @@ Several third-party dependencies were updated to address publicly known vulnerab
 composer update grpc/grpc phpseclib/phpseclib symfony/config symfony/filesystem symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml
 ```
 
+## Vulnerability in the egulias/email-validator package
+
+Spryker uses the `egulias/email-validator` package to validate email addresses. In versions earlier than 4.0.5, the RFC validation of this package stops reading an address at the `]` character that closes a domain literal, such as `[127.0.0.1]`, and ignores the rest of the input. As a result, an address like `user@[127.0.0.1]>` followed by a line break and arbitrary text is reported as valid. If such an address is used in an email header, the extra text can inject additional headers into the email.
+
+### Affected packages
+
+- `egulias/email-validator`: < 4.0.5
+
+### Affected modules
+
+- `spryker/egulias`: < 1.2.0
+
+### Fix the vulnerability
+
+The fixed version of `egulias/email-validator` is a new major version. The `spryker/egulias` module supports this version starting from 1.2.0, so you need to update both packages:
+
+```bash
+composer update spryker/egulias:"^1.2.0" egulias/email-validator:"^4.0.5"
+```
+
+## Vulnerability in the lcobucci/jwt package
+
+Spryker uses the `lcobucci/jwt` package to create and validate JSON Web Tokens (JWTs) for OAuth authentication. Versions of `lcobucci/jwt` earlier than 5.6.2 have a publicly known security vulnerability.
+
+### Affected packages
+
+- `lcobucci/jwt`: < 5.6.2
+
+### Affected modules
+
+- `spryker/oauth`: < 2.20.0
+- `spryker/oauth-dummy`: < 1.2.0
+- `spryker-feature/agentic-commerce`: < 0.12.1
+
+### Fix the vulnerability
+
+The fixed version of `lcobucci/jwt` is a new major version. The Spryker modules support this version starting from the versions in the following command, so you need to update them together with `lcobucci/jwt`. If your project does not use `spryker/oauth-dummy` or `spryker-feature/agentic-commerce`, remove them from the command.
+
+```bash
+composer update spryker/oauth:"^2.20.0" spryker/oauth-dummy:"^1.2.0" spryker-feature/agentic-commerce:"^0.12.1" webmozart/assert:"^2.6.0" lcobucci/jwt:"^5.6.2"
+```
+
+## Vulnerabilities in the predis/predis package
+
+Spryker uses the `predis/predis` package to connect to Redis, which stores sessions, cache, and key-value storage data. Versions of `predis/predis` earlier than 3.7.1 have three publicly known security vulnerabilities: one critical and two low. The critical vulnerability, [CVE-2026-84372](https://github.com/advisories/GHSA-w6f5-v2h6-g786), lets an attacker inject Redis commands or cause a denial of service through line breaks in pipelined commands on aggregate connections, such as clusters and replication setups.
+
+### Affected packages
+
+- `predis/predis`: < 3.7.1
+
+### Affected modules
+
+- `spryker/redis`: < 2.17.0
+
+### Fix the vulnerability
+
+The `spryker/redis` module supports the fixed versions of `predis/predis` starting from 2.17.0, so you need to update both packages:
+
+```bash
+composer update spryker/redis:"^2.17.0" predis/predis:"^3.8.0"
+```
+
 ## Vulnerabilities in third-party npm dependencies
 
 Several third-party npm dependencies were updated to address publicly known vulnerabilities present in earlier versions. The updated dependencies are listed below.
@@ -640,5 +711,63 @@ docker/sdk cli "npm run yves"
 docker/sdk cli "npm run zed"
 docker/sdk cli "npm run mp:build"
 ```
+
+{% endinfo_block %}
+
+## Request limits and CAPTCHA for password reset
+
+This is a security improvement, not a fix for a vulnerability.
+
+The password reset forms of the Storefront, Back Office, and Merchant Portal, and the password reset endpoints of the Storefront API and Glue REST API, sent a password reset email for every request. An automated script could send any number of requests for one email address, for example, to flood the mailbox of the account owner with reset emails. The password reset forms also had no CAPTCHA to slow down automated requests.
+
+The improvement adds the same kind of protection to password reset that the [brute-force protection of the login](#brute-force-protection-and-captcha-for-login) adds to the login forms:
+
+- **Request limit per email address:** Password reset requests are counted per email address, from any IP address, including requests for an email address without an account. After the limit is reached, no reset email is sent until the counting window ends. The Storefront, Back Office, and Merchant Portal forms show the `Too many password reset requests. Please try again later.` message, and the APIs respond with the `429 Too Many Requests` HTTP status and the `428` error code. By default, one email address can make 3 requests in 15 minutes. You can change the limits in the Back Office, in **Configuration** > **Security** > **Password Reset**.
+- **CAPTCHA on the password reset forms:** If you installed the CAPTCHA feature, the password reset forms of the Storefront, Back Office, and Merchant Portal require a CAPTCHA for every request while the **Enable CAPTCHA** setting is on. This applies in both CAPTCHA modes.
+
+For details about the settings and their behavior, see [Password Management overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/password-management-overview.html#password-reset-protection).
+
+### Apply the improvement
+
+To add the CAPTCHA to the password reset forms, you need the CAPTCHA feature with a CAPTCHA provider. If you have not installed them, see [Install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html). The request limits work without the CAPTCHA feature.
+
+1. Update the modules:
+
+```bash
+composer update spryker/captcha:"^1.1.0" spryker/customer:"^7.92.0" spryker/customers-rest-api:"^1.38.0" spryker/security-gui:"^2.13.0" spryker/security-gui-extension:"^1.7.0" spryker/security-merchant-portal-gui:"^4.10.0" spryker/security-merchant-portal-gui-extension:"^1.7.0" spryker-shop/customer-page:"^2.94.0" spryker-shop/customer-page-extension:"^1.11.0" spryker/security-blocker-backoffice:"^1.1.1" spryker/security-blocker-storefront-customer:"^1.1.1"
+```
+
+If you have not installed `spryker/captcha`, leave it out of the command.
+
+2. Register the new settings of the **Password Reset** tab:
+
+```bash
+console configuration:sync
+```
+
+3. Add the translation of the Storefront message:
+
+**data/import/common/common/glossary.csv**
+
+```csv
+customer.password.recovery.limit_reached,"Too many password reset requests. Please try again later.",en_US
+customer.password.recovery.limit_reached,"Zu viele Anfragen zum Zurücksetzen des Passworts. Bitte versuchen Sie es später erneut.",de_DE
+```
+
+Import the glossary:
+
+```bash
+console data:import glossary
+```
+
+4. If you installed the CAPTCHA feature, register the CAPTCHA plugins of the password reset forms as described in [Install the CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html#set-up-the-password-reset-forms).
+
+5. Review the request limits in the Back Office, in **Configuration** > **Security** > **Password Reset**. The limit of the Back Office and Merchant Portal password reset forms applies only while the security blocker of the application is enabled: `SecurityGuiConfig::IS_BACKOFFICE_USER_SECURITY_BLOCKER_ENABLED` for the Back Office and `SecurityMerchantPortalGuiConfig::MERCHANT_PORTAL_SECURITY_BLOCKER_ENABLED` for the Merchant Portal. To enable them, see [Security release notes 202312.0](/docs/about/all/releases/security-releases/security-release-notes-202312.0.html).
+
+{% info_block warningBox "Verification" %}
+
+1. On the Storefront, request a password reset for one email address 4 times within 15 minutes. Make sure that the first 3 requests send a reset email and that the 4th request shows the `Too many password reset requests. Please try again later.` message.
+2. Repeat the previous step on the Back Office and Merchant Portal password reset pages.
+3. If you installed the CAPTCHA feature, in the Back Office, go to **Configuration** > **Security** > **CAPTCHA** and switch on **Enable CAPTCHA**. Make sure that the password reset forms of the Storefront, Back Office, and Merchant Portal show the CAPTCHA widget, and that a request without a CAPTCHA solution does not send a reset email.
 
 {% endinfo_block %}

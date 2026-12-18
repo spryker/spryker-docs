@@ -1,7 +1,7 @@
 ---
 title: Install Smart PIM
 description: Learn how to install the Smart PIM feature that provides AI-powered content improvement, image alt text generation, category suggestions, and translation on Back Office product pages.
-last_updated: Nov 13, 2026
+last_updated: Dec 14, 2026
 template: feature-integration-guide-template
 ---
 
@@ -81,7 +81,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS][AiCommerceConstants::AI_CONFIG
         'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SMART_PIM_OPENAI_MODEL,
         'parameters' => [
             'reasoning' => [
-                'effort' => 'minimal',
+                'effort' => 'none',
             ],
         ],
     ],
@@ -372,7 +372,7 @@ features:
                         name: OpenAI Model
                         description: The OpenAI model used for the Smart PIM AI configuration. Model must support image input and structured output.
                         type: select
-                        default_value: 'gpt-5-nano'
+                        default_value: 'gpt-6-luna'
                         enabled: true
                         secret: false
                         storefront: false
@@ -380,10 +380,10 @@ features:
                         scopes:
                             - global
                         options:
-                            - value: 'gpt-5-nano'
-                              label: GPT-5 nano
-                            - value: 'gpt-5-mini'
-                              label: GPT-5 mini
+                            - value: 'gpt-6-luna'
+                              label: GPT-6 Luna
+                            - value: 'gpt-6.1-terra'
+                              label: GPT-6.1 Terra
                         dependencies:
                             - when:
                                   any:

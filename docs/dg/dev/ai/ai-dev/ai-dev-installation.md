@@ -1,8 +1,7 @@
 ---
 title: Installation
 description: Install the Spryker AI Dev SDK — skills, agents, rules, and the MCP server — in Claude Code, GitHub Copilot, or another AI assistant
-last_updated: Oct 23, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, installation, install, setup, claude, claude code, cursor, windsurf, copilot, mcp, skills, agents
 template: howto-guide-template
 ---
@@ -149,7 +148,7 @@ When you start a session in a Spryker project without the coding rules, the plug
 
 ## Set up with GitHub Copilot
 
-Plugin version 0.8.0 or later supports GitHub Copilot CLI. The same plugin gives GitHub Copilot the skills, the agents, and the coding rules — without the Composer package and the `ai-dev:setup` console command.
+The plugin supports GitHub Copilot CLI. The same plugin gives GitHub Copilot the skills, the agents, and the coding rules — without the Composer package and the `ai-dev:setup` console command.
 
 ### Step 1: Install the plugin
 

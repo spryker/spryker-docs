@@ -1,7 +1,7 @@
 ---
 title: Install the B2B Customer Groups feature
 description: Learn how to let customer groups hold companies and business units, and how to import customer groups and their memberships in your Spryker project.
-last_updated: Nov 19, 2026
+last_updated: Dec 8, 2026
 template: feature-integration-guide-template
 related:
   - title: Customer Groups overview
@@ -19,8 +19,9 @@ This document describes how to install the B2B Customer Groups feature. The feat
 - Two Backend API resources that list, add, replace, and remove the companies and business units of a customer group, and filters of the `customer-groups` resource by customer, company, and business unit.
 - Four data importers that create customer groups and assign companies, business units, and customers to them.
 - Optional: The `customer-group` discount condition that also matches the customer groups of the customer's company and business units.
+- Optionally, product lists per customer group: the **Manage Relations** tab, which assigns product lists to a customer group, and the Storefront behavior that applies them to the buyers of the group. See [Install product lists per customer group](#install-product-lists-per-customer-group).
 
-Other rules that target a customer group evaluate only its customers: company and business unit memberships do not affect them. For how the memberships behave, see [Customer Groups overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html).
+Except for the optional `customer-group` discount condition and product lists, rules that target a customer group evaluate only its customers: company and business unit memberships do not affect them. For how the memberships behave, see [Customer Groups overview](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html).
 
 ## Prerequisites
 
@@ -31,6 +32,7 @@ Install the required features:
 | Spryker Core | {{page.release_tag}} | [Install the Spryker Core feature](/docs/pbc/all/miscellaneous/latest/install-and-upgrade/install-features/install-the-spryker-core-feature.html) |
 | Customer Account Management | {{page.release_tag}} | [Install the Customer Account Management feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-customer-account-management-feature.html) |
 | Company Account | {{page.release_tag}} | [Install the Company Account feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html) |
+| Product Lists | {{page.release_tag}} | [Install the Product Lists feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-lists-feature.html). The feature package depends on the `ProductList` module and creates a table that refers to product lists, even if you do not [install product lists per customer group](#install-product-lists-per-customer-group). |
 | API Platform | — | [Enable API Platform](/docs/integrations/spryker-api/api-platform/enablement.html). Required only for the Backend API resources in [Set up the Backend API](#set-up-the-backend-api). |
 
 ## Install feature core
@@ -52,12 +54,15 @@ Make sure the following modules have been installed:
 | CustomerExperienceManagement | vendor/spryker-feature/customer-experience-management |
 | CustomerGroup | vendor/spryker/customer-group |
 | CustomerGroupExtension | vendor/spryker/customer-group-extension |
+| ProductList | vendor/spryker/product-list |
+| ProductListExtension | vendor/spryker/product-list-extension |
+| ProductListGuiExtension | vendor/spryker/product-list-gui-extension |
 
 {% endinfo_block %}
 
 ### 2) Set up the database schema and transfer objects
 
-The feature stores the memberships in two new tables. For the data importers, it also declares the `key` columns of `spy_company` and `spy_company_business_unit`, which the company and business unit data importers already add in most projects, and a unique key on the business unit key.
+The feature stores the memberships in two new tables, and the product lists of customer groups in a third one. The third table is used only after you [install product lists per customer group](#install-product-lists-per-customer-group). For the data importers, it also declares the `key` columns of `spy_company` and `spy_company_business_unit`, which the company and business unit data importers already add in most projects, and a unique key on the business unit key.
 
 {% info_block warningBox "Check business unit keys for duplicates" %}
 
@@ -84,6 +89,7 @@ Make sure the following changes have been applied in the database:
 | --- | --- | --- |
 | spy_customer_group_to_company | table | created |
 | spy_customer_group_to_company_business_unit | table | created |
+| spy_customer_group_to_product_list | table | created |
 | index-spy_company_user-fk_company | index | created |
 | index-spy_company_user-fk_company_business_unit | index | created |
 | spy_company.key | column | created if it did not exist |
@@ -686,8 +692,8 @@ The following methods of `SprykerFeature\Zed\CustomerExperienceManagement\Custom
 
 | METHOD | DEFAULT | DESCRIPTION |
 | --- | --- | --- |
-| getCustomerGroupAssignmentIdsLimit() | 1000 | Maximum number of companies or business units that one Back Office save can select to be assigned or de-assigned on one tab. A save with more fails validation. |
-| getCustomerGroupRelationChunkSize() | 500 | Number of memberships written in one batch by a customer group save and by the membership importers. Lower values make each query smaller at the cost of more queries. |
+| getCustomerGroupAssignmentIdsLimit() | 1000 | Maximum number of companies, business units, or product lists that one Back Office save can select to be assigned or de-assigned in one table. A save with more fails validation. |
+| getCustomerGroupRelationChunkSize() | 500 | Number of memberships and product list assignments written in one batch by a customer group save and by the data importers. Lower values make each query smaller at the cost of more queries. |
 | getCustomerGroupMembershipCollectionMaxLimit() | 1000 | Maximum number of memberships that one read of the company or business unit memberships returns. |
 
 The suggestions of the customer group list filter and of the `customer-group` discount rule field return at most 20 entries each. To change a limit, override the following methods at the project level:
@@ -698,3 +704,345 @@ The suggestions of the customer group list filter and of the `customer-group` di
 | `Spryker\Zed\CompanyGui\CompanyGuiConfig` | getCompanySuggestionLimit() | 20 | Maximum number of companies suggested for the **Company** assignment type. |
 | `Spryker\Zed\CompanyBusinessUnitGui\CompanyBusinessUnitGuiConfig` | getCompanyBusinessUnitSuggestionLimit() | 20 | Maximum number of business units suggested for the **Business Unit** assignment type. |
 | `Spryker\Zed\CustomerGroup\CustomerGroupConfig` | getCustomerGroupSuggestionLimit() | 20 | Maximum number of customer groups suggested for the `customer-group` discount rule field. |
+
+## Install product lists per customer group
+
+Product lists per customer group let you control which products the buyers of a customer group see. You assign whitelists and blacklists to a customer group in the Back Office or by data import, and every buyer of the group gets them on the Storefront. For how the product lists apply, see [Product lists of a customer group](/docs/pbc/all/customer-relationship-management/latest/base-shop/customer-account-management-feature-overview/customer-groups-overview.html#product-lists-of-a-customer-group).
+
+### Prerequisites for product lists per customer group
+
+Install the following features:
+
+| NAME | VERSION | INSTALLATION GUIDE |
+| --- | --- | --- |
+| B2B Customer Groups | {{page.release_tag}} | [Install feature core](#install-feature-core) |
+| Product Lists | {{page.release_tag}} | [Install the Product Lists feature](/docs/pbc/all/product-information-management/latest/base-shop/install-and-upgrade/install-features/install-the-product-lists-feature.html) |
+
+Without further setup, a buyer gets only the product lists of the customer groups the customer is assigned to directly. To apply the product lists of a customer group to the company users of its companies and business units, register `CompanyUserCustomerGroupProviderPlugin` as described in [Optional: Apply customer-group discounts to companies and business units](#optional-apply-customer-group-discounts-to-companies-and-business-units). The plugin provides these groups to every consumer of the customer groups of a customer, so the `customer-group` discount condition also matches them.
+
+### 1) Update the required modules
+
+The `ProductList` module collects the product lists of a customer from a plugin stack, so that customer groups and merchant relationships can both add lists. Install the required modules:
+
+```bash
+composer require "spryker-feature/customer-experience-management:^3.0.0" "spryker/product-list:^1.11.0" "spryker/product-list-extension:^1.2.0" --update-with-dependencies
+```
+
+If your project uses merchant relationships, also update `spryker/merchant-relationship-product-list` to the version that provides `MerchantRelationshipCustomerProductListCollectionExpanderPlugin`:
+
+```bash
+composer update spryker/merchant-relationship-product-list --with-dependencies
+```
+
+{% info_block warningBox "Verification" %}
+
+Make sure the following plugin interface exists: `vendor/spryker/product-list-extension/src/Spryker/Zed/ProductListExtension/Dependency/Plugin/CustomerProductListCollectionExpanderPluginInterface.php`.
+
+{% endinfo_block %}
+
+### 2) Generate transfer objects for product lists
+
+The `spy_customer_group_to_product_list` table that stores the assignments is created when you [set up the database schema](#set-up-the-database-schema-and-transfer-objects) of the feature core. If you updated the modules in the previous step, apply the schema and generate the transfer objects again:
+
+```bash
+docker/sdk console propel:install
+docker/sdk console transfer:generate
+```
+
+{% info_block warningBox "Verification" %}
+
+Make sure the `spy_customer_group_to_product_list` table exists in the database.
+
+Make sure the following changes have been applied in transfer objects:
+
+| TRANSFER | TYPE | EVENT | PATH |
+| --- | --- | --- | --- |
+| CustomerGroupToProductListAssignment | class | created | src/Generated/Shared/Transfer/CustomerGroupToProductListAssignmentTransfer |
+| CustomerGroup.productListAssignment | property | created | src/Generated/Shared/Transfer/CustomerGroupTransfer |
+
+{% endinfo_block %}
+
+### 3) Set up behavior for product lists
+
+#### Collect the product lists of a customer
+
+To add the product lists of customer groups to a customer, the customer transfer must be expanded by a plugin that collects the lists of every source. Register the following plugin. If your project registers `Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\Customer\ProductListCustomerTransferExpanderPlugin`, which is deprecated, replace it with this plugin at the same position:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| ProductListCollectionCustomerTransferExpanderPlugin | Starts an empty product list collection on the customer, runs the `CustomerProductListCollectionExpanderPluginInterface` stack, and removes duplicate product list IDs. | Registered after the plugins that expand the customer with its company user. | Spryker\Zed\ProductList\Communication\Plugin\Customer |
+
+**src/Pyz/Zed/Customer/CustomerDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\Customer;
+
+use Spryker\Zed\BusinessOnBehalf\Communication\Plugin\Customer\DefaultCompanyUserCustomerTransferExpanderPlugin;
+use Spryker\Zed\CompanyUser\Communication\Plugin\Customer\CustomerTransferCompanyUserExpanderPlugin;
+use Spryker\Zed\Customer\CustomerDependencyProvider as SprykerCustomerDependencyProvider;
+use Spryker\Zed\ProductList\Communication\Plugin\Customer\ProductListCollectionCustomerTransferExpanderPlugin;
+
+class CustomerDependencyProvider extends SprykerCustomerDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\Customer\Dependency\Plugin\CustomerTransferExpanderPluginInterface>
+     */
+    protected function getCustomerTransferExpanderPlugins(): array
+    {
+        return [
+            new CustomerTransferCompanyUserExpanderPlugin(),
+            new DefaultCompanyUserCustomerTransferExpanderPlugin(),
+            new ProductListCollectionCustomerTransferExpanderPlugin(),
+        ];
+    }
+}
+```
+
+Do not register both plugins. The deprecated plugin keeps the product lists of the merchant relationships only, and without the new plugin no customer group list is added.
+
+{% info_block warningBox "Product lists set by project code" %}
+
+The new plugin rebuilds the product list collection for every customer, including a customer without a business unit, and replaces the collection that is already on the customer transfer. If your project sets product list IDs on the customer transfer in another place, those IDs are dropped. To keep them, do one of the following:
+
+- Recommended: Move that code into a plugin that implements `CustomerProductListCollectionExpanderPluginInterface` and register it in the stack below. Its IDs are then deduplicated with the IDs of the other sources.
+- If the code is a customer transfer expander plugin, register it after `ProductListCollectionCustomerTransferExpanderPlugin`. The plugin must add its IDs to the existing collection instead of replacing it. Duplicate IDs are not removed.
+
+{% endinfo_block %}
+
+Register the plugins that add the product lists of customer groups and merchant relationships, and the plugin that prevents deleting a product list that is assigned to a customer group. `MerchantRelationshipCustomerProductListCollectionExpanderPlugin` is needed only if your project uses merchant relationships and has the `MerchantRelationshipProductList` module installed. Otherwise, leave it out, as the plugin class does not exist without the module.
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| MerchantRelationshipCustomerProductListCollectionExpanderPlugin | Optional. Adds the product lists of the merchant relationships of the business unit of the customer's company user. | The `MerchantRelationshipProductList` module is installed. | Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\ProductList |
+| CustomerGroupCustomerProductListCollectionExpanderPlugin | Adds the product lists of the customer groups of the customer: the groups the customer is assigned to directly and the groups provided by `CustomerGroupProviderPluginInterface` plugins. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductList |
+| CustomerGroupProductListDeletePreCheckPlugin | Refuses to delete a product list that is assigned to a customer group. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductList |
+
+**src/Pyz/Zed/ProductList/ProductListDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\ProductList;
+
+use Spryker\Zed\MerchantRelationshipProductList\Communication\Plugin\ProductList\MerchantRelationshipCustomerProductListCollectionExpanderPlugin;
+use Spryker\Zed\ProductList\ProductListDependencyProvider as SprykerProductListDependencyProvider;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductList\CustomerGroupCustomerProductListCollectionExpanderPlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductList\CustomerGroupProductListDeletePreCheckPlugin;
+
+class ProductListDependencyProvider extends SprykerProductListDependencyProvider
+{
+    /**
+     * @return list<\Spryker\Zed\ProductListExtension\Dependency\Plugin\CustomerProductListCollectionExpanderPluginInterface>
+     */
+    protected function getCustomerProductListCollectionExpanderPlugins(): array
+    {
+        return [
+            new MerchantRelationshipCustomerProductListCollectionExpanderPlugin(), // Only if your project uses merchant relationships.
+            new CustomerGroupCustomerProductListCollectionExpanderPlugin(),
+        ];
+    }
+
+    /**
+     * @return array<\Spryker\Zed\ProductListExtension\Dependency\Plugin\ProductListDeletePreCheckPluginInterface>
+     */
+    protected function getProductListDeletePreCheckPlugins(): array
+    {
+        return [
+            new CustomerGroupProductListDeletePreCheckPlugin(),
+        ];
+    }
+}
+```
+
+The order of the collection expander plugins does not matter: each plugin only adds product list IDs, and duplicates are removed.
+
+#### Manage the product lists in the Back Office
+
+Register the following plugins to add the **Manage Relations** tab, save its selections, and show the product lists on the page that displays a customer group and on the edit page of a product list:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| ManageRelationsCustomerGroupFormTabExpanderPlugin | Adds the **Manage Relations** tab with the **Product Lists** section to the pages that create and edit a customer group. | `ProductListCustomerGroupFormExpanderPlugin` is registered. | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup |
+| ProductListCustomerGroupFormExpanderPlugin | Adds the fields that carry the product lists selected to be assigned and de-assigned, and validates them on save. | `ProductListCustomerGroupPostSavePlugin` is registered. | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup |
+| ProductListCustomerGroupPostSavePlugin | Saves the product list assignments of a customer group in the transaction of the customer group save. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup |
+| ProductListCustomerGroupViewExpanderPlugin | Adds the **Product Lists** panel to the page that shows a customer group. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup |
+| CustomerGroupProductListUsedByTableExpanderPlugin | Adds the customer groups of a product list to the **Used By** tab of the product list edit page. | None | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductListGui |
+
+**src/Pyz/Zed/CustomerGroup/CustomerGroupDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\CustomerGroup;
+
+use Spryker\Zed\CustomerGroup\CustomerGroupDependencyProvider as SprykerCustomerGroupDependencyProvider;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\ManageRelationsCustomerGroupFormTabExpanderPlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\ProductListCustomerGroupFormExpanderPlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\ProductListCustomerGroupPostSavePlugin;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\CustomerGroup\ProductListCustomerGroupViewExpanderPlugin;
+
+class CustomerGroupDependencyProvider extends SprykerCustomerGroupDependencyProvider
+{
+    /**
+     * @return list<\Spryker\Zed\CustomerGroupExtension\Dependency\Plugin\CustomerGroupPostSavePluginInterface>
+     */
+    protected function getCustomerGroupPostSavePlugins(): array
+    {
+        return [
+            new ProductListCustomerGroupPostSavePlugin(),
+        ];
+    }
+
+    /**
+     * @return list<\Spryker\Zed\CustomerGroupExtension\Dependency\Plugin\CustomerGroupFormTabExpanderPluginInterface>
+     */
+    protected function getCustomerGroupFormTabExpanderPlugins(): array
+    {
+        return [
+            new ManageRelationsCustomerGroupFormTabExpanderPlugin(),
+        ];
+    }
+
+    /**
+     * @return list<\Spryker\Zed\CustomerGroupExtension\Dependency\Plugin\CustomerGroupFormExpanderPluginInterface>
+     */
+    protected function getCustomerGroupFormExpanderPlugins(): array
+    {
+        return [
+            new ProductListCustomerGroupFormExpanderPlugin(),
+        ];
+    }
+
+    /**
+     * @return list<\Spryker\Zed\CustomerGroupExtension\Dependency\Plugin\CustomerGroupViewExpanderPluginInterface>
+     */
+    protected function getCustomerGroupViewExpanderPlugins(): array
+    {
+        return [
+            new ProductListCustomerGroupViewExpanderPlugin(),
+        ];
+    }
+}
+```
+
+**src/Pyz/Zed/ProductListGui/ProductListGuiDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\ProductListGui;
+
+use Spryker\Zed\ProductListGui\ProductListGuiDependencyProvider as SprykerProductListGuiDependencyProvider;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\ProductListGui\CustomerGroupProductListUsedByTableExpanderPlugin;
+
+class ProductListGuiDependencyProvider extends SprykerProductListGuiDependencyProvider
+{
+    /**
+     * @return array<\Spryker\Zed\ProductListGuiExtension\Dependency\Plugin\ProductListUsedByTableExpanderPluginInterface>
+     */
+    protected function getProductListUsedByTableExpanderPlugins(): array
+    {
+        return [
+            new CustomerGroupProductListUsedByTableExpanderPlugin(),
+        ];
+    }
+}
+```
+
+Add these plugins to the plugins that you registered in [Set up behavior](#set-up-behavior) of the feature core. As for the **Companies** tab, register the tab, form, and post-save plugins together. To change the position of the **Manage Relations** tab, add `ManageRelationsCustomerGroupFormTabExpanderPlugin::TAB_NAME` to the tab order, as described in [Optional: Change the order of the tabs](#optional-change-the-order-of-the-tabs). By default, the tab is displayed last.
+
+#### Grant access to the product list tables
+
+A Back Office role with restricted access rules shows empty **Product Lists** tables until you allow the following:
+
+| BUNDLE | CONTROLLER | ACTIONS |
+| --- | --- | --- |
+| customer-experience-management | available-product-list-table | selectable-table |
+| customer-experience-management | assigned-product-list-table | selectable-table, table |
+
+The **Edit** buttons of the **Product Lists** panel open the edit page of the product list, so the role also needs access to `product-list-gui/edit`. If your project uses Persistence ACL for Back Office users, also allow the `SpyCustomerGroupToProductList` entity.
+
+Clear the caches so that the new plugins, routes, and translations take effect:
+
+```bash
+docker/sdk console cache:empty-all
+docker/sdk console router:cache:warm-up:backoffice
+docker/sdk console translator:generate-cache
+docker/sdk console twig:cache:warmer
+```
+
+{% info_block warningBox "Verification" %}
+
+1. In the Back Office, go to **Customers&nbsp;<span aria-label="and then">></span> Customer Groups** and click **Edit** next to a customer group.
+2. Click the **Manage Relations** tab. Make sure the **Product Lists** section lists product lists in the **Available product lists** table.
+3. Select a product list and click **Save**. Open the edit page of the group again, and make sure the product list is listed in the **Assigned product lists** table.
+4. On the page that shows the group, make sure the **Product Lists** panel lists the product list.
+5. Go to **Catalog&nbsp;<span aria-label="and then">></span> Product Lists** and open the product list. Make sure the **Used By** tab lists the customer group, and its **Edit** button opens the **Manage Relations** tab of the group.
+6. Try to delete the product list. Make sure the deletion is refused with a message that names the customer group.
+7. On the Storefront, log in as a customer of the group. If the product list is a whitelist, make sure only its products are displayed in the catalog. If it is a blacklist, make sure its products are not displayed.
+
+{% endinfo_block %}
+
+### 4) Import product list assignments
+
+Use the `customer-group-product-list` data importer to assign product lists to customer groups in bulk. The file only adds assignments. For its columns and the rows that are rejected, see [File details: customer_group_to_product_list.csv](/docs/pbc/all/customer-relationship-management/latest/base-shop/import-and-export-data/file-details-customer-group-to-product-list.csv.html).
+
+1. Prepare your data according to your requirements. For example, `data/import/common/common/customer_group_to_product_list.csv`:
+
+```csv
+customer_group_name,product_list_key
+Trial Accounts,pl-008
+```
+
+2. Register the following plugin to enable data import:
+
+| PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
+| --- | --- | --- | --- |
+| CustomerGroupProductListDataImportPlugin | Imports the product list assignments of customer groups. | The customer groups and the product list keys exist. | SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\DataImport |
+
+**src/Pyz/Zed/DataImport/DataImportDependencyProvider.php**
+
+```php
+<?php
+
+namespace Pyz\Zed\DataImport;
+
+use Spryker\Zed\DataImport\DataImportDependencyProvider as SprykerDataImportDependencyProvider;
+use SprykerFeature\Zed\CustomerExperienceManagement\Communication\Plugin\DataImport\CustomerGroupProductListDataImportPlugin;
+
+class DataImportDependencyProvider extends SprykerDataImportDependencyProvider
+{
+    protected function getDataImporterPlugins(): array
+    {
+        return [
+            new CustomerGroupProductListDataImportPlugin(),
+        ];
+    }
+}
+```
+
+3. Add the data entity to the data import configuration, after `product-list` and `customer-group`:
+
+**data/import/local/full_EU.yml**
+
+```yaml
+    - data_entity: customer-group-product-list
+      source: data/import/common/common/customer_group_to_product_list.csv
+```
+
+Repeat the change for every data import configuration file your project uses.
+
+4. Import data:
+
+```bash
+docker/sdk console data:import --config=data/import/local/full_EU.yml customer-group-product-list
+```
+
+{% info_block warningBox "Verification" %}
+
+1. Make sure the command reports `Import status: Successful`.
+2. In the Back Office, open one of the imported customer groups. Make sure the **Product Lists** panel lists the imported product lists.
+
+{% endinfo_block %}

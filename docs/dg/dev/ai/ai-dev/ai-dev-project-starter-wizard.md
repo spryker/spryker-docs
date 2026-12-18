@@ -1,8 +1,7 @@
 ---
 title: Project Starter Wizard
 description: Turn a fresh clone of a Spryker demoshop into a customer project — one developer interview, then nine orchestrated steps to a verified running shop
-last_updated: Oct 23, 2026
-label: early-access
+last_updated: Dec 16, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, project-starter-wizard, project setup, onboarding, demoshop
 template: concept-topic-template
 related:
@@ -20,7 +19,7 @@ Every Spryker project starts from a demoshop — a complete, working reference s
 
 ![starter](https://spryker.s3.eu-central-1.amazonaws.com/docs/dg/dev/ai-dev/setup-v2.png)
 
-`project-starter-wizard` turns a fresh, un-booted clone of the Spryker B2B Marketplace demoshop into your customer project. It collects everything once up front — in a developer interview, or from a setup questionnaire you fill instead. Either way, the answers land in a resumable state file, and the wizard then drives nine specialist skills in the one order that works.
+`project-starter-wizard` turns an unmodified clone of the Spryker B2B Marketplace demoshop into your customer project. The clone can be booted or not; what matters is that nobody has customized it into a project yet. It collects everything once up front — in a developer interview, or from a setup questionnaire you fill instead. Either way, the answers land in a resumable state file, and the wizard then drives nine specialist skills in the one order that works.
 
 The wizard owns the conversation and the flow — it writes almost nothing itself. Each step delegates to a sibling skill that does the transformation work.
 
@@ -34,7 +33,7 @@ The wizard needs the SDK's skills loaded into your AI tool. If you have not done
 
 For this wizard, use the AI Dev SDK plugin in Claude Code or GitHub Copilot: it installs into the coding agent itself and needs nothing from the project, so your tooling is ready on a fresh clone. The `ai-dev:setup` console command is the alternative for other assistants, but it requires an installed project — which a fresh clone is not yet.
 
-The wizard requires plugin version 0.4.0 or later. The demo fast path requires version 0.7.0 or later, and GitHub Copilot requires version 0.8.0 or later. If the plugin is already installed, update it: run `/plugin` in Claude Code, or `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official` for GitHub Copilot.
+If the plugin is already installed, update it to the latest version: run `/plugin` in Claude Code, or `copilot plugin update spryker-ai-dev-sdk@spryker-plugins-official` for GitHub Copilot.
 
 {% info_block infoBox "Verify the installation" %}
 
@@ -79,6 +78,18 @@ The images and logo are inside the ostrem-images folder.
 
 A shorter prompt such as *"We need to set up a project."* is also sufficient — you can provide the remaining details during the interview.
 
+## Pre-flight
+
+Before the first question, the wizard runs a read-only check of the clone and your machine: the Docker daemon, a Docker volume collision with another project, ports 80 and 443, the Composer GitHub token, free disk space, the Docker SDK version pinned in `.git.docker`, the host names in `/etc/hosts`, and whether the clone is still an unmodified demoshop. Each finding goes into one of three groups:
+
+- **Stop** — for example, the clone is already a customized project. The wizard stops and explains how to return to a fresh clone.
+- **Fix myself** — the wizard fixes it, for example, it checks out the Docker SDK at the pinned version.
+- **Developer, before the boot** — something only you can do, such as removing stale Docker volumes or adding the `/etc/hosts` entries. The wizard asks for it once at the start of the interview, with the exact command, and again just before the boot.
+
+The full detail goes to `.ai-dev/preflight-report.md`.
+
+While the clone is still untouched, the wizard also records a baseline of the import data checks. Later data checks compare with it, so only findings that the run itself causes block a step — not the known issues of the shipped demoshop.
+
 ## The interview
 
 The wizard asks nine short questions and needs no further configuration decisions after them. Each question shows the demo's current default; accept it with one click or override it. Accepting every default is valid.
@@ -111,6 +122,8 @@ The wizard derives every technical value — namespace, services, region, domain
 
 Steps 1 to 7 run before the first boot, because each one changes files the boot reads.
 
+<div class="width-100">
+
 | Step | Skill | What it does |
 |------|-------|--------------|
 | 1 | `project-ci-generator` | Rebuilds the inherited product CI into a single lean project pipeline |
@@ -123,6 +136,10 @@ Steps 1 to 7 run before the first boot, because each one changes files the boot 
 | 8 | `boot-and-verify` | First boot and per-store verification, including applying the theme |
 | 9 | `translate-content` | Translates storefront content. Runs only when you selected locales to localize |
 
+</div>
+
+A step is marked done only by a check script, not by the coding agent. The script runs the import data check where the step changes data, checks the files that the step must produce, and writes the result to `.ai-dev/evidence/<step>.md`. In step 8, the checks of the verification come from a fixed list that is built from the project, and every check needs a verdict — from a script or from the verifier agent. A failed or blocked check must be named as a deviation. When something is missing, the step stays in progress, and the script names what is left.
+
 ## Run modes
 
 You choose the run mode in the interview, and the wizard honors it again on resume:
@@ -132,6 +149,8 @@ You choose the run mode in the interview, and the wizard honors it again on resu
 
 In an autonomous run, a plugin hook keeps the run going until all steps are done. When the coding agent tries to end its turn while the state file still has open steps, the hook refuses and names the next step. The hook lets the turn end when the message asks a question that only you can answer, or starts with `NEEDS YOU:`. After three refusals in a row, the hook lets the turn end. The hook needs `php` on the host; without it, the hook does nothing. Each refusal is written to `.ai-dev/hooks.log`.
 
+In both run modes, a second plugin hook blocks a rebuild (`docker/sdk up`, `reset`, or `clean-data`) and a data import while the import data check has a blocking finding. The block names the failing check and the command to run it. When the check cannot run, the hook allows the command and says so.
+
 ## When the wizard stops for you
 
 Neither run mode relaxes the hard stops. During the run, the wizard may print `⚠ ACTION NEEDED` and wait for something only you can do:
@@ -140,19 +159,26 @@ Neither run mode relaxes the hard stops. During the run, the wizard may print `�
 - **Update `/etc/hosts`** — this requires sudo. If you skip it, the setup still completes, but browser checks are marked as blocked.
 - **Approve destructive actions** — the wizard shows exactly what will be removed and waits for your confirmation.
 - **Supply your own images and logo** in generate mode.
-- **Point Git at your repository and commit when ready** — the wizard stages files but never commits or pushes.
+- **Point Git at your repository and commit when ready** — the wizard leaves every change unstaged and lists the changed files. It stages or commits only when you ask for it, and it never pushes.
 
 Any step failure also returns control to you, in both modes.
 
 ## Run artifacts
 
-The run writes three files into the clone's own tree under `.ai-dev/`:
+The run writes these files into the clone's own tree under `.ai-dev/`:
+
+<div class="width-100">
 
 | File | Role |
 |------|------|
 | `project-setup.md` | The state — interview answers and a step table with per-step status. Resume reads this file |
 | `run.log` | The timeline — step boundaries, conditional skips with their reason, hard stops, and every resume |
 | `decision-log.md` | The rationale — each autonomous decision with its evidence and how to reverse it |
+| `evidence/<step>.md` | The proof for each finished step — the check command, its output, and the verdicts |
+| `preflight-report.md` | The full detail of the pre-flight findings |
+| `gate-baseline.json` | The import data findings of the untouched clone, so that later checks report only new findings |
+
+</div>
 
 ## What you get at the end
 
@@ -165,7 +191,7 @@ A transformed clone with:
 - A lean, project-owned CI pipeline
 - A vendored Cypress test suite
 
-All of it booted and verified per store by an independent verifier agent, with all changes staged but never committed — you review everything before it enters the project's history.
+All of it booted and verified per store by an independent verifier agent, with all changes left unstaged — you review everything before it enters the project's history.
 
 The closing summary flags what still needs a human before go-live, such as a git remote that still points at the demoshop upstream, a still-shipped Spryker logo, or translation debt from locales left as English copies.
 
@@ -178,10 +204,11 @@ The closing summary flags what still needs a human before go-live, such as a git
 - **I selected the wrong stores or demo-data strategy.** Before the boot starts, tell Claude Code what to change. On a fresh clone, the wizard can undo and rerun the configuration from the appropriate point. After the boot, changing stores or the catalog requires the data to be wiped and reloaded; the wizard explains what will be removed before asking for approval.
 - **The session closed, or I interrupted the run.** Reopen Claude Code in the same project directory and say *"Continue the project setup."* The wizard reads the completed work and resumes from where it stopped; it does not start over.
 - **The setup is slow or uses many tokens.** This is expected in generate mode or with real translation enabled. If you do not need these options, adapt or clean is considerably lighter.
-- **The wizard will not start: "not a fresh clone" or "wrong shop".** It runs only on an untouched, un-booted B2B Marketplace demoshop. Start with a clean clone, or ask Claude Code to guide you through restoring the project to a fresh state.
-- **A step has failed.** The wizard stops at the failed step and records what happened; it never continues past a failure. Share the exact message with Claude Code so it can check the known issues before attempting a fix.
+- **The wizard will not start: "not a fresh clone" or "wrong shop".** It runs only on an unmodified B2B Marketplace demoshop. A booted demoshop is fine; tracked changes under `src/`, `data/import/`, or `config/`, a registered custom namespace, changed stores, or real business data stop the run. Start with a clean clone, or ask Claude Code to guide you through restoring the project to a fresh state.
+- **A step has failed.** The wizard stops at the failed step and records what happened; it never continues past a failure. It looks up the error message in its catalog of known issues before it attempts a fix.
+- **A rebuild or data import is blocked.** The import data check has a blocking finding. The message names the failing check and its first finding. Ask Claude Code to fix the data, then run the command again.
 
 ## Requirements
 
-- A fresh, un-booted clone of the [Spryker B2B Marketplace demoshop](/docs/about/all/spryker-marketplace/marketplace-b2b-suite.html)
+- An unmodified clone of the [Spryker B2B Marketplace demoshop](/docs/about/all/spryker-marketplace/marketplace-b2b-suite.html), booted or not
 - An AI tool with the SDK's skills loaded — see [Before you start](#before-you-start)

@@ -1,7 +1,7 @@
 ---
 title: Configure multiple AI providers for AI Commerce
 description: Learn how to configure OpenAI, AWS Bedrock, and Anthropic providers independently for each AI Commerce feature.
-last_updated: Nov 18, 2026
+last_updated: Dec 14, 2026
 template: howto-guide-template
 ---
 
@@ -50,7 +50,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
             'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SMART_PIM_OPENAI_MODEL,
             'parameters' => [
                 'reasoning' => [
-                    'effort' => 'minimal',
+                    'effort' => 'none',
                 ],
             ],
         ],
@@ -81,7 +81,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
             'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_QUICK_ORDER_VISUAL_ADD_TO_CART_OPENAI_MODEL,
             'parameters' => [
                 'reasoning' => [
-                    'effort' => 'minimal',
+                    'effort' => 'none',
                 ],
             ],
         ],
@@ -112,7 +112,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
             'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SEARCH_BY_IMAGE_OPENAI_MODEL,
             'parameters' => [
                 'reasoning' => [
-                    'effort' => 'minimal',
+                    'effort' => 'none',
                 ],
             ],
         ],
@@ -302,7 +302,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
             'model' => AiFoundationConstants::CONFIGURATION_REFERENCE_PREFIX . AiCommerceConstants::CONFIGURATION_KEY_SMART_CMS_OPENAI_MODEL,
             'parameters' => [
                 'reasoning' => [
-                    'effort' => 'minimal',
+                    'effort' => 'none',
                 ],
             ],
         ],
@@ -332,7 +332,7 @@ $config[AiFoundationConstants::AI_CONFIGURATIONS] = [
 
 The configuration values that use `CONFIGURATION_REFERENCE_PREFIX` are resolved at runtime from the Back Office configuration database. This means model names and API tokens are managed in the Back Office rather than hardcoded in config files.
 
-The OpenAI entries set `parameters.reasoning.effort`, which tells the model how much to think before it answers. The default is `minimal` for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, and Search by Image, and `none` for the Back Office Assistant agents. Supported values depend on the model and can include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. If you change the OpenAI model, make sure that it supports the configured value. For details, see [Reasoning models](https://developers.openai.com/api/docs/guides/reasoning) in the OpenAI documentation.
+The OpenAI entries set `parameters.reasoning.effort`, which tells the model how much to think before it answers. The default is `none` for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, Search by Image, and the Back Office Assistant agents. When you change the OpenAI model or effort, make sure that it supports the configured values. For details, see [Reasoning models](https://developers.openai.com/api/docs/guides/reasoning) in the OpenAI documentation.
 
 ## 2) Sync the AI vendor configuration
 
@@ -375,7 +375,7 @@ The model dropdown lists only the models that Spryker tested with the request of
 
 Each AI Commerce feature sends a fixed request to the AI provider. The request is different for each feature and provider, and includes settings such as reasoning effort, thinking mode, token limits, tools, and streaming. Models do not accept the same request, and the provider rejects an unsupported setting with an HTTP 4xx error. As a result, an AI feature can fail after you change the model, and the error does not always show the cause. For example:
 
-- OpenAI rejects `reasoning.effort` with HTTP 400 on models that do not support reasoning. Of the `gpt-6` models, only `gpt-6-luna` and `gpt-6.1-terra` support the effort `none` that the Back Office Assistant sends.
+- OpenAI rejects `reasoning.effort` with HTTP 400 on models that do not support reasoning. Of the `gpt-6` models, only `gpt-6-luna` and `gpt-6.1-terra` support the effort `none` that the AI Commerce features send.
 - AWS Bedrock and Anthropic reject the old thinking format (`budget_tokens`) on new models. Old models do not support adaptive thinking and effort.
 - New models reject the `temperature` and `top_p` parameters that old models accept.
 
@@ -389,16 +389,26 @@ Supported models per feature and provider. The first model in each cell is the d
 
 | FEATURE | OPENAI | AWS BEDROCK | ANTHROPIC |
 |---------|--------|-------------|-----------|
-| Smart PIM | `gpt-5-nano`, `gpt-5-mini` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
-| Smart CMS Content Assistant | `gpt-5-nano`, `gpt-5-mini` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
-| Visual Add to Cart | `gpt-5-nano`, `gpt-5-mini` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
-| Search by Image | `gpt-5-nano`, `gpt-5-mini` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
+| Smart PIM | `gpt-6-luna`, `gpt-6.1-terra` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
+| Smart CMS Content Assistant | `gpt-6-luna`, `gpt-6.1-terra` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
+| Visual Add to Cart | `gpt-6-luna`, `gpt-6.1-terra` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
+| Search by Image | `gpt-6-luna`, `gpt-6.1-terra` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
 | Back Office Assistant | `gpt-6-luna`, `gpt-6.1-terra` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
 | Storefront Assistant | `gpt-6-luna`, `gpt-6.1-terra` | `eu.anthropic.claude-haiku-5-5`, `eu.anthropic.claude-sonnet-5-5` | `claude-haiku-5-5`, `claude-sonnet-5-5` |
 
 </div>
 
 Spryker selects the default models because they give the best balance of cost and reliability for each feature. The AWS Bedrock model IDs are EU geo inference profiles with the `eu.` prefix.
+
+### Unsupported models
+
+AI Commerce features support only the models in the preceding table. All other models are unsupported, because Spryker did not test them with the requests of the features. The unsupported models include the following:
+
+- OpenAI: GPT-5 and older models, for example `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-4.1`, `gpt-4.1-mini`, `gpt-4o`, and `gpt-4o-mini`.
+- Anthropic: Claude 4.5 and older models, for example `claude-opus-4`, `claude-sonnet-4-5`, and `claude-haiku-4-5`.
+- AWS Bedrock: Claude 4.5 and older model IDs, for example `eu.anthropic.claude-sonnet-4-5-20250929-v1:0` and `eu.anthropic.claude-haiku-4-5-20251001-v1:0`.
+
+If you select an unsupported model, the feature can fail with an HTTP 4xx error from the AI provider.
 
 ### Unsupported stored model
 
@@ -411,12 +421,12 @@ To add a model to a dropdown, add an entry to the `options` list of the model se
 ```yaml
 - key: openai_model
   type: select
-  default_value: 'gpt-5-nano'
+  default_value: 'gpt-6-luna'
   options:
-      - value: 'gpt-5-nano'
-        label: GPT-5 nano
-      - value: 'gpt-5-mini'
-        label: GPT-5 mini
+      - value: 'gpt-6-luna'
+        label: GPT-6 Luna
+      - value: 'gpt-6.1-terra'
+        label: GPT-6.1 Terra
 ```
 
 The `default_value` must be one of the `options` values, otherwise `configuration:sync` fails. For details about the validation, see [Options](/docs/dg/dev/backend-development/configuration-management.html#options).
@@ -445,3 +455,11 @@ The following table maps each feature to its configuration constants and the Bac
 </div>
 
 All constants are in your project's `Pyz\Shared\AiCommerce\AiCommerceConstants`.
+
+## Troubleshooting
+
+### A feature fails after OpenAI removed the GPT-5 models
+
+OpenAI removed `gpt-5-nano` and `gpt-5-mini` from its API on December 11, 2026. If you saved one of these models for Smart PIM, Smart CMS Content Assistant, Visual Add to Cart, or Search by Image, the feature fails with an HTTP 4xx error.
+
+To fix the error, select `gpt-6-luna` or `gpt-6.1-terra` for the feature and click **Save**. For details, see [Unsupported stored model](#unsupported-stored-model).

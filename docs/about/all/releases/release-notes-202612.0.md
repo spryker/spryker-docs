@@ -89,7 +89,8 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/v
 Merchants can now model complex configurable products natively and let buyers configure them directly in the storefront. Configurations are defined through an importable file with dependency logic, while the storefront automatically disables incompatible options. 
 
 {% include carousel.html
-images="https://spryker.s3.eu-central-1.amazonaws.com/docs/About/Releases/release-notes-202612/Custom+Configurable+Products.png"
+images="
+https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/Custom%20Configurable%20Products.png|Custom configurable products|"
 %}
 
 **Key capabilities:**
@@ -135,7 +136,7 @@ Business admins can now target discounts and catalogs to customer groups. This m
 
 {% include carousel.html
 images="
-https://spryker.s3.eu-central-1.amazonaws.com/docs/About/Releases/release-notes-202612/customer-groups-victor-voice.mp4||"
+https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/customer-groups-victor-voice.mp4||"
 %}
 
 **Key capabilities:**
@@ -205,7 +206,8 @@ https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/e
 Spryker now provides a standardized set of eCommerce tracking events aligned with Google best practices. This makes it easier to connect storefront activity to Google Analytics and collect reliable behavioral and transaction data without building custom tracking first. Customers can then use this data in Google Analytics to create their own reports and dashboards.
 
 {% include carousel.html
-images="https://spryker.s3.eu-central-1.amazonaws.com/docs/About/Releases/release-notes-202612/Google+Analytics+Events+Tracking.png"
+images="
+https://d2s0ynfc62ej12.cloudfront.net/docs/About/Releases/release-notes-202612/Google%20Analytics%20Events%20Tracking.png|Google Analytics events tracking|"
 %}
 
 **Key capabilities:**

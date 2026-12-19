@@ -1,7 +1,7 @@
 ---
 title: API Platform configuration
 description: Configure API Platform in Spryker using PHP-based configuration files with environment-specific settings.
-last_updated: Sep 14, 2026
+last_updated: Dec 18, 2026
 template: howto-guide-template
 related:
   - title: Security
@@ -73,6 +73,82 @@ return static function (SprykerApiPlatformConfig $sprykerApiPlatform): void {
 ```
 
 For the GlueBackend application, set `apiTypes(['backend'])` and list the modules that application still serves via Glue in `excludedPathFragments()`.
+
+## Additional options of spryker_api_platform.php
+
+Besides the three settings above, `spryker_api_platform.php` accepts the options in the following table. In the PHP configuration, call the camel-case method of an option, for example `isMethodNotAllowedStatusEnabled()` for `is_method_not_allowed_status_enabled`.
+
+<div class="width-100">
+
+| OPTION | DEFAULT | DESCRIPTION |
+|--------|---------|-------------|
+| `is_method_not_allowed_status_enabled` | `true` | Answers a request to an existing path with an unsupported HTTP method with `405` and an `Allow` header. Set it to `false` to answer `404`, as the Glue REST API did. |
+| `operation_permission_check` | `false` | Adds a permission check for each operation to its security expression. See [Check permissions for each operation](#check-permissions-for-each-operation). |
+| `contract_coverage_excluded_resources` | `[]` | Resource short names that the contract coverage check does not enforce. |
+| `contract_coverage_enforced_dimensions` | `[]` | Contract coverage dimensions that fail the check. |
+| `contract_coverage_baseline` | `[]` | Coverage items that a known product bug keeps uncovered. |
+| `contract_coverage_ownership_security_attributes` | `[]` | Security voter attributes that grant access by ownership. |
+| `contract_coverage_excluded_unconstrained_attributes` | `[]` | Typed writable attributes that need no constraint. |
+
+</div>
+
+For the contract coverage options, see [Prove API Platform contract coverage](/docs/integrations/spryker-api/api-platform/contract-coverage.html).
+
+Example:
+
+```php
+<?php
+
+declare(strict_types = 1);
+
+use Symfony\Config\SprykerApiPlatformConfig;
+
+return static function (SprykerApiPlatformConfig $sprykerApiPlatform): void {
+    $sprykerApiPlatform->apiTypes(['storefront']);
+
+    // Answer an unsupported HTTP method on an existing path with 404 instead of 405.
+    $sprykerApiPlatform->isMethodNotAllowedStatusEnabled(false);
+
+    $sprykerApiPlatform->operationPermissionCheck(true);
+};
+```
+
+### Check permissions for each operation
+
+By default, the `security` expression of an operation decides who can call it. With `operation_permission_check` enabled, API Platform gives each operation a permission identifier and joins an `is_granted()` check of this identifier to the security expression of the operation with `and`. A security voter then decides, for each operation, if the caller has the permission.
+
+For example, `GET /orders` with the expression `is_granted('ROLE_CUSTOMER')` becomes `(is_granted('ROLE_CUSTOMER')) and is_granted('api.storefront.orders.get-collection')`. An operation without a `security` expression gets only the permission check.
+
+The identifier has the form `api.<API type>.<resource>.<operation kind>`, for example `api.storefront.orders.get-collection`. The operation kind is one of `get-collection`, `get`, `post`, `put`, `patch`, and `delete`. For an operation on a URI template other than the default `/<resource>` and `/<resource>/{id}`, API Platform appends the name or the URI template of the operation. Operations with the same method and URI template are one endpoint and share the identifier.
+
+API Platform does not ship a voter for these identifiers. Register a voter that supports them, for example in your project, before you enable the option. Otherwise Symfony denies the requests.
+
+To list the identifiers, run the `api:permission-registry:dump` command. It writes every operation with its identifier, method, URI template, and original security expression to a JSON file. The command exists only when `operation_permission_check` is enabled:
+
+```bash
+docker/sdk cli GLUE_APPLICATION=GLUE_STOREFRONT glue api:permission-registry:dump
+```
+
+By default, the command writes `PermissionRegistry/<ApiType>.json` in the generated directory, which is `src/Generated/Api` by default. Use `--output` to write another file. The command fails when one identifier belongs to different endpoints.
+
+An operation can name the URI variable that holds the owner of the resource in the `securityOwnership` entry of its `extraProperties`. The registry lists this variable as `ownership_owner_uri_variable`:
+
+```yaml
+operations:
+  - type: Get
+    extraProperties:
+      securityOwnership:
+        ownerUriVariable: customerReference
+```
+
+## Request locale
+
+API Platform sets the locale of a request from the `Accept-Language` header, so validation messages and error responses are in the language of the caller. If the header is missing or no locale matches, a default locale applies.
+
+- **Storefront API:** the locale is chosen from the locales of the current store.
+- **Backend API:** a request has no store context, so the locale is chosen from the supported locales of the system configuration. If none matches, the default is `en_US`, or the first supported locale when `en_US` is not supported. In a provider or processor, `hasLocale()`, `getLocale()`, and `findLocaleName()` of `LocaleAwareTrait` return the resolved locale.
+
+For translating the messages that a module declares, see [Translate validation messages](/docs/integrations/spryker-api/api-platform/validation-schemas.html#translate-validation-messages).
 
 ## Native API Platform configuration (api_platform.php)
 

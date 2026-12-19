@@ -1,7 +1,7 @@
 ---
 title: Resource schemas
 description: Understanding API Platform resource schema definitions in Spryker.
-last_updated: Sep 23, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: Integrate API Platform
@@ -324,6 +324,51 @@ isActive:
   type: boolean
   default: true     # Defaults to true if not provided
 ```
+
+#### allowWhitespace
+
+API Platform trims leading and trailing whitespace from every string value that a client sends in `data.attributes` of the request body. This includes strings in nested objects and lists. The trimming runs after deserialization and before validation, so your constraints see the trimmed value. Values that the client did not send and values in responses are not changed.
+
+Set `allowWhitespace: true` on a property to keep the submitted value as sent. Use it when leading or trailing whitespace is meaningful, for example in a password:
+
+```yaml
+password:
+  type: string
+  allowWhitespace: true   # The value is validated and stored exactly as sent
+  writable: true
+  readable: false
+```
+
+The flag covers the whole subtree of the property. Do not set it on a property inside the `items` of a list: list items are not inspected, so the flag would have no effect, and `api:generate` rejects it. Set it on the list property instead.
+
+#### syntheticIdentifier
+
+A resource that represents a single fixed object, for example a payment initialization, has no real identifier. API Platform still needs an identifier property to build the IRI of the resource. Mark that property with `syntheticIdentifier: true` to reproduce the Glue REST behavior: the response carries `data.id: null`, and the [contract coverage](/docs/integrations/spryker-api/api-platform/contract-coverage.html) check does not demand an `id` for it.
+
+```yaml
+paymentId:
+  type: string
+  identifier: true
+  syntheticIdentifier: true
+  writable: false
+```
+
+#### collectionOnly and itemOnly
+
+Some properties exist in only one response shape. Mark them so the contract coverage check does not demand them from the other shape:
+
+- `collectionOnly: true` marks a property that only the response of a collection operation carries, for example pagination metadata. Item operations do not owe it.
+- `itemOnly: true` marks a property that only the response of an item operation carries. Use it when the collection answers a summary and the detail read answers the full resource. Collection operations do not owe it.
+
+```yaml
+pagination:
+  type: array
+  readable: true
+  writable: false
+  collectionOnly: true
+```
+
+The three flags `syntheticIdentifier`, `collectionOnly`, and `itemOnly` describe the response contract only. They do not change what the API returns.
 
 ## Typed nested objects
 
@@ -1030,6 +1075,11 @@ Each operation entry accepts the following optional keys:
 | `openapiContext` | OpenAPI details for the operation: `summary`, `parameters`, `responses`, and a custom `requestBody` example. |
 | `openapi` | Set to `false` to keep the route but hide the operation from the OpenAPI document and Swagger UI. |
 | `security`, `securityMessage` | Operation-level security expression. See [Security expressions](#security-expressions). |
+| `headers` | Response headers that API Platform adds to the successful response. See [Adding response headers](#adding-response-headers). |
+| `requirements` | Regular expressions that the URI variables must match. See [Constraining URI variables](#constraining-uri-variables). |
+| `controller` | Symfony controller that answers the operation instead of the provider. See [Replacing the controller of an operation](#replacing-the-controller-of-an-operation). |
+| `extraProperties` | Additional operation metadata, for example `notFoundCode` and `notFoundMessage`. See [Documenting the not-found response](#documenting-the-not-found-response). |
+| `openapiContext.responses` | The responses of the operation, with optional error `codes`. See [Declaring responses and error codes](#declaring-responses-and-error-codes). |
 
 #### Documenting query parameters
 
@@ -1064,6 +1114,8 @@ operations:
 
 Do not declare `page[limit]` and `page[offset]`: they are added to every paginated collection operation automatically. See [Pagination](#pagination).
 
+Every entry of `openapiContext.parameters` needs a `name`. OpenAPI requires it, so an entry without a `name` makes `api:generate` fail instead of being dropped silently.
+
 #### Hiding an operation from the documentation
 
 Some operations exist only to answer legacy URL shapes with a `400` or `501` error, for example `GET /abstract-products/abstract-product-prices` next to the real `GET /abstract-products/{sku}/abstract-product-prices`. Mark them with `openapi: false`. The route keeps working, but Swagger UI does not list the operation as an endpoint.
@@ -1076,6 +1128,125 @@ operations:
     description: 'Returns 400 when called without the abstract product SKU.'
     openapi: false
 ```
+
+#### Adding response headers
+
+Use `headers` to add fixed headers to the successful response of an operation. The headers apply to every HTTP method, so you can use them on a `Post`. This is different from `cacheHeaders`, which applies only to `GET` and `HEAD`. Each header name maps to a string value. A value that is not a string makes `api:generate` fail.
+
+For example, an access token response must not be cached:
+
+```yaml
+operations:
+  - type: Post
+    headers:
+      Cache-Control: no-store
+      Pragma: no-cache
+```
+
+#### Constraining URI variables
+
+By default, a URI variable matches one path segment, so it cannot contain a slash. Use `requirements` to give a variable its own regular expression. For example, a glossary key can contain slashes:
+
+```yaml
+operations:
+  - type: Get
+    uriTemplate: '/glossary-keys/{key}'
+    uriVariables:
+      key: { identifiers: [key] }
+    requirements:
+      key: '.+'
+```
+
+#### Replacing the controller of an operation
+
+Use `controller` to name a Symfony controller that answers the operation. Resources that need an operation only to build the IRI of their sub-resources use it together with `openapi: false`, so the route stays unreachable and hidden:
+
+```yaml
+operations:
+  - type: Get
+    uriTemplate: '/wishlists/{wishlistUuid}/wishlist-items/{uuid}'
+    controller: ApiPlatform\Symfony\Action\NotFoundAction
+    internal: true
+    read: false
+    output: false
+    openapi: false
+```
+
+`internal: true` states that the operation is unreachable on purpose, so the contract coverage check does not count it as a gap. `output: false` states that the operation returns no body.
+
+#### Declaring responses and error codes
+
+The responses under `openapiContext.responses` are the single source of truth for the contract of an operation. The generator carries them into the OpenAPI document and into the [contract coverage](/docs/integrations/spryker-api/api-platform/contract-coverage.html) check. An operation that you hide with `openapi: false` keeps its declared statuses for the check.
+
+An error response can list the error codes that it answers with. Use `codes` on a `4xx` or `5xx` response. Each entry is either a code string or an object with a `code` and a `description`. A response that declares `codes` needs a `description`. Always quote a code, because a JSON:API error code is a string and `'005'` keeps its leading zero:
+
+```yaml
+operations:
+  - type: Delete
+    openapiContext:
+      responses:
+        404:
+          description: 'The cart code was not found.'
+          codes:
+            - code: '3301'
+              description: 'Cart code not found in the cart.'
+            - '3303'
+```
+
+Each code becomes one JSON:API error example in the OpenAPI document.
+
+Declare codes that every operation of a resource shares once with `commonErrorCodes` at the resource level. Each entry needs a `status` and a `code`. A common code is added to every response with the same status that declares `codes`. It never creates a response, so `api:generate` fails when no operation of the merged resource declares `codes` for that status:
+
+```yaml
+resource:
+  name: Carts
+  shortName: carts
+
+  commonErrorCodes:
+    - status: 422
+      code: '901'
+      description: 'Request validation failed.'
+```
+
+`api:generate` reports all invalid declarations at once, for example `codes` on a success status or a `commonErrorCodes` entry without an error status.
+
+The Storefront API also documents its shared error codes on every response that declares `codes`. See [Error responses](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#error-responses).
+
+#### Documenting the not-found response
+
+The OpenAPI document and the real `404` response must show the same error. There are two ways to declare it.
+
+**In the resource schema.** Use this when the module raises its own not-found error. Set `notFoundCode` and `notFoundMessage` in the `extraProperties` of the operation. This declaration only documents the error, and the document shows the message as written. Use the name of the URI variable in the message, for example `Customer with reference "{customerReference}" was not found.`:
+
+```yaml
+operations:
+  - type: Get
+    uriTemplate: '/customers/{customerReference}/addresses/{uuid}'
+    extraProperties:
+      notFoundCode: '404'
+      notFoundMessage: 'Address was not found.'
+```
+
+**In the provider.** Add one pair of constants with `NOT_FOUND` in the name, one ending the message and one ending the code:
+
+```php
+public const string ERROR_CODE_CUSTOMER_NOT_FOUND = '404';
+
+public const string ERROR_MESSAGE_CUSTOMER_NOT_FOUND = 'Customer not found.';
+```
+
+The runtime returns this error when the provider returns `null` for a missing item, and the OpenAPI document uses the same pair. A provider can declare only one pair, because a `null` result does not say which entity is missing. A second pair throws an `AmbiguousNotFoundErrorDeclarationException`. The declaration in `extraProperties` takes precedence over the provider constants.
+
+#### Error responses in the OpenAPI document
+
+You do not have to declare the common error responses. The generated OpenAPI document adds them to every operation:
+
+- `400` to every operation.
+- `401` and `403` to every protected operation. An operation is protected when it has a `security` expression or when `securityBearerAuthRequired` is set on it. Use `securityBearerAuthRequired` for an operation whose processor demands a bearer token without a `security` expression.
+- `404` to every item operation.
+- A `default` response that covers `405`, `406`, and `415`.
+
+All error responses use the Glue error schema with examples, instead of the error schemas of API Platform. Responses that you declare are kept, and the error examples that you declare for them are kept too.
 
 ### Write-only resources need `gen_id: false`
 
@@ -1219,6 +1390,25 @@ return $resources;
 ```
 
 Native API Platform resources that do not extend `AbstractProvider` return a `TraversablePaginator` instead. See [Native API Platform resources](/docs/integrations/spryker-api/api-platform/native-api-platform-resources.html).
+
+### Adding meta data to a collection
+
+A provider that extends `AbstractProvider` can describe the collection as a whole, for example the approval status of a cart. Call `addCollectionMeta()` with the name of the member and its value:
+
+```php
+$this->addCollectionMeta('approvalStatus', 'waiting');
+```
+
+API Platform adds each member to the top-level `meta` object of the JSON:API collection response, next to `pagination`. Single-resource responses do not get these members.
+
+```json
+{
+    "meta": {
+        "approvalStatus": "waiting"
+    },
+    "data": []
+}
+```
 
 ### Global pagination defaults
 
@@ -1501,6 +1691,8 @@ docker/sdk cli GLUE_APPLICATION=GLUE_BACKEND glue api:debug customers --api-type
 docker/sdk cli GLUE_APPLICATION=GLUE_BACKEND glue api:generate --validate-only
 ```
 
+To list the list-shaped properties and how well the published contract describes their elements, use `api:collections:report`. See [Report untyped collections](/docs/integrations/spryker-api/api-platform/typed-collections.html#report-untyped-collections).
+
 ### Common schema errors
 
 The generator validates schemas and provides detailed error messages:
@@ -1687,6 +1879,10 @@ Use `securityPostValidation` when the authorization decision depends on **valida
 
 For detailed information about the authentication flow, role mapping, and accessing the authenticated user in providers, see [Security](/docs/integrations/spryker-api/authenticating-and-authorization/security.html).
 
+### MCP tools
+
+A resource schema can also declare an `mcp:` section. The generator writes it as MCP tool operations, validates it, and rejects duplicate tool names. For the syntax and how to add a tool, see [Add tools to the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html).
+
 ## Generation commands
 
 ### Basic generation
@@ -1703,7 +1899,23 @@ docker/sdk cli GLUE_APPLICATION=GLUE_STOREFRONT glue api:generate storefront
 docker/sdk cli GLUE_APPLICATION=GLUE_BACKEND glue api:generate --dry-run           # Preview without writing
 docker/sdk cli GLUE_APPLICATION=GLUE_BACKEND glue api:generate --validate-only     # Only validate schemas
 docker/sdk cli GLUE_APPLICATION=GLUE_BACKEND glue api:generate --resource=customers  # Generate single resource
+docker/sdk cli GLUE_APPLICATION=GLUE_BACKEND glue api:generate --keep-existing       # Keep generated files the schemas no longer produce
 ```
+
+### What the generator writes and removes
+
+The generator keeps the output directory in place and changes it as little as possible:
+
+- It writes a generated file only when the content changes. The `@generated` header of a file has no time stamp, so unchanged schemas produce identical files. Because of this, the container of a Glue application in debug mode is not rebuilt on every request.
+- After a complete run, it removes only the generated files that the current schemas no longer produce. Use `--keep-existing` to keep them.
+- `--validate-only` validates the schemas and does not remove the generated resource directory.
+- The container becomes stale when you add, change, or remove a schema file or a schema directory.
+
+{% info_block warningBox "Overriding the generator" %}
+
+`ResourceGenerator::prepareGeneration()` no longer has the `$isKeepExisting` parameter and no longer removes the output directory. If your project overrides `prepareGeneration()` or `cleanOutputDirectory()`, adapt the override.
+
+{% endinfo_block %}
 
 ### Output
 

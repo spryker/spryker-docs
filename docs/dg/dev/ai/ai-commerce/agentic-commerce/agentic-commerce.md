@@ -1,7 +1,7 @@
 ---
 title: Agentic Commerce
 description: Learn how the Agentic Commerce feature lets an AI assistant act for a buyer in a Spryker shop, with OAuth consent, scopes, MCP tools, and a cart hand-off link.
-last_updated: Dec 16, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
@@ -10,6 +10,8 @@ related:
     link: docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
   - title: Install the Agentic Commerce feature
     link: docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
+  - title: Extend and configure Agentic Commerce
+    link: docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html
   - title: Storefront MCP server
     link: docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html
   - title: Install the Storefront MCP server
@@ -24,7 +26,7 @@ This is an early-access preview. The interface, the configuration, and the packa
 
 {% endinfo_block %}
 
-The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-commerce` package. It runs on top of the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) of Glue Storefront. To install it, see [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html). To try it as a buyer, see [Use and test the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html).
+The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-commerce` package. It runs on top of the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) of Glue Storefront. To install it, see [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html). To try it as a buyer, see [Use and test the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html). To add your own tools, change what the tools return, or use the plugin extension points, see [Extend and configure Agentic Commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html).
 
 ## What the assistant can do
 
@@ -65,7 +67,13 @@ A consent is the approval of one client by one buyer. It is for a set of permiss
 
 ### Separate keys
 
-The feature signs its access tokens with its own key pair and encrypts its refresh tokens with its own key. A token of an assistant never works as a Storefront token, and a Storefront token never works for an assistant. Each project must generate its own keys. For the steps, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).
+The feature signs its access tokens with a key pair and encrypts its refresh tokens with an encryption key. Separate keys are recommended for production, but they are not required:
+
+- **With a key pair of its own,** a Storefront token never works as a token of an assistant, and a token of an assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront.
+- **With the Storefront key pair,** the feature still works. Only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of assistants out of your Storefront APIs. Demo shops, test environments, and local development can use this setup.
+- **The refresh token encryption key** can be the same as the encryption key of your Storefront OAuth setup. The Storefront refresh grant refuses a refresh token of an assistant, because the token belongs to another client.
+
+The feature does not check that the keys differ. If your project needs this check, add a plugin that implements `AgenticCommerceTokenPreIssuePluginInterface`. For details, see [Key separation check](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html#key-separation-check). For the steps to create keys, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).
 
 ## Scopes
 

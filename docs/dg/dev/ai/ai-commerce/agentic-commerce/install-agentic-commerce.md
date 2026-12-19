@@ -1,7 +1,7 @@
 ---
 title: Install the Agentic Commerce feature
 description: Learn how to install the Agentic Commerce feature, so that an AI assistant can act for a buyer in your Spryker shop with the buyer's consent.
-last_updated: Dec 16, 2026
+last_updated: Dec 18, 2026
 template: feature-installation-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, cart hand-off, agent, install
@@ -10,6 +10,8 @@ related:
     link: docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
   - title: Agentic Commerce
     link: docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html
+  - title: Extend and configure Agentic Commerce
+    link: docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html
   - title: Storefront MCP server
     link: docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html
   - title: Install the Storefront MCP server
@@ -80,10 +82,10 @@ Make sure the following module has been installed:
 
 ### 2) Set up the configuration
 
-The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Always create a separate private key, public key, and encryption key for the feature. Do not share them with your Storefront OAuth setup.
+The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. For production, create a separate private key, public key, and encryption key for the feature. Separate keys are recommended, but the feature does not require them. The feature does not check that the keys differ from your Storefront OAuth keys. For a check, see [Key separation check](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html#key-separation-check).
 
-- **Key pair:** The Spryker demo shops reuse the key pair of their Storefront OAuth setup. Your project must not. With a key pair of its own, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. With a shared key pair, only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
-- **Encryption key:** The Spryker demo shops reuse `OauthConstants::ENCRYPTION_KEY` of their Storefront OAuth setup, only to keep the demo setup small. Your project must not. The feature does not stop you from using the same key, and the Storefront refresh grant refuses a refresh token of an AI assistant, because the token belongs to another client. But with a key of its own, the Storefront cannot even read such a token, a leaked key of the feature does not expose the refresh tokens of your Storefront, and you can replace the key of the feature without signing out the buyers of your Storefront.
+- **Key pair:** With a key pair of its own, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. You can reuse the key pair of your Storefront OAuth setup, for example in a demo shop, a test environment, or local development. Then only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
+- **Encryption key:** You can reuse `OauthConstants::ENCRYPTION_KEY` of your Storefront OAuth setup. The Storefront refresh grant refuses a refresh token of an AI assistant, because the token belongs to another client. With a key of its own, the Storefront cannot even read such a token, a leaked key of the feature does not expose the refresh tokens of your Storefront, and you can replace the key of the feature without signing out the buyers of your Storefront.
 
 1. Generate a key pair and an encryption key for each environment:
 
@@ -100,7 +102,7 @@ openssl rand -base64 32
 
 {% info_block errorBox "Keep the keys secret" %}
 
-Generate your own keys for each environment. Never use a key from an example, a demo shop, or another project, and never use the keys of your Storefront OAuth setup. Never commit the keys to your repository. Pass them to the shop as described in the next step.
+Generate your own keys for each environment. Never use a key from an example, a demo shop, or another project. Never commit the keys to your repository. Pass them to the shop as described in the next step.
 
 {% endinfo_block %}
 
@@ -139,8 +141,8 @@ After you replace a key on an environment, every connected AI assistant must con
 | AgenticCommerceConstants::MCP_RESOURCE_URI | The URL of the MCP endpoint: the Glue Storefront URL followed by `/mcp`. Do not end it with `/`. While it is empty, the MCP endpoint does not accept tokens of AI assistants. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::AUTHORIZATION_ENDPOINT | The full URL of the page on the Yves host where the buyer allows or refuses access: `/connect/authorize`. While it is empty, the OAuth endpoints answer `404`. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::PRIVATE_KEY | The private key in PEM format. Zed signs the access tokens with it. | SprykerFeature\Shared\AgenticCommerce |
-| AgenticCommerceConstants::PUBLIC_KEY | The public key in PEM format. Glue Storefront checks the access tokens with it. Use a key pair of its own, not the key pair of the Storefront OAuth setup. | SprykerFeature\Shared\AgenticCommerce |
-| AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY | The base64-encoded key that encrypts the refresh tokens. Use a key of its own, not `OauthConstants::ENCRYPTION_KEY`. | SprykerFeature\Shared\AgenticCommerce |
+| AgenticCommerceConstants::PUBLIC_KEY | The public key in PEM format. Glue Storefront checks the access tokens with it. Use a key pair of its own in production. You can reuse the key pair of the Storefront OAuth setup. | SprykerFeature\Shared\AgenticCommerce |
+| AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY | The base64-encoded key that encrypts the refresh tokens. Use a key of its own in production. You can reuse `OauthConstants::ENCRYPTION_KEY`. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_ENABLED | Switches `POST /oauth/register` on, so that an AI assistant can register itself as a client. The default is `false`. You need it for the steps in [Register an OAuth client](#register-an-oauth-client). | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST | The host names that a registering client may use in its redirect addresses. A client that uses another host is refused. An empty list refuses all hosts. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED | Lets an AI assistant use the URL of its Client ID Metadata Document (CIMD) as its `client_id`, so it does not need to register first. The default is `false`. | SprykerFeature\Shared\AgenticCommerce |
@@ -195,8 +197,8 @@ Set a fixed value in `config_default.php` only when it is the same on every envi
 
 Make sure that the following is true:
 
-- `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`.
-- `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is not `OauthConstants::ENCRYPTION_KEY`.
+- `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair.
+- `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is a base64-encoded key.
 - Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. `authorization_endpoint` starts with the public address of the shop and has no port. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
 
 {% endinfo_block %}
@@ -1121,6 +1123,26 @@ Sign in as a customer. Open the customer account. The menu shows the item for co
 Sign in as a company administrator. The company menu shows the item for connected apps, and the page `/company/connected-apps` opens. A company user without the permission does not see the item.
 
 {% endinfo_block %}
+
+## Endpoints
+
+The feature exposes its OAuth endpoints and its tools as Storefront API resources of Glue Storefront. The module delivers the resource schemas in `resources/api/storefront/`, and API Platform finds them as soon as the module is installed. Until `AgenticCommerceConstants::ISSUER`, `AUTHORIZATION_ENDPOINT`, and `PUBLIC_KEY` are set, the endpoints answer `404`.
+
+<div class="width-100">
+
+| RESOURCE | ENDPOINT | PURPOSE |
+| --- | --- | --- |
+| `oauth-tokens` | `POST /oauth/token` | Gives an access token and a refresh token for an authorization code or a refresh token. |
+| `oauth-revocations` | `POST /oauth/revoke` | Revokes a refresh token and the consent behind it. |
+| `oauth-registrations` | `POST /oauth/register` | Lets an AI assistant register itself as a client. It answers `404` until `DYNAMIC_CLIENT_REGISTRATION_ENABLED` is `true`. |
+| `oauth-authorization-server-metadata` | `GET /.well-known/oauth-authorization-server` | The metadata of the authorization server. |
+| `oauth-protected-resource-metadata` | `GET /.well-known/oauth-protected-resource/{resource path}` | The metadata of a protected resource, for example `/.well-known/oauth-protected-resource/mcp`. |
+| `agentic-commerce-principals` | `GET /agentic-commerce/principals` | The consent, the client, the principal, and the scopes of the calling token. It needs the scope `agentic-commerce:principal-read`. |
+| `agentic-commerce-tools` | Tools on `/mcp` | The MCP tools. The routes under `/agentic-commerce/tools/` are not part of the API and always answer `401`. To add a tool, see [Add an MCP tool](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html#add-an-mcp-tool). |
+
+</div>
+
+The feature also adds the Yves pages for the consent, the cart hand-off, and the connected apps. An MCP client that runs in a browser calls Glue Storefront from another origin. For this case, the module requires `nelmio/cors-bundle` (version `^2.6.0`), and you add a CORS rule as described in [Register the Glue Storefront bundle and security firewall](#register-the-glue-storefront-bundle-and-security-firewall).
 
 ## Register an OAuth client
 

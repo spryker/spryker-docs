@@ -1,7 +1,7 @@
 ---
 title: Install the Storefront MCP server
 description: Learn how to enable the MCP server of the Storefront API in a Spryker project.
-last_updated: Nov 5, 2026
+last_updated: Dec 18, 2026
 template: feature-integration-guide-template
 label: early-access
 keywords: ai, mcp, model context protocol, storefront api, glue storefront, api platform, install, claude code
@@ -31,7 +31,7 @@ This is an early-access preview for evaluation and prototyping. The interface, t
 ## Prerequisites
 
 - The project uses Glue Storefront based on API Platform.
-- `spryker/api-platform` 1.53.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
+- `spryker/api-platform` 1.54.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
 - `spryker-sdk/ai-dev` 0.9.0 or later is installed. `spryker-sdk/ai-dev` 0.8.0 requires `mcp/sdk` ^0.9, which does not match the `mcp/sdk` ^0.8 that `api-platform/mcp` requires.
 
 ## Install the server

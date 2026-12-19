@@ -1,7 +1,7 @@
 ---
 title: Add tools to the Storefront MCP server
 description: Learn how to turn an operation of a Storefront API resource into an MCP tool, and how to protect the tool.
-last_updated: Nov 5, 2026
+last_updated: Dec 18, 2026
 template: howto-guide-template
 label: early-access
 keywords: ai, mcp, model context protocol, storefront api, glue storefront, api platform, tools, security
@@ -59,6 +59,46 @@ For each operation with `mcp:`, the generator builds the following:
 - The input class `Generated\Api\Storefront\{Resource}\{ToolName}McpToolInput`. It has one required property for each URI variable of `uriTemplate`. For a `Get` operation without `uriTemplate`, the properties come from the properties marked `identifier: true`. It also has one property for each `openapiContext.parameters` entry with `in: query`.
 
 The type of a query property comes from `schema.type`: `string`, `integer`, `number`, `boolean`, or `array`. Other types become `string`. A query parameter name that is not a valid PHP property name becomes a camel case argument name. For example, `page[limit]` becomes `pageLimit`, and `filter[company-roles][]` becomes `filterCompanyRoles`. `McpOperationToolProcessor` sends each argument back under its original query parameter name.
+
+## Serve several tools with one provider
+
+An operation can have only one provider, but several tools can use the same operation. For example, a resource can declare one `Get` operation for each tool, and all of them can point to the same provider.
+
+`McpOperationToolProcessor` adds the name of the called tool to the source operation as the extra property `mcpToolName`. The name of the constant is `McpOperationToolProcessor::EXTRA_PROPERTY_TOOL_NAME`. A provider reads it from the operation to decide what to do. This property is available since `spryker/api-platform` 1.60.0.
+
+The following example is based on `AgenticCommerceToolStorefrontProvider`. The provider reads the tool name and loads the matching tool:
+
+```php
+class AgenticCommerceToolStorefrontProvider extends AbstractStorefrontProvider
+{
+    /**
+     * @uses \Spryker\ApiPlatform\State\McpOperationToolProcessor::EXTRA_PROPERTY_TOOL_NAME
+     */
+    protected const string EXTRA_PROPERTY_TOOL_NAME = 'mcpToolName';
+
+    protected function provideItem(): ?object
+    {
+        $toolName = (string)($this->getOperation()->getExtraProperties()[static::EXTRA_PROPERTY_TOOL_NAME] ?? '');
+        $tool = $this->toolReader->findToolByName($toolName);
+
+        if (!$tool instanceof ToolInterface) {
+            throw new LogicException(sprintf('The operation names the tool "%s", which does not exist.', $toolName));
+        }
+
+        $toolResultTransfer = $tool->execute($this->getRequest()->query->all());
+
+        // Map the result to the resource and return it.
+    }
+}
+```
+
+The property is set only when the operation runs as a tool call. A normal REST request to the same operation does not have it, so the provider must handle an empty value.
+
+{% info_block infoBox "Tool name" %}
+
+The value is the name of the `McpTool` operation, which is the `name` key of the `mcp:` section.
+
+{% endinfo_block %}
 
 ## Tool results
 

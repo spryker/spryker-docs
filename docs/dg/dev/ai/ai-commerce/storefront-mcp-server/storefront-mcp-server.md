@@ -62,9 +62,7 @@ The discovery documents are public. A request without a token gets them. A reque
 
 The server supports only the stateless MCP protocol version `2026-07-28`. Each request carries `_meta` and the `MCP-Protocol-Version` header. The server keeps no session.
 
-`symfony/mcp-bundle` 0.14 and 0.15 also serve the older handshake protocol (`2025-11-25` and earlier) when only `2026-07-28` is configured. To prevent this, `McpHandshakeEraRefusalSubscriber` refuses handshake requests on the MCP paths. These requests are `initialize`, requests with `Mcp-Session-Id`, `GET`, and `DELETE`. The server responds with HTTP `400` and the JSON-RPC error `-32022` "Unsupported protocol version". The `data.supported` field of the error contains `["2026-07-28"]`.
-
-An `OPTIONS` preflight request passes. A `POST` body that is not a JSON object or array gets HTTP `400` and the JSON-RPC parse error `-32700`. A client that supports only the handshake protocol cannot connect.
+`McpHandshakeEraRefusalSubscriber` refuses the requests of the older handshake protocol (`2025-11-25` and earlier) on the MCP paths, so a client that supports only the handshake protocol cannot connect. An `OPTIONS` preflight request passes. For the errors that the server returns, see [Troubleshooting](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html#troubleshooting).
 
 ## Runtime configuration
 

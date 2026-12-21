@@ -288,3 +288,15 @@ To connect Claude Code, do the following:
 The following example shows the status of a connected server:
 
 ![Claude Code status of the connected Spryker Storefront MCP server with protocol 2026-07-28 and the list of actions](https://spryker.s3.eu-central-1.amazonaws.com/docs/dg/dev/ai-commerce/storefront-mcp-server-claude-code-status.png)
+
+## Troubleshooting
+
+<div class="width-100">
+
+| SYMPTOM | CAUSE | SOLUTION |
+|---------|-------|----------|
+| The client gets HTTP `400` with the JSON-RPC error `-32022` "Unsupported protocol version". The `data.supported` field of the error contains `["2026-07-28"]`. | The client supports only the older handshake protocol (`2025-11-25` and earlier). It sends `initialize`, requests with `Mcp-Session-Id`, `GET`, or `DELETE`. | Use a client that supports the `2026-07-28` protocol version. |
+| A client that supports only `2025-11-25` or earlier connects to the server. | `McpHandshakeEraRefusalSubscriber` is not registered. `symfony/mcp-bundle` 0.14 and 0.15 also serve the older handshake protocol when only `2026-07-28` is configured. | Check step 4 of [Install the server](#install-the-server), then clear the cache. |
+| A `POST` request to `/mcp` gets HTTP `400` with the JSON-RPC parse error `-32700`. | The request body is not a JSON object or array. | Send a JSON-RPC message as the request body. |
+
+</div>

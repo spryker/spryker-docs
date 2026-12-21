@@ -1,4 +1,4 @@
-FROM ruby:3.2.2-slim
+FROM ruby:3.3-slim
 
 # Set UTF-8 locale and noninteractive apt (for any Debian-based image)
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 \

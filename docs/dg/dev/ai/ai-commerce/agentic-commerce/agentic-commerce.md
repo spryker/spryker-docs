@@ -1,7 +1,7 @@
 ---
 title: Agentic Commerce
 description: Learn how the Agentic Commerce feature lets an AI assistant act for a buyer in a Spryker shop, with OAuth consent, scopes, MCP tools, and a cart hand-off link.
-last_updated: Dec 18, 2026
+last_updated: Dec 21, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
@@ -26,7 +26,7 @@ This is an early-access preview. The interface, the configuration, and the packa
 
 {% endinfo_block %}
 
-The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-commerce` package. It runs on top of the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) of Glue Storefront. To install it, see [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html). To try it as a buyer, see [Use and test the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html). To add your own tools, change what the tools return, or use the plugin extension points, see [Extend and configure Agentic Commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html).
+The feature is the `AgenticCommerce` module of the `spryker-feature/agentic-commerce` package. It runs on top of the [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html) of Glue Storefront. To install it, see [Install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html). To try it as a buyer, see [Use and test the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html). To add your own tools, configure the limits of the tools, or use the plugin extension points, see [Extend and configure Agentic Commerce](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html).
 
 ## What the assistant can do
 

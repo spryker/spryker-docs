@@ -1,7 +1,7 @@
 ---
 title: Extend and configure Agentic Commerce
-description: Learn how to add an MCP tool to the Agentic Commerce feature, change what the tools return, use the plugin extension points, and test your changes.
-last_updated: Dec 18, 2026
+description: Learn how to add an MCP tool to the Agentic Commerce feature, configure the limits of the tools, use the plugin extension points, and test your changes.
+last_updated: Dec 21, 2026
 template: howto-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, tool, scope, plugin, extension point, housekeeping, codeception, extend
@@ -24,7 +24,7 @@ related:
   }
 </style>
 
-This document describes how to extend and configure the [Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html) in your project. It explains how to add an MCP tool, how to change what the tools return, which plugin interfaces you can implement, and how to test your changes.
+This document describes how to extend and configure the [Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html) in your project. It explains how to add an MCP tool, how to configure the limits of the tools, which plugin interfaces you can implement, and how to test your changes.
 
 Before you start, [install the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html). The document describes `spryker-feature/agentic-commerce` version 0.15.1.
 
@@ -172,6 +172,16 @@ The helper classes in the example come with the feature:
 | `ToolResultFactory` | Creates the results for an invalid argument (`400`), a refusal (`422`), and a failed precondition (`412`). |
 
 </div>
+
+Your tool owns its result shape. The example keeps it in the `RESULT_SHAPE` constant and passes it to `ToolResultShaper`. A result shape is a list for each resource type. A name in the list keeps the attribute. A name with a nested list keeps only the listed attributes of a nested object. In the example, the tool keeps the order reference and, of each order item, the SKU and the state.
+
+You write the names in camel case, as the Storefront API sends them. The result of the tool has them in snake case, for example `order_reference`. `ToolResultShaper` also cleans every text value, because shop data such as a product description can carry text that tries to steer the model.
+
+{% info_block warningBox "Personal data" %}
+
+Everything that a tool returns goes to the AI provider of the buyer. Add an attribute to a shape only when the assistant needs it, and never add credentials or personal data that the assistant does not need.
+
+{% endinfo_block %}
 
 {% info_block warningBox "Security" %}
 
@@ -327,46 +337,9 @@ The name is compared exactly, with its case. If two plugins declare the same too
 
 A token without the scope gets `403` with the error `insufficient_scope`.
 
-## Configure what tools return
+## Configure the limits of the tools
 
-The tools of the feature return only the attributes that the project allows. A tool cuts down the answer of the Storefront API to a list of attributes for each resource type, and drops everything else. The lists and the limits are methods of the configuration classes. The Glue configuration class is `SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig`.
-
-<div class="width-100">
-
-| METHOD | USED BY | WHAT IT SETS |
-| --- | --- | --- |
-| `getCompanyContextResultShape()` | `get_company_context` | The attributes of the company users, companies, business units, and business unit addresses. |
-| `getProductSearchResultShape()` | `search_products` | The attributes of the abstract products in the search result. |
-| `getProductResultShape()` | `get_product` | The attributes of the abstract product, its prices, and its availability. |
-| `getCartResultShape()` | `get_cart`, `update_cart` | The attributes of the carts, the totals, and the cart items. |
-| `getOrderResultShape()` | `get_order` | The attributes of the orders, the totals, and the order items. |
-| `getCartHandoffUrl(string $token)` | `get_cart_handoff_link` | The Yves URL that opens a cart. The default form is `<Yves base URL>/agentic-commerce/cart-handoff/<token>`. |
-| `getUpdateCartMaxItems()` | `update_cart` | The maximum number of entries in the `items` argument. The default is `50`. |
-| `getUpdateCartMaxQuantity()` | `update_cart` | The maximum quantity for one SKU in one call, after entries with the same SKU are merged. The default is `1000`. |
-
-</div>
-
-A result shape is a list for each resource type. A name in the list keeps the attribute. A name with a nested list keeps only the listed attributes of a nested object. This is the default of the order shape:
-
-```php
-[
-    'orders' => [
-        'orderReference',
-        'createdAt',
-        'currencyIsoCode',
-        'totals' => ['subtotal', 'discountTotal', 'taxTotal', 'expenseTotal', 'grandTotal'],
-        'items' => ['sku', 'name', 'quantity', 'state', 'sumPrice'],
-    ],
-];
-```
-
-You write the names in camel case, as the Storefront API sends them. The result of the tool has them in snake case, for example `order_reference`. The tool also cleans every text value, because shop data such as a product description can carry text that tries to steer the model.
-
-{% info_block warningBox "Personal data" %}
-
-Everything that a tool returns goes to the AI provider of the buyer. Add an attribute to a shape only when the assistant needs it, and never add credentials or personal data that the assistant does not need.
-
-{% endinfo_block %}
+The limits of the tools of the feature are methods of the configuration classes, for example the maximum number of entries that `update_cart` accepts. The Glue configuration class is `SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig`. The specification of each method describes its limit.
 
 The Glue configuration class is a service of the bundle. To change a value, extend the class in your project, override the method, and register your class for the service of the feature in `config/GlueStorefront/ApplicationServices.php`:
 

@@ -32,7 +32,7 @@ This is an early-access preview for evaluation and prototyping. The interface, t
 
 - The project uses Glue Storefront based on API Platform.
 - `spryker/api-platform` 1.54.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
-- `spryker-sdk/ai-dev` 0.9.0 or later is installed. On API Platform 4, `spryker-sdk/ai-dev` 0.8.0 cannot be installed: it requires `mcp/sdk` ^0.9, which does not match the `mcp/sdk` ^0.8 that `api-platform/mcp` 4 requires.
+- `spryker-sdk/ai-dev` 0.9.0 or later is installed.
 
 ## Install the server
 

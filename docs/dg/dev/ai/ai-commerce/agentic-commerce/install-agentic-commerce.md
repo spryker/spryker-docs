@@ -106,7 +106,7 @@ Generate your own keys for each environment. Never use a key from an example, a 
 
 {% endinfo_block %}
 
-2. Pass the keys to each environment as environment variables. The configuration in the next step reads these three variables:
+2. Pass the keys to each environment as environment variables. The configuration in the next step reads these variables:
 
 | VARIABLE | VALUE |
 | --- | --- |
@@ -125,7 +125,7 @@ The variable names are not fixed. The feature reads the keys only from `AgenticC
 
 How you set the variables depends on where the shop runs:
 
-- **Spryker Cloud Commerce OS:** Variables that start with `SPRYKER_` are reserved and maintained by Spryker in the Parameter Store of the environment, see [Reserved variables](/docs/ca/dev/add-variables-in-the-parameter-store.html#reserved-variables). You cannot create them yourself. To use the three variables above, ask Spryker to set them for your environment. To manage the keys yourself, use your own variable names without the `SPRYKER_` prefix, add them as secrets as described in [Add secrets to all resource types](/docs/ca/dev/add-variables-in-the-parameter-store.html#add-secrets-to-all-resource-types), and read them in your configuration, for example with `getenv('MY_PROJECT_AGENTIC_COMMERCE_KEY_PRIVATE')`. The name of the parameter is `/{project}/{environment}/secret/common/public/{variable_name}`, and its type is **SecureString**. Then run the deploy pipeline of the environment, so that the applications get the variables.
+- **Spryker Cloud Commerce OS:** Variables that start with `SPRYKER_` are reserved and maintained by Spryker in the Parameter Store of the environment, see [Reserved variables](/docs/ca/dev/add-variables-in-the-parameter-store.html#reserved-variables). You cannot create them yourself. To use the variables above, ask Spryker to set them for your environment. To manage the keys yourself, use your own variable names without the `SPRYKER_` prefix, add them as secrets as described in [Add secrets to all resource types](/docs/ca/dev/add-variables-in-the-parameter-store.html#add-secrets-to-all-resource-types), and read them in your configuration, for example with `getenv('MY_PROJECT_AGENTIC_COMMERCE_KEY_PRIVATE')`. The name of the parameter is `/{project}/{environment}/secret/common/public/{variable_name}`, and its type is **SecureString**. Then run the deploy pipeline of the environment, so that the applications get the variables.
 - **Self-hosted:** Set the variables for the application containers with the secret store of your platform, for example Kubernetes Secrets or the secret variables of your deployment pipeline. Then deploy or restart the applications.
 - **Local development:** Use keys that you generated only for your machine, and set the variables in a deploy file that you do not commit.
 
@@ -169,7 +169,7 @@ $config[AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED] = true;
 
 Glue Storefront builds the address of the authorization page and the cart hand-off links from `ApplicationConstants::BASE_URL_YVES`. Make sure that this value is the public address of the shop in every application, also in Glue Storefront. In an environment that is built with the Docker SDK, the Glue applications do not get the `SPRYKER_FE_HOST` variable. If your configuration builds `BASE_URL_YVES` only from this variable, set it for the Glue applications from another source, for example from the Yves host of the region in your deploy file.
 
-Set the three variables on every environment. With an empty refresh token encryption key, the consent page still works, but the token endpoint answers with `server_error`, and no client can connect.
+Set these variables on every environment. With an empty refresh token encryption key, the consent page still works, but the token endpoint answers with `server_error`, and no client can connect.
 
 4. The feature keeps its runtime state, such as rate limit counters and cached consent checks, in Redis. By default, it uses the Redis connection of `SecurityBlocker`. To use another connection or another database index, set the `AgenticCommerceConstants::REDIS_*` constants.
 
@@ -318,7 +318,7 @@ The consent page and the pages for connected apps use glossary keys. The glossar
 grep -rn -A1 'data_entity: glossary' data/import
 ```
 
-2. Append the glossary keys to each of these files. Make sure that each file ends with a line break, so that the first key does not join the last line of the file. For example, the B2B Demo Marketplace uses two glossary files:
+2. Append the glossary keys to each of these files. Make sure that each file ends with a line break, so that the first key does not join the last line of the file. For example, the B2B Demo Marketplace uses these glossary files:
 
 ```bash
 cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/common/common/glossary.csv
@@ -390,7 +390,7 @@ return static function (SecurityConfig $security): void {
         ->entryPoint(AgenticCommerceAuthenticationEntryPoint::class)
         ->accessDeniedHandler(AgenticCommerceAccessDeniedHandler::class);
 
-    // Add the following two rules before the access control rules that already exist.
+    // Add the following rules before the access control rules that already exist.
     $security->accessControl()->path(AgenticCommerceConfig::PUBLIC_PROTOCOL_PATH_PATTERN)->roles(['PUBLIC_ACCESS']);
     $security->accessControl()->requestMatcher(AgenticCommerceRequestMatcher::class)->roles(['IS_AUTHENTICATED']);
 

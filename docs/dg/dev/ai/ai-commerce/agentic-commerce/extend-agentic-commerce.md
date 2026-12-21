@@ -36,7 +36,7 @@ This is an early-access preview. The interface, the configuration, and the packa
 
 ## Add an MCP tool
 
-The Agentic Commerce feature ships seven tools. For the list, see [MCP tools](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#mcp-tools). You can add your own tools. A tool of this feature differs from a tool of the plain [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html): it runs under the consent of a buyer, and it needs a scope that the buyer allowed.
+For the tools that the feature ships, see [MCP tools](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#mcp-tools). You can add your own tools. A tool of this feature differs from a tool of the plain [Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html): it runs under the consent of a buyer, and it needs a scope that the buyer allowed.
 
 ### How a tool call runs
 
@@ -58,9 +58,9 @@ Each tool operation is also a `GET` route under `/agentic-commerce/tools/`. Thes
 
 ### Choose a scope
 
-A tool needs one scope. Use one of the scopes that the feature already knows: `catalog:read`, `company:read`, `cart:read`, `cart:write`, `order:read`, or `order:place`. For the meaning of each scope, see [Scopes](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#scopes).
+A tool needs one scope. Use one of the scopes that the feature already knows. For the list and the meaning of each scope, see [Scopes](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#scopes).
 
-The protected resource `/mcp` publishes exactly these six scopes as `scopes_supported`. If you add a new scope, you must also declare it with a plugin of `AgenticCommerceScopeProviderPluginInterface` and add it to a protected resource of your own, as described in [Extension points](#extension-points).
+The protected resource `/mcp` publishes the scopes that it declares as `scopes_supported`. If you add a new scope, you must also declare it with a plugin of `AgenticCommerceScopeProviderPluginInterface` and add it to a protected resource of your own, as described in [Extension points](#extension-points).
 
 ### 1) Implement the tool class
 
@@ -394,7 +394,7 @@ class AgenticCommerceConfig extends SprykerAgenticCommerceConfig
 $services->set(SprykerAgenticCommerceConfig::class, Pyz\Glue\AgenticCommerce\AgenticCommerceConfig::class);
 ```
 
-Two more settings are in other layers:
+Settings in other layers:
 
 - **Client `AgenticCommerceConfig::getCartWriteLockTtlInSeconds()`:** `update_cart` takes a lock on a cart, so that two writes at the same time do not mix. This method returns the seconds after which a lock ends when the call did not free it. The default is `30`. Override it in `Pyz\Client\AgenticCommerce\AgenticCommerceConfig`.
 - **Zed `AgenticCommerceConfig::getCartHandoffLifetimeInSeconds()`:** The time that a hand-off link is valid. For the steps, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).

@@ -228,7 +228,7 @@ The `api:collections:report` command lists every list-shaped resource property o
 GLUE_APPLICATION=GLUE_STOREFRONT vendor/bin/glue api:collections:report
 ```
 
-The command writes two files to `tests/api-contract`: `untyped-collections.json` and `untyped-collections.md`. Use `--output-dir` to write them to another directory. Resources under `vendor/` are not part of the report.
+The command writes these files to `tests/api-contract`: `untyped-collections.json` and `untyped-collections.md`. Use `--output-dir` to write them to another directory. Resources under `vendor/` are not part of the report.
 
 Each row of the report has one of these states:
 

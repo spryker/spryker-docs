@@ -76,7 +76,7 @@ For the GlueBackend application, set `apiTypes(['backend'])` and list the module
 
 ## Additional options of spryker_api_platform.php
 
-Besides the three settings above, `spryker_api_platform.php` accepts the options in the following table. In the PHP configuration, call the camel-case method of an option, for example `isMethodNotAllowedStatusEnabled()` for `is_method_not_allowed_status_enabled`.
+Besides the settings above, `spryker_api_platform.php` accepts the options in the following table. In the PHP configuration, call the camel-case method of an option, for example `isMethodNotAllowedStatusEnabled()` for `is_method_not_allowed_status_enabled`.
 
 <div class="width-100">
 

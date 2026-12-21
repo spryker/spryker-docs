@@ -51,7 +51,7 @@ public function testGivenABlankNameWhenPostWishlistThenItRespondsUnprocessableEn
 
 `CoversApiOperation` and `CoversApiValidation` are repeatable, but keep one asserted operation per test method.
 
-`CoversApiOperation` has two more optional arguments: `code` declares the error code that the test asserts on, and `scenario` declares a named scenario, such as `Scenario::FOREIGN_OWNER`. See [Declared error codes](#declared-error-codes) and [Ownership scenarios](#ownership-scenarios).
+`CoversApiOperation` has more optional arguments: `code` declares the error code that the test asserts on, and `scenario` declares a named scenario, such as `Scenario::FOREIGN_OWNER`. See [Declared error codes](#declared-error-codes) and [Ownership scenarios](#ownership-scenarios).
 
 ## Cover the response attributes
 

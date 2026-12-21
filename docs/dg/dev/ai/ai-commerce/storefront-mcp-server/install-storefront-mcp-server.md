@@ -1,7 +1,7 @@
 ---
 title: Install the Storefront MCP server
 description: Learn how to enable the MCP server of the Storefront API in a Spryker project.
-last_updated: Dec 18, 2026
+last_updated: Dec 21, 2026
 template: feature-integration-guide-template
 label: early-access
 keywords: ai, mcp, model context protocol, storefront api, glue storefront, api platform, install, claude code
@@ -32,17 +32,25 @@ This is an early-access preview for evaluation and prototyping. The interface, t
 
 - The project uses Glue Storefront based on API Platform.
 - `spryker/api-platform` 1.54.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
-- `spryker-sdk/ai-dev` 0.9.0 or later is installed. `spryker-sdk/ai-dev` 0.8.0 requires `mcp/sdk` ^0.9, which does not match the `mcp/sdk` ^0.8 that `api-platform/mcp` requires.
+- `spryker-sdk/ai-dev` 0.9.0 or later is installed. On API Platform 4, `spryker-sdk/ai-dev` 0.8.0 cannot be installed: it requires `mcp/sdk` ^0.9, which does not match the `mcp/sdk` ^0.8 that `api-platform/mcp` 4 requires.
 
 ## Install the server
 
 The server needs the official MCP packages and a set of project configuration files. To enable the server, do the following:
 
-1. Require the packages:
+1. Require the packages that match the API Platform version of the project:
 
-   ```bash
-   composer require api-platform/mcp:^4.4.6 mcp/sdk:^0.8.1 symfony/mcp-bundle:^0.14.1 symfony/object-mapper:^7.4
-   ```
+   - API Platform 5, which needs `spryker/api-platform` 1.56.0 or later:
+
+     ```bash
+     composer require api-platform/mcp:^5.0.8 mcp/sdk:^0.9 symfony/mcp-bundle:^0.15 symfony/object-mapper:^7.4
+     ```
+
+   - API Platform 4:
+
+     ```bash
+     composer require api-platform/mcp:^4.4.6 mcp/sdk:^0.8.1 symfony/mcp-bundle:^0.14.1 symfony/object-mapper:^7.4
+     ```
 
 2. In `config/GlueStorefront/packages/api_platform.php`, enable MCP with `$apiPlatform->mcp()->enabled(true)`. In `config/GlueBackend/packages/api_platform.php`, disable MCP with `$apiPlatform->mcp()->enabled(false)`.
 3. Register `Symfony\AI\McpBundle\McpBundle` in `config/GlueStorefront/bundles.php`.

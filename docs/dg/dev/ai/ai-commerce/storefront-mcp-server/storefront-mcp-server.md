@@ -1,7 +1,7 @@
 ---
 title: Storefront MCP server
 description: Technical overview of the MCP server of the Storefront API — official MCP packages, protocol version, discovery documents, and runtime configuration.
-last_updated: Dec 18, 2026
+last_updated: Dec 21, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, mcp, model context protocol, storefront api, glue storefront, api platform, tools, server card, api catalog
@@ -62,7 +62,7 @@ The discovery documents are public. A request without a token gets them. A reque
 
 The server supports only the stateless MCP protocol version `2026-07-28`. Each request carries `_meta` and the `MCP-Protocol-Version` header. The server keeps no session.
 
-`symfony/mcp-bundle` 0.14 also serves the older handshake protocol (`2025-11-25` and earlier) when only `2026-07-28` is configured. To prevent this, `McpHandshakeEraRefusalSubscriber` refuses handshake requests on the MCP paths. These requests are `initialize`, requests with `Mcp-Session-Id`, `GET`, and `DELETE`. The server responds with HTTP `400` and the JSON-RPC error `-32022` "Unsupported protocol version". The `data.supported` field of the error contains `["2026-07-28"]`.
+`symfony/mcp-bundle` 0.14 and 0.15 also serve the older handshake protocol (`2025-11-25` and earlier) when only `2026-07-28` is configured. To prevent this, `McpHandshakeEraRefusalSubscriber` refuses handshake requests on the MCP paths. These requests are `initialize`, requests with `Mcp-Session-Id`, `GET`, and `DELETE`. The server responds with HTTP `400` and the JSON-RPC error `-32022` "Unsupported protocol version". The `data.supported` field of the error contains `["2026-07-28"]`.
 
 An `OPTIONS` preflight request passes. A `POST` body that is not a JSON object or array gets HTTP `400` and the JSON-RPC parse error `-32700`. A client that supports only the handshake protocol cannot connect.
 
@@ -90,6 +90,6 @@ To change the name, version, title, or description of the MCP server, edit the `
 - The server itself needs no token. Only tools with `security` need one.
 - The server supports only the `2026-07-28` protocol version. A client that supports only `2025-11-25` or earlier gets `400`.
 - The server has no rate limit. Put a rate limit in front of `/mcp`, for example in a gateway or a WAF.
-- With API Platform 4, `api-platform/mcp` requires `mcp/sdk` ^0.8, so the server runs `mcp/sdk` 0.8.1 and `symfony/mcp-bundle` 0.14.1. Compared with `mcp/sdk` 0.9, this combination has no argument validation. For example, if a client sends the number `42` for a string argument, the server converts it to the string `"42"` instead of returning the JSON-RPC error `-32602`. `spryker/api-platform` 1.56.0 and later also allow API Platform 5 (`^5.0.6`, and `^5.0.8` since 1.60.1), which enables `mcp/sdk` 0.9. The installation steps on this page use the API Platform 4 package versions.
+- On API Platform 4, `api-platform/mcp` requires `mcp/sdk` ^0.8, so the server runs `mcp/sdk` 0.8.1 and `symfony/mcp-bundle` 0.14.1. Compared with `mcp/sdk` 0.9, this combination has no argument validation. For example, if a client sends the number `42` for a string argument, the server converts it to the string `"42"` instead of returning the JSON-RPC error `-32602`.
 - Only `Get` and `GetCollection` operations can be tools. Write operations need request body deserialization and validation in the tool call, which this version does not provide.
 - A tool has no `outputSchema` by default. The API Platform MCP schema does not describe the plain `json` result. The result still carries `structuredContent`.

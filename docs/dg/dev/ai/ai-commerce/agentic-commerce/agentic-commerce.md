@@ -67,13 +67,15 @@ A consent is the approval of one client by one buyer. It is for a set of permiss
 
 ### Separate keys
 
-The feature signs its access tokens with a key pair and encrypts its refresh tokens with an encryption key. Separate keys are recommended for production, but they are not required:
+The feature signs its access tokens with its own key pair and encrypts its refresh tokens with its own key. A token of an assistant never works as a Storefront token, and a Storefront token never works for an assistant. Create keys of its own for each production environment. Demo shops, test environments, and local development can reuse the Storefront keys. For the steps, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).
 
-- **With a key pair of its own,** a Storefront token never works as a token of an assistant, and a token of an assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront.
-- **With the Storefront key pair,** the feature still works. Only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of assistants out of your Storefront APIs. Demo shops, test environments, and local development can use this setup.
-- **The refresh token encryption key** can be the same as the encryption key of your Storefront OAuth setup. The Storefront refresh grant refuses a refresh token of an assistant, because the token belongs to another client.
+The keys of the feature decide how the tokens are kept apart:
 
-The feature does not check that the keys differ. If your project needs this check, add a plugin that implements `AgenticCommerceTokenPreIssuePluginInterface`. For details, see [Key separation check](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html#key-separation-check). For the steps to create keys, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).
+- **With a key pair of its own,** the signature already keeps the tokens apart. You can also replace the keys of the feature without signing out the buyers of your Storefront.
+- **With the Storefront key pair,** the feature checks the claims of each token, so a Storefront token is refused. `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of assistants out of your Storefront APIs.
+- **With the Storefront encryption key,** the Storefront refresh grant refuses a refresh token of an assistant, because the token belongs to another client.
+
+The feature does not check that the keys differ. If your project needs this check, add a plugin that implements `AgenticCommerceTokenPreIssuePluginInterface`. For details, see [Key separation check](/docs/dg/dev/ai/ai-commerce/agentic-commerce/extend-agentic-commerce.html#key-separation-check).
 
 ## Scopes
 

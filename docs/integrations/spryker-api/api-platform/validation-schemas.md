@@ -163,6 +163,8 @@ patch:
 
 Without a `message`, the constraint uses `This value should be a boolean, or the string "true" or "false".`
 
+`StrictBoolean` works only on top-level attributes of `data.attributes`. On a property of a nested object it has no effect, so a wrong value passes without an error.
+
 ### Security constraints
 
 ```yaml
@@ -405,13 +407,13 @@ Before validation, API Platform trims leading and trailing whitespace from the s
 
 API Platform translates validation messages into the locale of the request. For the Storefront API, the locale comes from the `Accept-Language` header and the locales of the current store. For the Backend API, it comes from the `Accept-Language` header and the locales of the system configuration. For details, see [Request locale](/docs/integrations/spryker-api/api-platform/configuration.html#request-locale).
 
-A module can ship translations for the messages that it declares itself. Create one CSV file for each locale in `data/translation/Api/<locale>.csv` of the module, for example `data/translation/Api/de_DE.csv`. Each line has the message and its translation, separated by a comma:
+You can translate the validation messages that you declare in your project, for example the `message` of a constraint in a `.validation.yml` file. Create one CSV file for each locale in the `data/translation/Api` directory of the project module, for example `src/Pyz/Customer/data/translation/Api/de_DE.csv`. Spryker modules ship their translations in the same way. Each line has the message and its translation, separated by a comma:
 
 ```csv
 "Resource id is not specified.","Die Ressourcen-ID ist nicht angegeben."
 ```
 
-API Platform registers the files of all modules in the source directories automatically, in the `validators` translation domain. You do not need to list the files in the project configuration.
+API Platform registers the files of all modules in the configured `sourceDirectories()` automatically, in the `validators` translation domain. `src/Pyz` must be one of these directories. You do not need to list the files in the project configuration.
 
 Do not add the default messages of Symfony constraints to these files. `symfony/validator` already translates them in every locale that it supports.
 

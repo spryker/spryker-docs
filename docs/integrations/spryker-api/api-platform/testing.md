@@ -1,7 +1,7 @@
 ---
 title: Test API Platform resources
 description: Learn how to write and run tests for your API Platform resources in Spryker.
-last_updated: Dec 18, 2026
+last_updated: Dec 22, 2026
 template: howto-guide-template
 related:
   - title: Prove API Platform contract coverage
@@ -111,8 +111,8 @@ The testing infrastructure provides specialized Codeception helpers to streamlin
 
 | Helper Class | Purpose |
 |--------------|---------|
-| `BootstrapHelper` | Configures application plugin providers for test environments via codeception.yml. Allows different test suites to use different factory implementations without hardcoding dependencies in test infrastructure. |
-| `ApiPlatformHelper` | Configures resource generation and cache lifecycle for the test kernel. Has two modes — `project` (default, preserves the compiled container for speed) and `core` (generates fresh resources per suite and cleans the container cache afterwards, used when testing the API Platform module itself). See [ApiPlatformHelper modes](#apiplatformhelper-modes). |
+| `BootstrapHelper` | Configures application plugin providers for test environments via codeception.yml. Allows different Codeception test suites to use different factory implementations without hardcoding dependencies in test infrastructure. |
+| `ApiPlatformHelper` | Configures resource generation and cache lifecycle for the test kernel. Has two modes — `project` (default, preserves the compiled container for speed) and `core` (generates fresh resources per Codeception suite and cleans the container cache afterwards, used when testing the API Platform module itself). See [ApiPlatformHelper modes](#apiplatformhelper-modes). |
 | `ApiPlatformConfigBuilder` | Provides a fluent interface for building test-specific API Platform configurations. Useful for creating isolated test scenarios with custom settings. |
 | `ApiResourceGeneratorHelper` | Assists with testing resource generation functionality. Provides methods to generate test resources, validate generation output, and clean up generated files. |
 
@@ -139,7 +139,7 @@ Update your project-level `composer.json` to include the test API namespace:
 
 ### 2. Optional: Configure application plugin providers
 
-If your tests require application plugins to be registered (for example, service providers or middleware), configure the `BootstrapHelper` in your suite's `codeception.yml`:
+If your tests require application plugins to be registered (for example, service providers or middleware), configure the `BootstrapHelper` in your Codeception suite's `codeception.yml`:
 
 `tests/PyzTest/Glue/Customer/BackendApi/codeception.yml`
 
@@ -195,14 +195,14 @@ tests/
 
 ### 4. Generate API resources for testing
 
-The resources and the container are automatically generated right before the test suite runs.
+The resources and the container are automatically generated right before the Codeception test suite runs.
 
 #### Automatic resource generation and cleanup
 
 The test infrastructure handles resource lifecycle automatically:
 
-- **Generation** (core mode only): Test-specific API resources are generated into `tests/_data/Api/{ApiType}/` before each suite executes. In project mode, the helper instead validates that the project-generated resources already exist on disk.
-- **Cleanup** (core mode only): The `ApiPlatformHelper` clears the compiled Symfony test kernel cache and the generated resources after the suite completes. Project mode deliberately skips this step so the compiled container can be reused across runs.
+- **Generation** (core mode only): Test-specific API resources are generated into `tests/_data/Api/{ApiType}/` before each Codeception suite executes. In project mode, the helper instead validates that the project-generated resources already exist on disk.
+- **Cleanup** (core mode only): The `ApiPlatformHelper` clears the compiled Symfony test kernel cache and the generated resources after the Codeception suite completes. Project mode deliberately skips this step so the compiled container can be reused across runs.
 - **Mode selection**: Choose the mode in `codeception.yml` — see [ApiPlatformHelper modes](#apiplatformhelper-modes) below for the trade-offs.
 
 This automation ensures that:
@@ -872,11 +872,11 @@ public function testGivenUnauthorizedRequestWhenAccessingProtectedResourceThen40
 
 ## Running tests
 
-The Storefront API tiers, `StorefrontApiLogic` and `StorefrontApiIntegration`, run on your host without Docker and without any running service. Backend API integration suites, `BackendApiIntegration`, boot the `GLUE_BACKEND` kernel in-process but run against the environment's own database, so they run inside Docker.
+The Storefront API tiers, `StorefrontApiLogic` and `StorefrontApiIntegration`, run on your host without Docker and without any running service. Backend API integration Codeception suites, `BackendApiIntegration`, boot the `GLUE_BACKEND` kernel in-process but run against the environment's own database, so they run inside Docker.
 
-### Generate the code the suites need
+### Generate the code the Codeception suites need
 
-The suites depend on generated code that is not in version control. Run this once per checkout, and again after any schema change:
+The Codeception suites depend on generated code that is not in version control. Run this once per checkout, and again after any schema change:
 
 ```bash
 vendor/bin/console transfer:generate
@@ -905,22 +905,22 @@ DEVELOPMENT_CONSOLE_COMMANDS=1
 
 `rest-api:build-request-validation-cache` is needed because the Storefront application still reaches legacy Glue plugins through the compatibility bridge, and their request validator refuses to run without its cache file.
 
-`testify:build:sqlite-template` leaves an existing template alone. Pass `--force` to drop and rebuild it after a Zed schema change, or `--path` to build it somewhere other than the configured default. A suite run rebuilds a missing template on its own, so calling it explicitly only front-loads the cost or forces a rebuild.
+`testify:build:sqlite-template` leaves an existing template alone. Pass `--force` to drop and rebuild it after a Zed schema change, or `--path` to build it somewhere other than the configured default. A Codeception suite run rebuilds a missing template on its own, so calling it explicitly only front-loads the cost or forces a rebuild.
 
-### Run a suite
+### Run a Codeception suite
 
 ```bash
 vendor/bin/codecept build -c tests/PyzTest/Glue/<Module>/codeception.yml
 APPLICATION_ENV=devtest vendor/bin/codecept run -c tests/PyzTest/Glue/<Module>/codeception.yml StorefrontApiIntegration
 ```
 
-Name the suite. A module configuration can still carry legacy Docker-lane suites next to the API Platform tiers.
+Name the Codeception suite. A module configuration can still carry legacy Docker-lane suites next to the API Platform tiers.
 
 ### Enable the test container
 
-Both tiers resolve services from the container, which needs Symfony's test container. Turn `framework.test` on for the environment the suites run in—it is configured per application in `config/<App>/packages/framework.php`. Without it, the suites fail with `Could not find service "test.service_container"`. It is already on for `devtest`, `dockerdev`, and `dockerci`.
+Both tiers resolve services from the container, which needs Symfony's test container. Turn `framework.test` on for the environment the Codeception suites run in—it is configured per application in `config/<App>/packages/framework.php`. Without it, the suites fail with `Could not find service "test.service_container"`. It is already on for `devtest`, `dockerdev`, and `dockerci`.
 
-The container is compiled on first use and then cached, which takes roughly 45 seconds. That is a one-time cost per checkout and after any change to configuration or generated resources. Run the suites once after regenerating and the compile is behind you.
+The container is compiled on first use and then cached, which takes roughly 45 seconds. That is a one-time cost per checkout and after any change to configuration or generated resources. Run the Codeception suites once after regenerating and the compile is behind you.
 
 ### Rebuild the class-resolver cache after adding a project override
 
@@ -934,15 +934,15 @@ CI runs from a bare checkout where the file is absent and resolution is live, so
 
 ### In CI
 
-The suites are found by convention. Every `tests/PyzTest/Glue/*/codeception.yml` that declares a `StorefrontApiLogic` or a `StorefrontApiIntegration` suite is picked up, and each of those suites runs in its own codecept process.
+The Codeception suites are found by convention. Every `tests/PyzTest/Glue/*/codeception.yml` that declares a `StorefrontApiLogic` or a `StorefrontApiIntegration` suite is picked up, and each of those suites runs in its own codecept process.
 
-Use exactly those two suite names. A new module then needs no workflow change. Use different names and the suites either run nowhere or land in the Docker lane, which they cannot survive.
+Use exactly those two Codeception suite names. A new module then needs no workflow change. Use different names and the suites either run nowhere or land in the Docker lane, which they cannot survive.
 
-One process per suite is a requirement, not a preference. These suites boot the Glue kernel in-process and need `APPLICATION=GLUE_STOREFRONT`. The constant is process-global and first-wins, so a suite sharing a process with the Docker Glue lane inherits whatever that lane set. The umbrella helper fails the test with an explicit error when it detects that.
+One process per Codeception suite is a requirement, not a preference. These suites boot the Glue kernel in-process and need `APPLICATION=GLUE_STOREFRONT`. The constant is process-global and first-wins, so a suite sharing a process with the Docker Glue lane inherits whatever that lane set. The umbrella helper fails the test with an explicit error when it detects that.
 
 ### Running inside Docker
 
-Test suites that predate the host lane, and the `BackendApiIntegration` suites, run through the Docker SDK:
+Codeception test suites that predate the host lane, and the `BackendApiIntegration` suites, run through the Docker SDK:
 
 ```bash
 # Run Backend API tests only
@@ -954,9 +954,9 @@ docker/sdk cli vendor/bin/codecept run -c path/to/codeception.yml -g StorefrontA
 
 ## Codeception configuration
 
-### Suite configuration
+### Codeception suite configuration
 
-Configure your test suite's `codeception.yml` to enable the necessary helpers:
+Configure your Codeception test suite's `codeception.yml` to enable the necessary helpers:
 
 `tests/PyzTest/Glue/Customer/BackendApi/codeception.yml`
 
@@ -987,12 +987,12 @@ settings:
 **Key configuration points:**
 
 - **BootstrapHelper**: Provides application plugins for the test kernel. This is optional and can be omitted if your tests do not require application-level dependencies.
-- **suite_namespace**: Must match your test suite's PHP namespace
+- **suite_namespace**: Must match your Codeception test suite's PHP namespace
 - **actor**: The tester class name (for example, `BackendApiTester`, `StorefrontApiTester`)
 
-### Wire a suite with an umbrella helper
+### Wire a Codeception suite with an umbrella helper
 
-Each tier needs a stack of helpers in a specific order. Rather than repeating that stack in every suite, enable one umbrella helper that registers it:
+Each tier needs a stack of helpers in a specific order. Rather than repeating that stack in every Codeception suite, enable one umbrella helper that registers it:
 
 ```yaml
 modules:
@@ -1031,11 +1031,11 @@ Three rules govern the list:
 
 Per-child configuration overrides go under `modules: config:`. The exceptions are `application`, `projectNamespaces`, `applicationPluginProvider`, and `environmentModule`, which are umbrella configuration keys. Set them on the umbrella. It pushes `application`, `applicationPluginProvider`, and a non-empty `projectNamespaces` onto the child after creating it, which overrides anything set on the child.
 
-Do not enable `ContainerHelper` in an integration suite. Its `_after()` nulls the shared container delegator whenever its container was touched, and the database-fixture path touches it. That discards the compiled container between methods, so every method after the first fails with a null-container `TypeError`. The logic umbrellas register `ContainerHelper` themselves, because the logic tier's container stays untouched. Do not list it again.
+Do not enable `ContainerHelper` in an integration Codeception suite. Its `_after()` nulls the shared container delegator whenever its container was touched, and the database-fixture path touches it. That discards the compiled container between methods, so every method after the first fails with a null-container `TypeError`. The logic umbrellas register `ContainerHelper` themselves, because the logic tier's container stays untouched. Do not list it again.
 
 ### ApiPlatformHelper modes
 
-`ApiPlatformHelper` runs in one of two modes, selected in the suite's `codeception.yml`:
+`ApiPlatformHelper` runs in one of two modes, selected in the Codeception suite's `codeception.yml`:
 
 ```yaml
 modules:
@@ -1044,14 +1044,14 @@ modules:
             mode: 'project'      # default; or 'core' for module-level tests
 ```
 
-| Mode | Use this when | Before suite | After suite |
+| Mode | Use this when | Before Codeception suite | After Codeception suite |
 |---|---|---|---|
 | `project` (default) | Testing your own project's API resources end-to-end. | Uses the pre-generated resources in `src/Generated/Api/{ApiType}/`. When `apiType` is set and none are found, logs a debug note rather than failing. Skips generation. | Resets the shared kernel and the container delegator, so no resolved service leaks into the next suite. Keeps the compiled container cache on disk for fast subsequent runs. |
 | `core` | Testing the `ApiPlatform` module itself (or any module that ships its own schemas in isolation from a project). | Generates fresh resources into `tests/_data/Api/{ApiType}/`. Requires `apiType` to be set on the helper. | Removes the generated resources and clears the compiled test kernel cache so the next suite starts from a clean slate. |
 
-Use `project` mode for almost all real-world test suites — it is significantly faster because the compiled Symfony container is reused. Reach for `core` mode only when you intentionally want each suite to regenerate resources from scratch (typical when testing schema generation or a single module without a project around it).
+Use `project` mode for almost all real-world Codeception test suites — it is significantly faster because the compiled Symfony container is reused. Reach for `core` mode only when you intentionally want each suite to regenerate resources from scratch (typical when testing schema generation or a single module without a project around it).
 
-When using `core` mode, declare which API type the suite exercises so the helper knows what to generate:
+When using `core` mode, declare which API type the Codeception suite exercises so the helper knows what to generate:
 
 ```yaml
 modules:
@@ -1074,14 +1074,14 @@ These keys are all opt-in. Omitting one keeps the slower per-method boot with de
       reuseApplicationContainer: true  # keep the container delegator singleton; default false
 ```
 
-With `bootOnce`, the kernel is built once per suite rather than once per test method, and `ApiPlatformHelper` takes it before each method runs. The container is still reset between methods, which is what lets each method bind its own stubs—a service already bound in the container cannot be replaced.
+With `bootOnce`, the kernel is built once per Codeception suite rather than once per test method, and `ApiPlatformHelper` takes it before each method runs. The container is still reset between methods, which is what lets each method bind its own stubs—a service already bound in the container cannot be replaced.
 
 ### Add bundles and package configuration to the test kernel
 
-The test kernel loads the bundles of `config/<Application>/bundles.php` and the package files of `config/<Application>/packages/`. A suite can add more, for example for a feature that the suite project does not install. Use these keys of `ApiPlatformHelper`:
+The test kernel loads the bundles of `config/<Application>/bundles.php` and the package files of `config/<Application>/packages/`. A Codeception test suite can add more, for example to test a feature whose bundle your application does not register. Use these keys of `ApiPlatformHelper`:
 
 - `bundles` — a list of bundle classes that the kernel registers on top of the application bundles.
-- `packages` — a list of package configuration files. A file replaces the file of the same name in `config/<Application>/packages/`. When the application has no file with this name, the kernel loads it next to the others. Paths are relative to the `codeception.yml` of the suite.
+- `packages` — a list of package configuration files. A file replaces the file of the same name in `config/<Application>/packages/`. When the application has no file with this name, the kernel loads it next to the others. Paths are relative to the `codeception.yml` of the Codeception suite.
 
 ```yaml
 - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
@@ -1093,7 +1093,7 @@ The test kernel loads the bundles of `config/<Application>/bundles.php` and the 
           - ../../../../_data/GlueStorefront/packages/security.php
 ```
 
-A path that does not exist makes the helper throw an exception. The kernel of a suite with `bundles` or `packages` uses its own cache directory, so it does not change the compiled container of other suites.
+A path that does not exist makes the helper throw an exception. The kernel of a Codeception suite with `bundles` or `packages` uses its own cache directory, so it does not change the compiled container of other suites.
 
 #### Register stubs before you resolve the system under test
 
@@ -1109,9 +1109,9 @@ The host lane has no Redis, no Elasticsearch, and nothing draining the queue. Th
 |---|---|---|
 | `\SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper` | Redis, read side | Points the Storage client at the storage-database plugin, so reads hit the `spy_*_storage` tables of the lane's SQLite database. Configuration only, no methods. |
 | `\SprykerTest\Zed\Publisher\Helper\PublishHelper` | The queue | `publishPendingEvents()` drains what the test just created. `publishEntities($eventName, $ids)` publishes rows that never raised an event. `registerEventSubscribers($subscribers)` restores legacy event subscribers; call it before anything writes. The synchronization leg stays off, because it only pushes into Redis. |
-| `\SprykerTest\Shared\Testify\Helper\StorageCacheHelper` | — | `resetStorageCaches()`, plus a reset before every test. Storage clients memoize in statics that survive a container reset, so a read taken before the arrange step otherwise pins the empty result for the whole process. Add further caches from the suite's `codeception.yml` with `caches: { \Some\Client\Reader: [staticPropertyName] }`. |
+| `\SprykerTest\Shared\Testify\Helper\StorageCacheHelper` | — | `resetStorageCaches()`, plus a reset before every test. Storage clients memoize in statics that survive a container reset, so a read taken before the arrange step otherwise pins the empty result for the whole process. Add further caches from the Codeception suite's `codeception.yml` with `caches: { \Some\Client\Reader: [staticPropertyName] }`. |
 | `\SprykerTest\Client\Search\Helper\SearchResponseStubHelper` | Elasticsearch | `stubSearchResult(array $formattedSearchResult)` replaces the search-adapter plugin list. The Catalog client, query plugins, and query expanders still run, but the query is discarded and the result formatters are bypassed. So the array is the post-formatting result, keyed by formatter name such as `products` and `pagination`, and not a raw Elasticsearch body. |
-| `\SprykerTest\Client\Queue\Helper\QueueHelper` | — | Backs the publish leg's in-memory queue. Set `application: Zed` for a `Glue`-namespaced suite: without it, the configuration resolver guesses the application from the suite namespace, guesses `Glue`, and finds no queue configuration. The umbrella helper forces this when `publish: true`. |
+| `\SprykerTest\Client\Queue\Helper\QueueHelper` | — | Backs the publish leg's in-memory queue. Set `application: Zed` for a `Glue`-namespaced Codeception suite: without it, the configuration resolver guesses the application from the suite namespace, guesses `Glue`, and finds no queue configuration. The umbrella helper forces this when `publish: true`. |
 
 A storage resource whose name does not derive its table as `spy_<resource>_storage` needs an entry in `SprykerTest\Client\StorageDatabase\Sqlite\SqliteStorageDatabaseConfig`. Three exist by default: `translation` maps to `spy_glossary_storage`, `product_search_config_extension` maps to `spy_product_search_config_storage`, and `product_abstract_tax_set` maps to `spy_tax_product_storage`.
 
@@ -1287,7 +1287,7 @@ $wishlistTransfer = $this->tester->haveWishlist([WishlistTransfer::FK_CUSTOMER =
 
 The authenticated customer transfer comes from the core `\SprykerTest\Shared\Customer\Helper\CustomerDataHelper`: `haveCustomerTransfer()` for the logic tier and `haveCustomer()` for the integration tier. The API test lanes carry no customer code of their own.
 
-Authenticate with `\SprykerTest\ApiPlatform\Helper\ApiLoginHelper`—`actingAsCustomer()`, `actingAsCompanyUser()`, `actingWithScopes()`, or `actingWithInvalidToken()`. A request left anonymous exercises the real firewall. Dispatch requests with `\SprykerTest\ApiPlatform\Helper\ApiRequestHelper`, for example `$this->tester->handleApiRequest('GET', '/wishlists/' . $uuid)`. Enable `\SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper` in any suite that mints or verifies a real token.
+Authenticate with `\SprykerTest\ApiPlatform\Helper\ApiLoginHelper`—`actingAsCustomer()`, `actingAsCompanyUser()`, `actingWithScopes()`, or `actingWithInvalidToken()`. A request left anonymous exercises the real firewall. Dispatch requests with `\SprykerTest\ApiPlatform\Helper\ApiRequestHelper`, for example `$this->tester->handleApiRequest('GET', '/wishlists/' . $uuid)`. Enable `\SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper` in any Codeception suite that mints or verifies a real token.
 
 ## Troubleshooting
 

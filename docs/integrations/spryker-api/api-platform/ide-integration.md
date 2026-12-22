@@ -1,7 +1,7 @@
 ---
 title: IDE integration for API Platform schemas
 description: Set up PHPStorm or VSCode for autocomplete, inline documentation, and real-time validation of API Platform resource and validation YAML files.
-last_updated: Dec 18, 2026
+last_updated: Dec 22, 2026
 template: howto-guide-template
 related:
   - title: API Platform
@@ -99,6 +99,8 @@ The JSON Schema covers the full resource and validation surface. The most common
 
 ### Resource root
 
+<div class="width-100">
+
 | Field | Required | Description |
 |---|---|---|
 | `shortName` | yes | Resource identifier used in URLs. |
@@ -110,6 +112,8 @@ The JSON Schema covers the full resource and validation surface. The most common
 | `processor` | no | Fully qualified Processor class name. |
 | `paginationEnabled` | no | Enables pagination for collection operations. |
 | `paginationItemsPerPage` | no | Default page size. |
+
+</div>
 
 ### Operation types
 
@@ -136,6 +140,8 @@ The JSON Schema describes these keys of an operation, next to `type`. For the fu
 
 ### Property attributes
 
+<div class="width-100">
+
 | Attribute | Description |
 |---|---|
 | `type` | One of the property types above. Required. |
@@ -146,6 +152,8 @@ The JSON Schema describes these keys of an operation, next to `type`. For the fu
 | `groups` | Serialization groups that decide which write operations accept the property. |
 | `responseOptional` | Exempts the property from the required response attribute check of the contract coverage. |
 | `openapiContext` | Additional OpenAPI attributes (example, format, etc.). |
+
+</div>
 
 For the full attribute list, see the [resource schemas reference](/docs/integrations/spryker-api/api-platform/resource-schemas.html).
 
@@ -163,7 +171,7 @@ For the full attribute list, see the [resource schemas reference](/docs/integrat
 - **Property names** must match `^[a-zA-Z_][a-zA-Z0-9_]*$`. Hyphens and other special characters are rejected.
 - **Booleans** must be lowercase (`true` / `false`) in YAML.
 - **Types** must be one of the allowed values or aliases listed above. Custom strings are rejected.
-- **Newer keys** that the generator accepts but the released JSON Schema does not list yet are shown as unknown. These are the resource key `commonErrorCodes` and the property keys `allowWhitespace`, `syntheticIdentifier`, `collectionOnly`, and `itemOnly`. The generator validates them, so run `api:generate --validate-only` to check a schema that your IDE flags only for these keys.
+- **Keys that are missing in the JSON Schema** are shown as unknown, although the generator accepts them. Examples are the resource keys `commonErrorCodes`, `errorMappings`, `security`, and `codeBucket`, and the property keys `allowWhitespace`, `syntheticIdentifier`, `collectionOnly`, `itemOnly`, and `writableOn`. Do not remove a key only because your IDE flags it. To check the schema, run `api:generate --validate-only`.
 
 ### Schema changes not reflected
 

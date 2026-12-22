@@ -1,7 +1,7 @@
 ---
 title: Resource schemas
 description: Understanding API Platform resource schema definitions in Spryker.
-last_updated: Dec 18, 2026
+last_updated: Dec 22, 2026
 template: concept-topic-template
 related:
   - title: Integrate API Platform
@@ -191,6 +191,8 @@ resource:
 
 ### Supported types
 
+<div class="width-100">
+
 | Type | PHP Type | Example | Description |
 |------|----------|---------|-------------|
 | `string` | `string` | `"John"` | Text values |
@@ -201,6 +203,8 @@ resource:
 | `object` | `object` | `{"key": "value"}` | Strictly typed nested objects — generates a typed companion class. See [Typed nested objects](#typed-nested-objects). A project can also share one shape across resources with a [canonical nested object](#project-defined-canonical-nested-objects). |
 | `map` | `array` | `{"key": "value"}` | Free-shape associative payloads documented via `openapiContext`. Stored as PHP `array` and rendered as `type: object` in the OpenAPI specification. |
 | `mixed` | `mixed` | any | Use only when the payload genuinely has no fixed shape and cannot be described via `openapiContext`. |
+
+</div>
 
 Use `map` when the payload is a structured JSON object whose schema you want to describe via
 `openapiContext` rather than a strongly typed PHP class. This is the recommended type whenever a
@@ -343,7 +347,7 @@ The flag covers the whole subtree of the property. Do not set it on a property i
 
 #### syntheticIdentifier
 
-A resource that represents a single fixed object, for example a payment initialization, has no real identifier. API Platform still needs an identifier property to build the IRI of the resource. Mark that property with `syntheticIdentifier: true` to reproduce the Glue REST behavior: the response carries `data.id: null`, and the [contract coverage](/docs/integrations/spryker-api/api-platform/contract-coverage.html) check does not demand an `id` for it.
+A resource that represents a single fixed object, for example a payment initialization, has no real identifier. API Platform still needs an identifier property to build the IRI of the resource. To reproduce the Glue REST behavior, set the identifier property to the short name of the resource in your provider or processor. The response then carries `data.id: null`. Also mark the property with `syntheticIdentifier: true`, so that the [contract coverage](/docs/integrations/spryker-api/api-platform/contract-coverage.html) check does not demand an `id`. The flag alone does not change the response.
 
 ```yaml
 paymentId:
@@ -357,8 +361,8 @@ paymentId:
 
 Some properties exist in only one response shape. Mark them so the contract coverage check does not demand them from the other shape:
 
-- `collectionOnly: true` marks a property that only the response of a collection operation carries, for example pagination metadata. Item operations do not owe it.
-- `itemOnly: true` marks a property that only the response of an item operation carries. Use it when the collection answers a summary and the detail read answers the full resource. Collection operations do not owe it.
+- `collectionOnly: true` marks a property that only the response of a collection operation carries, for example pagination metadata. Tests of item operations do not have to cover it.
+- `itemOnly: true` marks a property that only the response of an item operation carries. Use it when the collection answers a summary and the detail read answers the full resource. Tests of collection operations do not have to cover it.
 
 ```yaml
 pagination:
@@ -397,11 +401,15 @@ to a real class whose shape is enforced by PHP's type system.
 
 ### When to use which type
 
+<div class="width-100">
+
 | Use | When |
 |-----|------|
 | `type: object` (with `properties`) | The payload has a **stable, known shape** you want enforced as a PHP class — for example, cart and order `totals`, or a quote-request `customer`. |
 | `type: map` (with `openapiContext`) | The shape is known and worth documenting, but you do **not** want a dedicated PHP class — for example, payloads aggregated from several transfer objects, or PSP-specific responses. See [Documenting nested properties for OpenAPI and Swagger UI](#documenting-nested-properties-for-openapi-and-swagger-ui). |
 | `type: mixed` | The payload genuinely has **no fixed shape** and cannot be described via `openapiContext`. |
+
+</div>
 
 ### How to declare it
 
@@ -745,12 +753,16 @@ object:
         city:       { type: string, description: 'City.', example: 'Berlin' }
 ```
 
+<div class="width-100">
+
 | Key | Type | Required | Description |
 |-----|------|----------|-------------|
 | `object.name` | string | Yes | CamelCase object name. Matched against `objectName:` join tag on every resource property that references this object. |
 | `object.properties` | map | Yes | Field definitions. Each field uses the **same syntax as a resource property** — `type`, `description`, `validation`, `example`, and so on. |
 | `object.extends` | string | No | CamelCase name of another canonical object whose resolved fields are inherited first. See [Composition](#composition-with-extends-and-omit). |
 | `object.omit` | string[] | No | Names of inherited fields to drop from the `extends` base before this object's own properties are applied. |
+
+</div>
 
 ### Composition with `extends` and `omit`
 
@@ -882,11 +894,15 @@ class enforces the structure at the language level.
 
 Combine `type: map` on the property with the following entries inside `openapiContext`:
 
+<div class="width-100">
+
 | Entry | Purpose |
 |-------|---------|
 | `properties` | Declares each child field with its own `type`, `description`, `format`, and `example`. Used by Swagger UI to render the field-by-field schema. |
 | `required` | Lists the child fields that must be present on a request. Drives the "required" markers in Swagger UI and the OpenAPI specification. |
 | `example` | A complete sample payload. This is the value Swagger UI prefills into the "Try Out" body, so consumers can execute the request immediately. |
+
+</div>
 
 When the property is a `map`, the generator merges `'type' => 'object'` into the emitted
 `openapiContext`, so the property appears as an object — with the documented schema — in the
@@ -1067,6 +1083,8 @@ The operation names map to HTTP methods:
 
 Each operation entry accepts the following optional keys:
 
+<div class="width-100">
+
 | Key | Description |
 |-----|-------------|
 | `name` | Operation name used in the generated attribute. Required when a resource has several operations of the same type. |
@@ -1080,6 +1098,8 @@ Each operation entry accepts the following optional keys:
 | `controller` | Symfony controller that answers the operation instead of the provider. See [Replacing the controller of an operation](#replacing-the-controller-of-an-operation). |
 | `extraProperties` | Additional operation metadata, for example `notFoundCode` and `notFoundMessage`. See [Documenting the not-found response](#documenting-the-not-found-response). |
 | `openapiContext.responses` | The responses of the operation, with optional error `codes`. See [Declaring responses and error codes](#declaring-responses-and-error-codes). |
+
+</div>
 
 #### Documenting query parameters
 
@@ -1185,11 +1205,11 @@ operations:
   - type: Delete
     openapiContext:
       responses:
-        404:
-          description: 'The cart code was not found.'
+        422:
+          description: 'The voucher code cannot be removed from the cart.'
           codes:
             - code: '3301'
-              description: 'Cart code not found in the cart.'
+              description: 'The voucher code is not applied to the cart.'
             - '3303'
 ```
 
@@ -1227,7 +1247,7 @@ operations:
       notFoundMessage: 'Address was not found.'
 ```
 
-**In the provider.** Add one pair of constants with `NOT_FOUND` in the name, one ending the message and one ending the code:
+**In the provider.** Add two constants with `NOT_FOUND` in the name. Their names must be the same except that one contains `MESSAGE` and the other contains `CODE`:
 
 ```php
 public const string ERROR_CODE_CUSTOMER_NOT_FOUND = '404';
@@ -1244,9 +1264,9 @@ You do not have to declare the common error responses. The generated OpenAPI doc
 - `400` to every operation.
 - `401` and `403` to every protected operation. An operation is protected when it has a `security` expression or when `securityBearerAuthRequired` is set on it. Use `securityBearerAuthRequired` for an operation whose processor demands a bearer token without a `security` expression.
 - `404` to every item operation.
-- A `default` response that covers `405`, `406`, and `415`.
+- A `default` response that covers `405`, `406`, and `500`, and `415` for operations with a request body.
 
-All error responses use the Glue error schema with examples, instead of the error schemas of API Platform. Responses that you declare are kept, and the error examples that you declare for them are kept too.
+All error responses except `500` use the Glue error schema with examples. A `500` response uses the error resource of API Platform, which also has the members `id`, `title`, and `type`. Responses that you declare are kept, and the error examples that you declare for them are kept too.
 
 ### Write-only resources need `gen_id: false`
 
@@ -1270,6 +1290,8 @@ API Platform provides built-in pagination for collection endpoints (`GetCollecti
 
 ### Pagination options
 
+<div class="width-100">
+
 | Option | Type | Description |
 |--------|------|-------------|
 | `paginationEnabled` | `boolean` | Enables or disables pagination for this resource. When `false`, `GetCollection` returns all results without pagination. Default: inherits from global configuration. |
@@ -1277,6 +1299,8 @@ API Platform provides built-in pagination for collection endpoints (`GetCollecti
 | `paginationMaximumItemsPerPage` | `integer` | Maximum number of items a client can request per page via the `page[limit]` query parameter. Larger values are clamped to this maximum. |
 | `paginationClientEnabled` | `boolean` | Allows clients to enable or disable pagination via the `pagination` query parameter (for example, `?pagination=false`). |
 | `paginationClientItemsPerPage` | `boolean` | Allows clients to set the number of items per page via the `page[limit]` query parameter. |
+
+</div>
 
 Spryker resources use the JSON:API offset pagination parameters `page[limit]` and `page[offset]`. The OpenAPI document exposes these two parameters on every paginated collection operation instead of API Platform's native `page` and `itemsPerPage`.
 
@@ -1432,6 +1456,8 @@ includes:
 
 **Entry fields:**
 
+<div class="width-100">
+
 | Field | Required | Description |
 |-------|----------|-------------|
 | `relationshipName` | Yes | Name used in the `?include=` parameter and as the JSON:API relationship key. |
@@ -1440,6 +1466,8 @@ includes:
 | `uriTemplate` | Optional | Explicit URI template for the included resource when it has multiple operations and the relationship must target a specific path (for example, `/abstract-products/{abstractProductSku}/abstract-product-prices`). |
 | `resolverClass` | Optional | Fully qualified class name of a relationship resolver. Use when the relationship cannot be expressed via URI variables — the resolver receives the parent resources and the request context, and returns the related resources directly. When `resolverClass` is set, `uriVariableMappings` and `uriTemplate` are not used for routing. See [Custom relationship resolvers](/docs/integrations/spryker-api/api-platform/relationships.html#custom-relationship-resolvers). |
 | `autoInclude` | Optional | Resolve this relationship for every response of the parent type, even when the client did not request it via `?include=`. Use `autoIncludeMaxDepth` and `autoIncludeMinDepth` to bound where in the response graph the auto-include applies. |
+
+</div>
 
 #### URI-variable mapping example
 
@@ -1473,11 +1501,15 @@ The JSON:API response wraps related resources in an `included` array. By default
 
 ### How it works
 
+<div class="width-100">
+
 | Rule | Behavior |
 |------|----------|
 | Default | Every resource has an implicit priority of `0`. |
 | Higher priority | Entries appear **later** in the `included` array. |
 | Equal priority | Entries are sorted alphabetically by `type`. |
+
+</div>
 
 The priority is read from the resource's own `.resource.yml` and applied globally to every response that surfaces that type in `included`.
 
@@ -1785,6 +1817,8 @@ Roles like `ROLE_CUSTOMER` in security expressions come from OAuth scopes that a
 
 Scopes are provided by scope provider plugins registered in `OauthDependencyProvider::getScopeProviderPlugins()`. The following table lists the out-of-the-box scope provider plugins and the scopes they provide:
 
+<div class="width-100">
+
 | Plugin | Scopes |
 |--------|--------|
 | `CustomerOauthScopeProviderPlugin` | `customer` |
@@ -1795,17 +1829,23 @@ Scopes are provided by scope provider plugins registered in `OauthDependencyProv
 | `MerchantUserTypeOauthScopeProviderPlugin` | `merchant-user`, for users assigned to a merchant |
 | `WarehouseOauthScopeProviderPlugin` | `warehouse` |
 
+</div>
+
 For details on how the mapping works, see [Security — Roles and OAuth scope mapping](/docs/integrations/spryker-api/authenticating-and-authorization/security.html). For instructions on setting up scopes, see [Integrate the authorization scopes](/docs/integrations/spryker-api/backend-api/integrate-backend-api/integrate-the-authorization-scopes.html).
 
 {% endinfo_block %}
 
 Three types of security expressions are supported:
 
+<div class="width-100">
+
 | Expression | Evaluated | Use case | When to use |
 |-----------|-----------|----------|-------------|
 | `security` | Before the request is processed | Check user roles or authentication status | For role or authentication checks that do not depend on the request body. |
 | `securityPostDenormalize` | After the request body is deserialized | Check authorization based on submitted data | When authorization depends on the deserialized resource `object`, for example, to verify the user owns the resource being modified. |
 | `securityPostValidation` | After validation passes | Check authorization based on validated data | When authorization depends on validated data, for example, to verify a value is within the user's authorized limit after validation confirms the data is structurally correct. |
+
+</div>
 
 #### Resource-level security
 

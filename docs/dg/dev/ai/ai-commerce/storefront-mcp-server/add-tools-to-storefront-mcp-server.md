@@ -96,7 +96,7 @@ The property is set only when the operation runs as a tool call. A normal REST r
 
 {% info_block infoBox "Tool name" %}
 
-The value is the name of the `McpTool` operation, which is the `name` key of the `mcp:` section.
+The value is the name of the `McpTool` operation, which is the `name` key of the `mcp:` section, i.e. `example-items` in this example.
 
 {% endinfo_block %}
 

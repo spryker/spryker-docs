@@ -14,6 +14,7 @@ The *Testing guidelines* section includes the following documents:
   - [Testing concepts](/docs/dg/dev/guidelines/testing-guidelines/testing-best-practices/testing-concepts.html)
 - [Test framework](/docs/dg/dev/guidelines/testing-guidelines/test-framework.html)
 - [Setting up tests](/docs/dg/dev/guidelines/testing-guidelines/setting-up-tests.html)
+- [What static analysis proves](/docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html)
 - [Building tests for test-driven development](/docs/dg/dev/guidelines/testing-guidelines/building-tests-for-test-driven-devleopment.html)
 - [Test helpers](/docs/dg/dev/guidelines/testing-guidelines/test-helpers/test-helpers.html)
 - [Data builders](/docs/dg/dev/guidelines/testing-guidelines/data-builders.html)

@@ -77,6 +77,16 @@ These rules come from the most frequently repeated reviewer feedback on document
 - **Explain why before how.** Open a new procedure or configuration section with a sentence stating why the change or step is needed, before describing how to perform it.
 - **Prefer the technically precise term over an approximate synonym.** When two similar words could apply (for example "inclusion" vs. "exclusion," "resource name" vs. "module name"), verify which one is factually correct before using it.
 
+### Plain English for Human Readers
+
+Most readers of the documentation are not native English speakers. Write for a human reader who has a task, not for a machine that needs every detail.
+
+- The full rules are in `.claude/rules/documentation-writing.md`. Read them before you write or review a page.
+- To write or rewrite a page, use the `documentation-writer` skill.
+- To review a page or a documentation pull request, use the `documentation-reviewer` skill.
+
+The rules in short: start with what the reader can do, write one idea per sentence in 25 words or fewer, use common words, do not use idioms, and leave out what the reader does not need.
+
 ### Tone of Voice
 
 Analyze the overall tone to align with technical documentation styles (Google Developer Documentation Style Guide, Microsoft Style Guide). The tone should be:
@@ -263,6 +273,7 @@ To lint the whole repository the same way CI does, run `npm run lint:md`. See [n
     - internal links format
     - grammar and sentence structure
     - clarity and precision (no vague qualifiers, terms defined on first use, why explained before how)
+    - plain English for human readers (`.claude/rules/documentation-writing.md`)
     - tone of voice
     - writing style, markup and markdown
     - `last_updated` date should be updated to the date of the last modification of any file in this PR.

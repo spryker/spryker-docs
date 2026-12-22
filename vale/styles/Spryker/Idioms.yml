@@ -1,0 +1,23 @@
+extends: existence
+message: "'%s' is an idiom or a marketing word. Use plain words that a translation tool can handle."
+level: warning
+ignorecase: true
+tokens:
+  - out of the box
+  - out-of-the-box
+  - under the hood
+  - on the fly
+  - rule of thumb
+  - boils down to
+  - at the end of the day
+  - a breeze
+  - piece of cake
+  - seamless
+  - seamlessly
+  - effortless
+  - effortlessly
+  - cutting-edge
+  - best-in-class
+  - game-changing
+  - deep dive
+  - low-hanging fruit

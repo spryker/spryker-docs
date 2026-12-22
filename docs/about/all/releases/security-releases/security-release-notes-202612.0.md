@@ -1,7 +1,7 @@
 ---
 title: Security release notes 202612.0
 description: Security updates released for version 202612.0
-last_updated: Dec 11, 2026
+last_updated: Dec 21, 2026
 template: concept-topic-template
 publish_date: "2026-10-13"
 redirect_from:
@@ -589,23 +589,38 @@ Several third-party dependencies were updated to address publicly known vulnerab
 ### Affected packages
 
 - `grpc/grpc`: < 1.84.1
+- `guzzlehttp/guzzle`: >= 7.0.0 < 7.19.1, >= 8.0.0 < 8.8.1
+- `nette/php-generator`: < 4.2.5
 - `phpseclib/phpseclib`: < 1.0.31, >= 2.0.0 < 2.0.56, >= 3.0.0 < 3.0.58, >= 4.0.0 < 4.0.3
+- `symfony/browser-kit`: < 7.4.27
+- `symfony/cache`: < 7.4.27
 - `symfony/config`: < 7.4.23
+- `symfony/dom-crawler`: < 7.4.27
+- `symfony/error-handler`: < 7.4.27
+- `symfony/expression-language`: < 7.4.27
 - `symfony/filesystem`: < 7.4.23
-- `symfony/html-sanitizer`: < 7.4.23
-- `symfony/http-client`: < 7.4.23
-- `symfony/http-foundation`: < 7.4.23
-- `symfony/http-kernel`: < 6.4.50
-- `symfony/routing`: < 7.4.23
-- `symfony/security-http`: < 7.4.23
-- `symfony/serializer`: < 7.4.23
+- `symfony/form`: < 7.4.27
+- `symfony/framework-bundle`: < 7.4.27
+- `symfony/html-sanitizer`: < 7.4.27
+- `symfony/http-client`: < 7.4.27
+- `symfony/http-foundation`: < 7.4.27
+- `symfony/http-kernel`: < 6.4.53
+- `symfony/mailer`: < 7.4.27
+- `symfony/mime`: < 7.4.27
+- `symfony/monolog-bridge`: < 7.4.27
+- `symfony/psr-http-message-bridge`: < 7.4.27
+- `symfony/routing`: < 7.4.27
+- `symfony/security-bundle`: < 7.4.27
+- `symfony/security-core`: < 7.4.27
+- `symfony/security-http`: < 7.4.27
+- `symfony/serializer`: < 7.4.27
 - `symfony/validator`: < 7.4.23
 - `symfony/yaml`: < 7.4.23
 
 ### Fix the vulnerability
 
 ```bash
-composer update grpc/grpc phpseclib/phpseclib symfony/config symfony/filesystem symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/routing symfony/security-http symfony/serializer symfony/validator symfony/yaml
+composer update grpc/grpc guzzlehttp/guzzle nette/php-generator phpseclib/phpseclib symfony/browser-kit symfony/cache symfony/config symfony/dom-crawler symfony/error-handler symfony/expression-language symfony/filesystem symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/monolog-bridge symfony/psr-http-message-bridge symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/serializer symfony/validator symfony/yaml
 ```
 
 ## Vulnerability in the egulias/email-validator package

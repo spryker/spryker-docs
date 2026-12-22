@@ -1,7 +1,7 @@
 ---
 title: Release notes 202612.0
 description: Release notes for Spryker Cloud Commerce OS version 202612.0
-last_updated: December 22, 2026
+last_updated: December 17, 2026
 template: concept-topic-template
 ---
 

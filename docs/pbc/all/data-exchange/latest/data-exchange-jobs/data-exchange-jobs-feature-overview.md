@@ -49,7 +49,7 @@ The CSV file has the following columns:
 | `name` | The name of the job shown in the Back Office, for example `Products CSV Import`. |
 | `description` | The description of the job. Optional. |
 | `definition` | The column mapping stored on the job as a JSON array. When empty, the job gets the schema of the schema plugin of its type. Imports, exports, and templates always use the current schema of the schema plugin, not this column. A run of a job whose type has no schema plugin fails with `Unhandled exception during import: No schema plugin found for job type "<type>".` |
-| `configuration` | The [job configuration](#terminology) as a JSON object `{"stepKey":{"configurationKey":"value"}}`. When empty, the job gets no configuration. The demo jobs `products-csv-import` and `simple-product-csv-import` use `{"prices":{"price_format":"."}}`. |
+| `configuration` | The [job configuration](#terminology) as a JSON object `{"stepKey":{"configurationKey":"value"}}`. When empty, the job gets no configuration. The demo jobs `products-csv-import` and `simple-product-csv-import` use `{"prices":{"price_format":"."}}`. An option with several values takes a list, for example `{"company_roles":{"role_names":["Buyer","Approver"]}}` for the company business unit import. |
 
 A row whose reference already has a job is skipped, so importing the file again changes nothing, and jobs created in the Back Office are kept. An invalid `configuration` value fails its row: the import report lists the error, and the other rows are still imported. With the `--throw-exception` option, the first invalid row stops the import. The row fails with one of the following errors:
 
@@ -111,7 +111,7 @@ On the **Import & Export&nbsp;> Import** page, the job list shows the number of 
 - **View** opens the page of the job.
 - **Create Run** opens the upload page, where you download the CSV template of the job and upload a filled file. After the upload, the page of the job opens with the new run in its run history.
 
-When you create an import job, the **Options** tab of the form shows the options of the configurable steps of the selected job type, for example the [price format](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html#price-format) of the product import. The tab reloads when you change **Type** and is hidden for a job type without configurable steps. Configuration errors are shown as page messages. The values are stored on the job once, when it is created, and can't be changed afterward.
+When you create an import job, the **Options** tab of the form shows the options of the configurable steps of the selected job type, for example the [price format](/docs/pbc/all/product-experience-management/latest/back-office-product-csv-import-and-export-feature-overview.html#price-format) of the product import or the [company roles](/docs/pbc/all/customer-relationship-management/latest/base-shop/company-account-feature-overview/back-office-company-business-unit-csv-import-and-export-feature-overview.html#company-roles-of-new-companies) of the company business unit import. The tab reloads when you change **Type** and is hidden for a job type without configurable steps. Configuration errors are shown as page messages. The values are stored on the job once, when it is created, and can't be changed afterward.
 
 The page of an import job has the **Back to Jobs** and **Create Run** buttons and the following sections:
 

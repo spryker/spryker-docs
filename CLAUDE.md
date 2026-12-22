@@ -186,6 +186,18 @@ After removing a file, the sidebar link must be removed.
 After renaming a file, the sidebar link must be renamed to reflect the new file location.
 After moving a file, the sidebar link must be updated to reflect the new file location.
 
+### Includes Used by One Page
+
+After editing a file in `_includes/`, check how many files include it. Search the whole repository, including `docs/` and `_includes/`.
+
+If only one page includes the file:
+
+1. Replace the `{% include %}` tag in that page, and the `<!-- To edit, see ... -->` comment after it, with the content of the include file.
+2. Delete the include file.
+3. Update `last_updated` in the page.
+
+If more than one file includes it, keep the include.
+
 ### Content Scope and Duplication
 
 - **Keep each document scoped to its stated topic.** Remove sections that belong to a different feature or to a prerequisite/related guide, and link to the canonical document instead of repeating its content.
@@ -276,3 +288,9 @@ To lint the whole repository the same way CI does, run `npm run lint:md`. See [n
 
 - Do not suggest removing any part of the document unless it violates a documented rule in the style guides or validation tools
 - If removal seems beneficial but isn't required by the rules, note it as an optional consideration rather than a recommendation
+
+### Scope of Work
+
+- Do only the requested task. Do not search for problems outside its scope.
+- If a search for the task shows an unrelated problem by accident (a side finding), report it in one short line and mark it as a side finding.
+- Do not offer to fix a side finding, and do not ask whether to fix it.

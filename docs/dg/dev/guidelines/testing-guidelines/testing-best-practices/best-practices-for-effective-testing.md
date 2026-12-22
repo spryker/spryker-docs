@@ -1,7 +1,7 @@
 ---
 title: Best practices for effective testing
 description: The article describes how to write and organize your tests efficiently for your Spryker based projects.
-last_updated: Jun 16, 2021
+last_updated: Dec 18, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/testing-best-practices
 originalArticleId: 3bee0606-3660-4935-b990-33cc4adb6d0a
@@ -52,21 +52,48 @@ Each module API method should have at least two test cases: a happy- and an unha
 
 If the arrange section of a module API test becomes too complex, consider adding targeted unit tests to ensure clarity and maintainability.
 
-## Method naming
+## Test naming and structure
 
-A good test starts with a good method name, which may be subjective. At Spryker, we try to use descriptive names that describe a test does. Examples:
-- testDoSomethingShouldReturnTrueWhen...()
-- testDoSomethingShouldReturnFalseWhen...()
+This section describes how to name test methods and how to structure their bodies. Other pages link here instead of repeating it.
 
-## Three-step testing approach
+### Method naming
 
-A test's method body should follow a three-step testing approach:
+The recommended way to name test methods is Given-When-Then. After the `test` prefix, the name has three parts, in this order:
 
-1. // Arrange
-2. // Act
-3. // Assert
+- `Given…`: the state the test starts from, meaning what exists or is set up before the action. If the arrange step is short or empty, it names the precondition the test relies on.
+- `When…`: the one action under test, including the input it is called with.
+- `Then…`: the outcome that the assertions check.
 
-These inline comments give the reader of your test method a clear understanding of what exactly is happening.
+```php
+public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsRegisteredWithoutAnEmailThenAValidationErrorIsReturned(): void
+```
+
+The input of the action belongs to the `When` part, not to the `Given` part. A name such as `testGivenValidDataWhenCreatingCustomerThenCustomerIsCreated()` describes the request in its `Given` part and says nothing about the starting state.
+
+Avoid names that describe only the action or say nothing about the outcome, such as `testCreate()` or `testSuccess()`.
+
+Use Given-When-Then names in new test files. When you add a method to an existing test file, follow the naming that the file already uses. Don't rename the methods of a passing test file only to match this recommendation.
+
+### Three-step testing approach
+
+Structure a test method body as Arrange, Act, Assert, marked with those three comments, in that order, once each:
+
+```php
+public function testGivenACustomerWithTheSameEmailExistsWhenTheCustomerIsRegisteredThenTheRegistrationFails(): void
+{
+    // Arrange
+    $existingCustomerTransfer = $this->tester->haveCustomer();
+    $customerTransfer = (new CustomerBuilder([CustomerTransfer::EMAIL => $existingCustomerTransfer->getEmail()]))->build();
+
+    // Act
+    $customerResponseTransfer = $this->tester->getCustomerFacade()->registerCustomer($customerTransfer);
+
+    // Assert
+    $this->assertFalse($customerResponseTransfer->getIsSuccess());
+}
+```
+
+The markers are bare section labels, so nothing follows the word on that line. If a test needs an explanation, for example why a fixture value is deliberately wrong, put it in the test method's docblock.
 
 ## Small test methods
 

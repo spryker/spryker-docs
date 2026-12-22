@@ -1,7 +1,7 @@
 ---
 title: Validation schemas
 description: Understanding API Platform validation schema definitions in Spryker.
-last_updated: Dec 18, 2026
+last_updated: Dec 22, 2026
 template: concept-topic-template
 related:
   - title: API Platform
@@ -14,6 +14,10 @@ related:
     link: docs/integrations/spryker-api/api-platform/enablement.html
   - title: Test API Platform resources
     link: docs/integrations/spryker-api/api-platform/testing.html
+  - title: Troubleshooting
+    link: docs/integrations/spryker-api/api-platform/troubleshooting.html
+  - title: Symfony Validation documentation
+    link: https://symfony.com/doc/current/validation.html
 redirect_from:
   - /docs/dg/dev/architecture/api-platform/validation-schemas.html
 ---
@@ -588,12 +592,3 @@ post:
     - Email             # Deduplicated from both layers
     - \Pyz\Zed\Customer\Business\Validator\CompanyEmailDomain # Added in project layer
 ```
-
-## Next steps
-
-- [API Platform](/docs/integrations/spryker-api/api-platform/api-platform.html) - Architecture overview
-- [Resource schemas](/docs/integrations/spryker-api/api-platform/resource-schemas.html) - Define resource structure
-- [Implement an API Platform resource](/docs/integrations/spryker-api/api-platform/enablement.html) - Creating resources
-- [Test API Platform resources](/docs/integrations/spryker-api/api-platform/testing.html) - Writing and running tests
-- [Troubleshooting](/docs/integrations/spryker-api/api-platform/troubleshooting.html) - Common issues
-- [Symfony Validation Documentation](https://symfony.com/doc/current/validation.html) - Official Symfony validation docs

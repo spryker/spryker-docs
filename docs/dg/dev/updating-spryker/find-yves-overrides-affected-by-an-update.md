@@ -79,9 +79,36 @@ The command compares the project before and after an update, so it needs a copy 
 
     The command adds the `pre-update-cmd` and `post-update-cmd` scripts to `composer.json`. It then stops with the message `No state from before a composer update is saved` and exit code 1. This is expected: there is no update to compare yet.
 
-    If the command cannot add the scripts without reformatting `composer.json`, it prints them. Add them to the `scripts` section yourself.
-
 5. Commit `composer.json`.
+
+### What the Composer hook does
+
+The hook consists of two scripts that Composer runs on every update:
+
+<div class="width-100">
+
+| SCRIPT | DESCRIPTION |
+| --- | --- |
+| `pre-update-cmd` | Before the update, saves `composer.lock`, `vendor/composer/installed.json`, and the `Theme` directories of the core packages and the project to `data/frontend-overrides/`. If the current list is not finished, keeps the copy that is already there. |
+| `post-update-cmd` | After the update, saves the new `composer.lock`. The command uses it to detect that `composer.lock` later changed without an update, for example, when you switched branches. |
+
+</div>
+
+- The scripts that you already have for these events stay. The hook is added after them.
+- If the hook fails, it prints the cause, and the update continues. The command cannot compare that update.
+- Do not commit `data/frontend-overrides/`. The `/data/*` line in the default `.gitignore` of a Spryker project already excludes it.
+
+If the command cannot add the scripts without reformatting `composer.json`, it prints them. Add them yourself:
+
+```json
+"scripts": {
+    "pre-update-cmd": [
+        "<your existing command>",
+        "<pre-update-cmd printed by the command>"
+    ],
+    "post-update-cmd": "<post-update-cmd printed by the command>"
+}
+```
 
 ## Check an update
 

@@ -30,7 +30,7 @@ This is an early-access preview for evaluation and prototyping. The interface, t
 
 ## Prerequisites
 
-- The project uses Glue Storefront based on API Platform.
+- The project uses Glue Storefront based on API Platform. If the project does not use API Platform yet, first follow [Integrate API Platform](/docs/integrations/spryker-api/migrate-from-glue-to-api-platform/integrate-api-platform.html) and use API Platform 5.
 - `spryker/api-platform` 1.54.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
 - `spryker-sdk/ai-dev` 0.9.0 or later is installed.
 
@@ -40,7 +40,7 @@ The server needs the official MCP packages and a set of project configuration fi
 
 1. Require the packages that match the API Platform version of the project:
 
-   - API Platform 5, which needs `spryker/api-platform` 1.56.0 or later:
+   - API Platform 5 (recommended), which needs `spryker/api-platform` 1.56.0 or later:
 
      ```bash
      composer require api-platform/mcp:^5.0.8 mcp/sdk:^0.9 symfony/mcp-bundle:^0.15 symfony/object-mapper:^7.4

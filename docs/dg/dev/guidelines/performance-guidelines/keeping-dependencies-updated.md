@@ -1,7 +1,7 @@
 ---
 title: Keeping dependencies updated for performance
 description: Guidelines for keeping Spryker module dependencies up to date to maintain optimal performance and security.
-last_updated: Sep 14, 2026
+last_updated: Dec 15, 2026
 template: concept-topic-template
 related:
   - title: General performance guidelines
@@ -149,12 +149,12 @@ Additionally, index the `fk_company_business_unit` column of both storage tables
 To update all required modules at once:
 
 ```bash
-composer update spryker/rabbit-mq:"^2.25.0" spryker/availability-storage:"^2.11.0" spryker/event:"^2.17.1" spryker/glossary-storage:"^1.14.0" spryker/merchant-product:"^1.12.0" spryker/merchant-product-offer:"^1.12.0" spryker/merchant-product-offer-search:"^1.9.0" spryker/merchant-product-search:"^1.6.0" spryker/merchant-product-storage:"^1.7.0" spryker/price-product:"^4.51.0" spryker/price-product-merchant-relationship-storage:"^1.21.0" spryker/price-product-offer-storage:"^1.8.0" spryker/price-product-storage:"^4.16.0" spryker/product:"^6.54.0" spryker/product-category-search:"^1.3.0" spryker/product-category-storage:"^2.13.0" spryker/product-group-storage:"^1.9.0" spryker/product-image:"^3.21.0" spryker/product-image-storage:"^1.21.0" spryker/product-list:"^1.10.0" spryker/product-list-search:"^2.11.0" spryker/product-list-storage:"^1.21.0" spryker/product-offer:"^1.17.0" spryker/product-offer-availability-storage:"^1.6.0" spryker/product-offer-stock:"^1.7.0" spryker/product-page-search:"^3.47.0" spryker/product-page-search-extension:"^1.7.0" spryker/propel:"^3.50.0" spryker/queue:"^1.28.0" spryker/symfony-messenger:"^1.6.0" spryker/tax-product-storage:"^1.8.0" spryker/url-storage:"^1.23.0" spryker/synchronization-behavior:"^1.14.0"
+composer update spryker/rabbit-mq:"^2.25.0" spryker/availability-storage:"^2.11.0" spryker/event:"^2.19.0" spryker/glossary-storage:"^1.14.0" spryker/merchant-product:"^1.12.0" spryker/merchant-product-offer:"^1.12.0" spryker/merchant-product-offer-search:"^1.9.0" spryker/merchant-product-search:"^1.6.0" spryker/merchant-product-storage:"^1.7.0" spryker/price-product:"^4.51.0" spryker/price-product-merchant-relationship-storage:"^1.21.0" spryker/price-product-offer-storage:"^1.8.0" spryker/price-product-storage:"^4.16.0" spryker/product:"^6.54.0" spryker/product-category-search:"^1.3.0" spryker/product-category-storage:"^2.13.0" spryker/product-group-storage:"^1.9.0" spryker/product-image:"^3.21.0" spryker/product-image-storage:"^1.21.0" spryker/product-list:"^1.10.0" spryker/product-list-search:"^2.11.0" spryker/product-list-storage:"^1.21.0" spryker/product-offer:"^1.17.0" spryker/product-offer-availability-storage:"^1.6.0" spryker/product-offer-stock:"^1.7.0" spryker/product-page-search:"^3.47.0" spryker/product-page-search-extension:"^1.7.0" spryker/propel:"^3.50.0" spryker/queue:"^1.28.0" spryker/symfony-messenger:"^1.6.0" spryker/tax-product-storage:"^1.8.0" spryker/url-storage:"^1.23.0" spryker/synchronization-behavior:"^1.14.0"
 ```
 
 - [spryker/rabbit-mq:^2.25.0](https://github.com/spryker/rabbit-mq/releases/tag/2.25.0)
 - [spryker/availability-storage:^2.11.0](https://github.com/spryker/availability-storage/releases/tag/2.11.0)
-- [spryker/event:^2.17.1](https://github.com/spryker/event/releases/tag/2.17.1)
+- [spryker/event:^2.19.0](https://github.com/spryker/event/releases/tag/2.19.0)
 - [spryker/event-behavior:^1.35.0](https://github.com/spryker/event-behavior/releases/tag/1.35.0)
 - [spryker/glossary-storage:^1.14.0](https://github.com/spryker/glossary-storage/releases/tag/1.14.0)
 - [spryker/merchant-product:^1.12.0](https://github.com/spryker/merchant-product/releases/tag/1.12.0)
@@ -187,12 +187,44 @@ composer update spryker/rabbit-mq:"^2.25.0" spryker/availability-storage:"^2.11.
 - [spryker/url-storage:^1.23.0](https://github.com/spryker/url-storage/releases/tag/1.23.0)
 - [spryker/synchronization-behavior:^1.14.0](https://github.com/spryker/synchronization-behavior/releases/tag/1.14.0)
 
+### Publish and synchronization (large categories and product offers)
+
+A category event republishes the products of the category and of all its child categories. For the root category of a large catalog, this can be the whole catalog in one queue task, which can exhaust the worker memory. These versions split such events into chunks and stop product offer publishers from loading all product offers.
+
+To update all required modules at once:
+
+```bash
+composer update spryker/product-page-search:"^3.51.0" spryker/product-category-storage:"^2.15.0" spryker/propel-orm:"^1.27.0" spryker/product-offer-shipment-type:"^1.4.1" spryker/product-offer-shipment-type-storage:"^1.2.3" spryker/product-offer-service-point:"^1.3.2" spryker/product-offer-service-point-storage:"^1.2.3"
+```
+
+- [spryker/product-page-search:"^3.51.0"](https://github.com/spryker/product-page-search/releases/tag/3.51.0)
+  - When a category event affects more than 1,000 product abstracts, it publishes them as product abstract publish events in chunks instead of in one queue task. To change the limits, override `ProductPageSearchConfig::getCategoryProductAbstractPublishThreshold()` and `ProductPageSearchConfig::getCategoryProductAbstractPublishEventChunkSize()`.
+- [spryker/product-category-storage:"^2.15.0"](https://github.com/spryker/product-category-storage/releases/tag/2.15.0)
+  - Applies the same limit to product category storage publishing. To change the limits, override `ProductCategoryStorageConfig::getCategoryProductAbstractPublishThreshold()` and `ProductCategoryStorageConfig::getCategoryProductAbstractPublishEventChunkSize()`.
+- [spryker/propel-orm:"^1.27.0"](https://github.com/spryker/propel-orm/releases/tag/1.27.0)
+  - `OptimizedSimpleArrayFormatter` supports select queries with one column. Required by the two modules above for faster category-to-product lookups.
+- [spryker/product-offer-shipment-type:"^1.4.1"](https://github.com/spryker/product-offer-shipment-type/releases/tag/1.4.1) and [spryker/product-offer-service-point:"^1.3.2"](https://github.com/spryker/product-offer-service-point/releases/tag/1.3.2)
+  - Product offer shipment type and service point publishing no longer loads all product offers when a batch of product offers has no shipment types or services.
+- [spryker/product-offer-shipment-type-storage:"^1.2.3"](https://github.com/spryker/product-offer-shipment-type-storage/releases/tag/1.2.3) and [spryker/product-offer-service-point-storage:"^1.2.3"](https://github.com/spryker/product-offer-service-point-storage/releases/tag/1.2.3)
+  - When product offers are published in several batches, all batches keep their storage entries. Before, the entries of some batches were deleted as stale.
+
 ### Data import (memory usage)
 
 - [spryker/acl-entity:"^1.17.0"](https://github.com/spryker/acl-entity/releases/tag/1.17.0)
 - [spryker/data-import:"^1.33.0"](https://github.com/spryker/data-import/releases/tag/1.33.0)
 - [spryker/merchant-relationship-product-list-data-import:"^0.1.3"](https://github.com/spryker/merchant-relationship-product-list-data-import/releases/tag/0.1.3)
 - [spryker/price-product-merchant-relationship-data-import:"^0.2.5"](https://github.com/spryker/price-product-merchant-relationship-data-import/releases/tag/0.2.5)
+
+### Data import (speed and data consistency)
+
+- [spryker/data-import:"^1.36.0"](https://github.com/spryker/data-import/releases/tag/1.36.0)
+  - Sends publish events only after the transaction that wrote the rows is committed, so queue workers no longer skip entities that were imported in bulks.
+- [spryker/price-product-data-import:"^0.1.15"](https://github.com/spryker/price-product-data-import/releases/tag/0.1.15)
+  - Commits the price import every 1,000 rows instead of after every row, and reads each price type once per import run.
+- [spryker/merchant-product-data-import:"^0.6.1"](https://github.com/spryker/merchant-product-data-import/releases/tag/0.6.1)
+  - Reads the store-to-warehouse mapping once per import run instead of for every stock row. Import speed no longer drops as the number of warehouses grows.
+
+If your project has a copy of the demo shop `ProductStockPropelDataSetWriter`, apply the same store-to-warehouse mapping cache to it. For an example, see [b2b-demo-marketplace#1556](https://github.com/spryker-shop/b2b-demo-marketplace/pull/1556).
 
 ### Dynamic entity performance improvements
 
@@ -210,6 +242,12 @@ For comprehensive guidance on optimizing cart performance, see [Cart page perfor
 ### Back Office product abstract list page performance
 
 - [spryker/product-management:^0.20.17](https://github.com/spryker/product-management/releases/tag/0.20.17)
+
+### Back Office concrete product edit page performance
+
+On large catalogs, the count query of the bundled product table on the concrete product edit page in the Back Office creates temporary tables that can fill the database disk. Version `0.20.29` fixes this issue.
+
+- [spryker/product-management:^0.20.29](https://github.com/spryker/product-management/releases/tag/0.20.29)
 
 ### Product detail page performance on Yves
 
@@ -230,6 +268,14 @@ For comprehensive guidance on optimizing cart performance, see [Cart page perfor
 - [spryker/store:^1.39.0](https://github.com/spryker/store/releases/tag/1.39.0)
 - [spryker/synchronization:^1.20.0](https://github.com/spryker/synchronization/releases/tag/1.20.0)
 - [spryker/url-storage:^1.26.0](https://github.com/spryker/url-storage/releases/tag/1.26.0)
+
+### Merchant profile page and merchant ACL performance optimization
+
+- [spryker/acl-entity:^1.19.1](https://github.com/spryker/acl-entity/releases/tag/1.19.1)
+- [spryker/country:^4.10.0](https://github.com/spryker/country/releases/tag/4.10.0)
+- [spryker/merchant-profile-merchant-portal-gui:^4.6.0](https://github.com/spryker/merchant-profile-merchant-portal-gui/releases/tag/4.6.0)
+- [spryker/translator:^1.15.2](https://github.com/spryker/translator/releases/tag/1.15.2)
+- [spryker/zed-ui:^4.4.1](https://github.com/spryker/zed-ui/releases/tag/4.4.1)
 
 ## Update strategy
 

@@ -5,6 +5,15 @@ template: concept-topic-template
 last_updated: Nov 21, 2023
 redirect_from:
   - /docs/scos/dev/best-practices/search-best-practices/search-best-practices.html
+  - /docs/pbc/all/search/latest/base-shop/tutorials-and-howtos/tutorial-integrate-any-search-engine-into-a-project.html
+  - /docs/pbc/all/search/202311.0/tutorials-and-howtos/tutorial-integrate-any-search-engine-into-a-project.html
+  - /docs/scos/dev/tutorials-and-howtos/introduction-tutorials/tutorial-integrating-any-search-engine-into-a-project.html
+  - /2021080/docs/tutorial-integrating-any-search-engine
+  - /2021080/docs/en/tutorial-integrating-any-search-engine
+  - /docs/tutorial-integrating-any-search-engine
+  - /docs/en/tutorial-integrating-any-search-engine
+  - /v6/docs/tutorial-integrating-any-search-engine
+  - /v6/docs/en/tutorial-integrating-any-search-engine
 ---
 
 

@@ -965,7 +965,6 @@ Register the following plugins to enable widgets:
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
 | ProductMeasurementUnitWidgetPlugin | Allows customers to select sales units for the product when adding to cart. |None  | SprykerShop\Yves\ProductMeasurementUnitWidget\Plugin\ProductDetailPage |
-|QuantitySalesUnitWidgetPlugin|Displays selected sales unit information for products on the cart overview page.|None|SprykerShop\Yves\ProductMeasurementUnitWidget\Plugin\CartPage|
 
 **src/Pyz/Yves/ProductDetailPage/ProductDetailPageDependencyProvider.php**
 
@@ -991,30 +990,6 @@ class ProductDetailPageDependencyProvider extends SprykerShopProductDetailPageDe
 }
 ```
 
-**src/Pyz/Yves/CartPage/CartPageDependencyProvider.php**
-
-```php
-<?php
-
-namespace Pyz\Yves\CartPage;
-
-use SprykerShop\Yves\CartPage\CartPageDependencyProvider as SprykerCartPageDependencyProvider;
-use SprykerShop\Yves\ProductMeasurementUnitWidget\Plugin\CartPage\QuantitySalesUnitWidgetPlugin;
-
-class CartPageDependencyProvider extends SprykerCartPageDependencyProvider
-{
-    /**
-     * @return array
-     */
-    protected function getCartPageWidgetPlugins(): array
-    {
-        return [
-            QuantitySalesUnitWidgetPlugin::class,
-        ];
-    }
-}
-```
-
 `ProductMeasurementUnitWidget` uses Javascript for some functionality:
 
 |FUNCTIONALITY  | PATH |
@@ -1034,6 +1009,5 @@ Make sure the following widgets were registered:
 | MODULE | TEST |
 | --- | --- |
 | ProductMeasurementUnitWidgetPlugin | Go to the product detail page where the product has sales units and add a product to the cart with a sales unit. |
-| QuantitySalesUnitWidgetPlugin | Go to the cart overview page and see if the sales unit information appears for a product. |
 
 {% endinfo_block %}

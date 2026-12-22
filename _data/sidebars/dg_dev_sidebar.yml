@@ -6,6 +6,8 @@ entries:
   - title: Developer getting started guide
     url: /docs/dg/dev/development-getting-started-guide.html
     nested:
+      - title: AI-ready quality gates
+        url: /docs/dg/dev/ai-ready-quality-gates.html
       - title: Development tools
         url: /docs/dg/dev/development-tools.html
         nested:
@@ -45,6 +47,8 @@ entries:
         url: /docs/dg/dev/ci.html
       - title: Post-Installation Configuration
         url: /docs/dg/dev/post-installation-configuration.html
+      - title: Spryker GitHub organizations and repositories
+        url: /docs/dg/dev/spryker-github-organizations-and-repositories.html
   - title: AI
     nested:
       - title: AI Foundation
@@ -57,6 +61,8 @@ entries:
             url: /docs/dg/dev/ai/ai-foundation/ai-foundation-tool-support.html
           - title: Conversation History
             url: /docs/dg/dev/ai/ai-foundation/ai-foundation-conversation-history.html
+          - title: Stream AI responses
+            url: /docs/dg/dev/ai/ai-foundation/ai-foundation-stream-prompt.html
           - title: Workflow orchestration with state machines
             url: /docs/dg/dev/ai/ai-foundation/ai-foundation-workflow-state-machine.html
           - title: AI Interaction Audit Logs
@@ -83,6 +89,24 @@ entries:
                 url: /docs/dg/dev/ai/ai-commerce/backoffice-assistant/install-backoffice-assistant.html
               - title: Add a custom Back Office Assistant agent
                 url: /docs/dg/dev/ai/ai-commerce/backoffice-assistant/add-custom-backoffice-assistant-agent.html
+          - title: Storefront Assistant
+            url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant.html
+            nested:
+              - title: Install Storefront Assistant
+                url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/install-storefront-assistant.html
+              - title: Storefront Assistant agents
+                url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/storefront-assistant-agents.html
+              - title: Document semantic search
+                url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/storefront-assistant-document-semantic-search.html
+                nested:
+                  - title: Install document semantic search
+                    url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/install-storefront-assistant-document-semantic-search.html
+                  - title: Add a knowledge document source
+                    url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/add-a-knowledge-document-source.html
+                  - title: Use another knowledge store provider
+                    url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/document-semantic-search/use-another-knowledge-store-provider.html
+              - title: Add a custom Storefront Assistant agent
+                url: /docs/dg/dev/ai/ai-commerce/storefront-assistant/add-custom-storefront-assistant-agent.html
           - title: Search by Image
             url: /docs/dg/dev/ai/ai-commerce/search-by-image/search-by-image.html
             nested:
@@ -98,26 +122,48 @@ entries:
             nested:
               - title: Install Smart CMS Content Assistant
                 url: /docs/dg/dev/ai/ai-commerce/content-assistant/install-smart-cms-content-assistant.html
-          - title: Commerce MCP Server
-            url: /docs/dg/dev/ai/ai-commerce/commerce-mcp-server/commerce-mcp-server.html
+          - title: Storefront MCP server
+            url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/storefront-mcp-server.html
+            nested:
+              - title: Install the Storefront MCP server
+                url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html
+              - title: Add tools to the Storefront MCP server
+                url: /docs/dg/dev/ai/ai-commerce/storefront-mcp-server/add-tools-to-storefront-mcp-server.html
+          - title: Agentic Commerce
+            url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html
+            nested:
+              - title: Install Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html
+              - title: Use and test Agentic Commerce
+                url: /docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html
       - title: AI Dev SDK
         url: /docs/dg/dev/ai/ai-dev/ai-dev.html
         nested:
           - title: Installation
             url: /docs/dg/dev/ai/ai-dev/ai-dev-installation.html
+          - title: AI-ready quality gates
+            url: /docs/dg/dev/ai-ready-quality-gates.html
           - title: Workflows, Skills, and Agents
             url: /docs/dg/dev/ai/ai-dev/ai-dev-workflows-skills-and-agents.html
             nested:
               - title: Project Starter Wizard
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-project-starter-wizard.html
+              - title: Demo Preparation Wizard
+                url: /docs/dg/dev/ai/ai-dev/ai-dev-demo-prep-wizard.html
               - title: Customization Workflow
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-customization-workflow.html
               - title: Bugfix Workflow
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-bugfix-workflow.html
+              - title: Feature Install Workflow
+                url: /docs/dg/dev/ai/ai-dev/ai-dev-feature-install-workflow.html
               - title: Upgrade Workflow
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-upgrade-workflow.html
               - title: Profiler Workflow
                 url: /docs/dg/dev/ai/ai-dev/ai-dev-profiler-workflow.html
+              - title: Architecture Workflow
+                url: /docs/dg/dev/ai/ai-dev/ai-dev-architecture-workflow.html
+          - title: Rules
+            url: /docs/dg/dev/ai/ai-dev/ai-dev-rules.html
           - title: Claude Code
             url: /docs/dg/dev/ai/ai-dev/ai-dev-claude-code.html
             nested:
@@ -536,6 +582,8 @@ entries:
     - title: Zed
       url: /docs/dg/dev/frontend-development/zed/zed-frontend.html
       nested:
+      - title: Frontend builder for the Back Office v2
+        url: /docs/dg/dev/frontend-development/zed/frontend-builder-for-back-office-v2.html
       - title: Custom twig functions for Zed
         url: /docs/dg/dev/frontend-development/zed/custom-twig-functions-for-zed.html
       - title: Overriding Webpack, JS, SCSS for ZED on project level
@@ -585,6 +633,8 @@ entries:
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves.html
       - title: Frontend builder for Yves v2
         url: /docs/dg/dev/frontend-development/yves/frontend-builder-for-yves-v2.html
+      - title: Partial rendering of async answers in Yves
+        url: /docs/dg/dev/frontend-development/yves/partial-rendering-of-async-answers.html
       - title: Custom twig functions for Yves
         url: /docs/dg/dev/frontend-development/yves/custom-twig-functions-for-yves.html
       - title: Multi-theme
@@ -974,6 +1024,8 @@ entries:
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-frontend-builder-v2-for-yves.html
     - title: Upgrade to frontend builder v2 for the Merchant Portal
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-frontend-builder-v2-for-merchant-portal.html
+    - title: Upgrade to frontend builder v2 for the Back Office
+      url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-frontend-builder-v2-for-back-office.html
     - title: Upgrade to Webpack v5
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-webpack-v5.html
     - title: Upgrade to Stylelint 16 and css-loader 6
@@ -993,12 +1045,14 @@ entries:
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-php-84.html
     - title: Upgrade to PHP 8.5
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-php-85.html
+    - title: Migrate to supported Spryker PHP Docker images
+      url: /docs/dg/dev/upgrade-and-migrate/migrate-to-supported-spryker-php-docker-images.html
     - title: Upgrade to PHPUnit 11
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-phpunit-11.html
-    - title: Upgrade to Symfony 5
-      url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-symfony-5.html
     - title: Upgrade to Symfony 6
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-symfony-6.html
+    - title: Upgrade to Symfony 7
+      url: /docs/dg/dev/upgrade-and-migrate/upgrade-to-symfony-7.html
 
     - title: Upgrade Publish and Sync
       url: /docs/dg/dev/upgrade-and-migrate/upgrade-publish-and-sync.html
@@ -1153,9 +1207,13 @@ entries:
     - title: Symfony Scheduler
       url: /docs/dg/dev/integrate-and-configure/integrate-symfony-scheduler.html
     - title: Configuration Management feature
-      url: /docs/dg/dev/integrate-and-configure/integrate-confguration-feature.html
-    - title: Workflow feature
+      url: /docs/dg/dev/integrate-and-configure/integrate-configuration-feature.html
+    - title: Integrate the Configuration Management deployment commands
+      url: /docs/dg/dev/integrate-and-configure/integrate-configuration-deployment-commands.html
+    - title: Install the Workflows feature
       url: /docs/dg/dev/integrate-and-configure/integrate-workflow-feature.html
+    - title: Add a subject type to the Workflows feature
+      url: /docs/dg/dev/integrate-and-configure/add-a-subject-type-to-the-workflows-feature.html
     - title: Basic Shop Theme feature
       url: /docs/dg/dev/integrate-and-configure/integrate-basic-shop-theme.html
 
@@ -1510,6 +1568,8 @@ entries:
         url: /docs/dg/dev/guidelines/testing-guidelines/test-framework.html
       - title: Setting up tests
         url: /docs/dg/dev/guidelines/testing-guidelines/setting-up-tests.html
+      - title: What static analysis proves
+        url: /docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html
       - title: Building tests for test-driven development
         url: /docs/dg/dev/guidelines/testing-guidelines/building-tests-for-test-driven-devleopment.html
       - title: Running tests with Robot Framework
@@ -1562,7 +1622,7 @@ entries:
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/execute-tests.html
           - title: Test console commands
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/test-console-commands.html
-          - title: Test Glue API
+          - title: Test Glue API with HTTP integration tests
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/test-glue-api.html
           - title: Test Glue Backend API
             url: /docs/dg/dev/guidelines/testing-guidelines/executing-tests/test-glue-backend-api.html

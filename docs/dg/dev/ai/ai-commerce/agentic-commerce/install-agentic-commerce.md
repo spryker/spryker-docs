@@ -1,7 +1,7 @@
 ---
 title: Install the Agentic Commerce feature
 description: Learn how to install the Agentic Commerce feature, so that an AI assistant can act for a buyer in your Spryker shop with the buyer's consent.
-last_updated: Dec 16, 2026
+last_updated: Dec 22, 2026
 template: feature-installation-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, cart hand-off, agent, install
@@ -16,29 +16,11 @@ related:
     link: docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html
 ---
 
-<style>
-  .post-content pre {
-    white-space: pre;
-    word-break: normal;
-    overflow-x: auto;
-  }
-</style>
+The [Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html) lets an AI assistant act for a buyer in your shop, with the consent of the buyer. The assistant can search products, read and change carts, read orders, and give the buyer a link that opens a cart in the shop. This is an early-access preview: the interface, the configuration, and the package versions can change before the general release.
 
-This document describes how to install the [Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html). The feature lets an AI assistant act for a buyer in your shop. The buyer gives the assistant limited access. The assistant can then read prices, read carts, and give the buyer a link that opens a cart in the shop.
+## Prerequisites
 
-{% info_block warningBox "Early access" %}
-
-This is an early-access preview. The interface, the configuration, and the package versions can change before the general release.
-
-{% endinfo_block %}
-
-## Install feature core
-
-Follow the steps in the following sections to install the Agentic Commerce feature core.
-
-### Prerequisites
-
-Install the required features and Glue APIs:
+<div class="width-100">
 
 | NAME | VERSION | INSTALLATION GUIDE |
 | --- | --- | --- |
@@ -46,15 +28,72 @@ Install the required features and Glue APIs:
 | Customer Account Management | {{page.release_tag}} | [Install the Customer Account Management feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-customer-account-management-feature.html) |
 | Multi-Cart | {{page.release_tag}} | [Install the Multiple Carts feature](/docs/pbc/all/cart-and-checkout/latest/base-shop/install-and-upgrade/install-features/install-the-multiple-carts-feature.html) |
 | Company Account | {{page.release_tag}} | [Install the Company Account feature](/docs/pbc/all/customer-relationship-management/latest/base-shop/install-and-upgrade/install-features/install-the-company-account-feature.html) |
-| Storefront MCP server | not versioned | [Install the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html) |
+| Storefront MCP server | `spryker/api-platform` 1.54.0 or later<br/> `spryker/glue-storefront-api-application` 1.8.0 or later | [Install the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html) |
+| AgentPage, only if the project uses it | `spryker-shop/agent-page` 1.30.1 or later | [Install the required modules](#install-the-required-modules) |
+
+</div>
+
+Glue Storefront and Yves must each have their own domain name, and both must be reachable over HTTPS.
+
+## Decide before you start
+
+1. **Keys:** who generates the signing key pair and the encryption key for each environment, and where you store them. Never reuse the keys of your Storefront.
+2. **Assistants:** which assistants can register themselves, by the host names of their redirect addresses, for example `claude.ai`.
+3. **Permissions:** what a self-registered assistant can ask for: company data, catalog, carts, and orders.
+4. **Marketplace only:** which merchant stands for the shop itself.
+
+## Install with an AI agent
+
+Open your AI coding agent in the project and give it this prompt:
+
+```text
+Install the Spryker Agentic Commerce feature in this project.
+Read the complete Markdown source of the guide, then follow its agent steps in order:
+https://raw.githubusercontent.com/spryker/spryker-docs/master/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.md
+Ask me for the decisions first.
+Report the result of each verification.
+```
+
+To install the feature by hand, or to find the cause of a problem, open **Installation steps for AI agents** at the end of this page.
+
+## Check that it works
+
+1. Connect an assistant and sign in as a buyer. The shop shows a consent page.
+2. Ask the assistant for a product price, and then for a link to your cart. The link opens the cart in the shop.
+3. Disconnect the assistant in the shop under `/customer/connected-apps`. The assistant loses its access.
+
+For the detailed test, see [Use and test the Agentic Commerce feature](/docs/dg/dev/ai/ai-commerce/agentic-commerce/use-and-test-agentic-commerce.html).
+
+{% agent_steps %}
+
+## Rules for the agent
+
+The steps are safe to repeat. Follow these rules in each step:
+
+1. Before you change anything, ask the user for the decisions in [Decide before you start](#decide-before-you-start), and for the host names of Glue Storefront and Yves.
+2. Do the steps in order. First check **Already done if**. If it is true, do not repeat the change, and go to the verification of the step.
+3. Merge, never overwrite. In the examples, `// ...` stands for the entries that the project already has: keep them. Add only the missing `use` lines, plugins, and methods, and add each one only once. If a class exists, extend it instead of creating it again.
+4. The examples use the `Pyz` namespace and the `config/GlueStorefront` directory. Use the namespace and the Glue Storefront configuration directory that the project uses.
+5. Run all commands from the project root. In a project with the Docker SDK, run `console` commands as `docker/sdk console <command>`, and all other project commands inside `docker/sdk cli`.
+6. Do not edit `vendor/`, `src/Generated/`, or `src/Orm/`. If a class or method of an example is not in `vendor/`, stop and tell the user: the installed version differs from this guide.
+7. Never print, log, or commit a key. Generate keys only for local development. For all other environments, the user generates and stores the keys.
+8. If a verification fails, find the cause and correct it before the next step. Do not report the feature as installed while a verification is open or failed.
+
+## Install feature core
+
+### Prerequisites
+
+Install the features from the table in [Prerequisites](#prerequisites) that the project does not have yet. AgentPage is optional: do not install it if the project does not use it. In the Markdown source, the `VERSION` column has a placeholder for the current Spryker release. Its value is `release_version` in `_config.yml` of the `spryker/spryker-docs` repository.
 
 In addition, check the following:
 
 - Glue Storefront is based on API Platform, and `spryker/api-platform` is installed. Without it, Glue Storefront does not find the resources of the feature.
 - Yves, Glue Storefront, and Zed use the same configuration files, so that they read the same keys.
-- The shop is reachable over HTTPS. The Glue Storefront host and the Yves host must each have their own domain name. In the examples of this document, they are `glue-storefront.mysprykershop.com` and `www.mysprykershop.com`.
+- The Glue Storefront host and the Yves host have their own domain names. In the examples of this document, they are `glue-storefront.mysprykershop.com` and `www.mysprykershop.com`.
 
 ### 1) Install the required modules
+
+**Already done if:** `composer show spryker-feature/agentic-commerce` shows version 0.15.0 or higher, and `composer show spryker-shop/agent-page` shows version 1.30.1 or higher or reports that the package is not installed.
 
 Install the required modules using Composer:
 
@@ -72,20 +111,28 @@ composer update spryker-shop/agent-page:"^1.30.1"
 
 Make sure the following module has been installed:
 
+<div class="width-100">
+
 | MODULE | EXPECTED DIRECTORY |
 | --- | --- |
 | AgenticCommerce | vendor/spryker-feature/agentic-commerce/src/SprykerFeature/AgenticCommerce |
 
+</div>
+
 {% endinfo_block %}
 
 ### 2) Set up the configuration
+
+**Already done if:** `config/Shared/config_default.php` sets all the `AgenticCommerceConstants` of the example in item 3, and the three key variables have a value in the environment. To check a variable without printing it, run `[ -n "$SPRYKER_AGENTIC_COMMERCE_KEY_PRIVATE" ] && echo set`.
+
+Never generate new keys for an environment that already has them: after a key changes, every connected AI assistant must connect again.
 
 The feature signs the access tokens of the AI assistant with a key pair and encrypts the refresh tokens with an encryption key. Always create a separate private key, public key, and encryption key for the feature. Do not share them with your Storefront OAuth setup.
 
 - **Key pair:** The Spryker demo shops reuse the key pair of their Storefront OAuth setup. Your project must not. With a key pair of its own, a Storefront token never works as a token of an AI assistant, and a token of an AI assistant never works as a Storefront token, already by its signature. You can also replace the keys of the feature without signing out the buyers of your Storefront. With a shared key pair, only `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of AI assistants out of your Storefront APIs, and a leaked key of the feature also exposes your Storefront.
 - **Encryption key:** The Spryker demo shops reuse `OauthConstants::ENCRYPTION_KEY` of their Storefront OAuth setup, only to keep the demo setup small. Your project must not. The feature does not stop you from using the same key, and the Storefront refresh grant refuses a refresh token of an AI assistant, because the token belongs to another client. But with a key of its own, the Storefront cannot even read such a token, a leaked key of the feature does not expose the refresh tokens of your Storefront, and you can replace the key of the feature without signing out the buyers of your Storefront.
 
-1. Generate a key pair and an encryption key for each environment:
+1. Generate a key pair and an encryption key for each environment. Create the key files outside the repository:
 
 ```bash
 openssl genrsa -out agentic_commerce_private.key 2048
@@ -106,11 +153,15 @@ Generate your own keys for each environment. Never use a key from an example, a 
 
 2. Pass the keys to each environment as environment variables. The configuration in the next step reads these three variables:
 
+<div class="width-100">
+
 | VARIABLE | VALUE |
 | --- | --- |
 | SPRYKER_AGENTIC_COMMERCE_KEY_PRIVATE | The content of `agentic_commerce_private.key` in one line. |
 | SPRYKER_AGENTIC_COMMERCE_KEY_PUBLIC | The content of `agentic_commerce_public.key` in one line. |
 | SPRYKER_AGENTIC_COMMERCE_REFRESH_TOKEN_ENCRYPTION_KEY | The encryption key that `openssl rand` printed. |
+
+</div>
 
 An environment variable holds one line, but a key file has many. Print each key file as one line, with the text `__LINE__` in place of each line break. The configuration turns `__LINE__` into line breaks again:
 
@@ -129,9 +180,9 @@ How you set the variables depends on where the shop runs:
 
 Do not add the keys under `image: environment:` in a deploy file that you commit: everyone who can read the repository can then read the keys.
 
-After you replace a key on an environment, every connected AI assistant must connect again.
-
 3. Add the following configuration to `config/Shared/config_default.php`. The host names are examples:
+
+<div class="width-100">
 
 | CONFIGURATION | SPECIFICATION | NAMESPACE |
 | --- | --- | --- |
@@ -145,6 +196,8 @@ After you replace a key on an environment, every connected AI assistant must con
 | AgenticCommerceConstants::DYNAMIC_CLIENT_REGISTRATION_REDIRECT_HOST_ALLOWLIST | The host names that a registering client may use in its redirect addresses. A client that uses another host is refused. An empty list refuses all hosts. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_ENABLED | Lets an AI assistant use the URL of its Client ID Metadata Document (CIMD) as its `client_id`, so it does not need to register first. The default is `false`. | SprykerFeature\Shared\AgenticCommerce |
 | AgenticCommerceConstants::CLIENT_ID_METADATA_DOCUMENT_HOST_ALLOWLIST | The hosts that a Client ID Metadata Document URL may have. A client ID on another host is refused before the shop fetches the document. An empty list allows every host. | SprykerFeature\Shared\AgenticCommerce |
+
+</div>
 
 **config/Shared/config_default.php**
 
@@ -197,11 +250,10 @@ Make sure that the following is true:
 
 - `AgenticCommerceConstants::PRIVATE_KEY` and `AgenticCommerceConstants::PUBLIC_KEY` are a matching pair, and they are not the keys of `OauthConstants`.
 - `AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY` is not `OauthConstants::ENCRYPTION_KEY`.
-- Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. `authorization_endpoint` starts with the public address of the shop and has no port. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle in the next step is not registered yet.
 
 {% endinfo_block %}
 
-5. Optional: decide which scopes a self-registered client can get. A client is self-registered when it registered with Dynamic Client Registration or uses a Client ID Metadata Document. Without this step, such a client gets no scopes, because the default scope lists of self-registered clients are empty. Extend the Zed configuration class of the feature in your project:
+5. Decide which scopes a self-registered client can get. A client is self-registered when it registered with Dynamic Client Registration or uses a Client ID Metadata Document. Without this step, such a client gets no scopes, because the default scope lists of self-registered clients are empty. Extend the Zed configuration class of the feature in your project:
 
 **src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php**
 
@@ -249,6 +301,8 @@ The buyer can only allow scopes that are in this list. The buyer can allow fewer
 
 6. Marketplace only: name the merchant that stands for the shop itself. A merchant allowlist of a consent then allows a cart item without a merchant reference only when the list has this reference. Add the method to the same class:
 
+**src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php**
+
 ```php
 public function getShopMerchantReference(): ?string
 {
@@ -256,13 +310,11 @@ public function getShopMerchantReference(): ?string
 }
 ```
 
-{% info_block warningBox "Verification" %}
+The check for items 5 and 6 is part of [Register an OAuth client](#register-an-oauth-client).
 
-The check for this step is part of [Register an OAuth client](#register-an-oauth-client).
+7. Optional: change how long a cart hand-off link is valid. By default, a link is valid for 15 minutes. Override the method in the same class and return the time in seconds:
 
-{% endinfo_block %}
-
-7. Optional: change how long a cart hand-off link is valid. By default, a link is valid for 15 minutes. Override the method in `src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php` and return the time in seconds:
+**src/Pyz/Zed/AgenticCommerce/AgenticCommerceConfig.php**
 
 ```php
 public function getCartHandoffLifetimeInSeconds(): int
@@ -272,6 +324,8 @@ public function getCartHandoffLifetimeInSeconds(): int
 ```
 
 ### 3) Set up database schema and transfer objects
+
+**Already done if:** the database has the eight tables of the verification, and the transfer classes of the verification exist.
 
 Apply the database changes and generate the entity and transfer changes:
 
@@ -284,6 +338,8 @@ console transfer:generate
 
 Make sure the following changes have been applied by checking your database:
 
+<div class="width-100">
+
 | DATABASE ENTITY | TYPE | EVENT |
 | --- | --- | --- |
 | spy_agentic_commerce_client | table | created |
@@ -295,7 +351,11 @@ Make sure the following changes have been applied by checking your database:
 | spy_agentic_commerce_cart_handoff | table | created |
 | spy_agentic_commerce_sales_order | table | created |
 
+</div>
+
 Make sure the following transfer objects have been generated:
+
+<div class="width-100">
 
 | TRANSFER | TYPE | EVENT | PATH |
 | --- | --- | --- | --- |
@@ -304,9 +364,13 @@ Make sure the following transfer objects have been generated:
 | AgenticCommerceScope | class | created | src/Generated/Shared/Transfer/AgenticCommerceScopeTransfer |
 | AgenticCommerceCartHandoffRedeemRequest | class | created | src/Generated/Shared/Transfer/AgenticCommerceCartHandoffRedeemRequestTransfer |
 
+</div>
+
 {% endinfo_block %}
 
 ### 4) Add translations
+
+**Already done if:** each glossary file from item 1 contains the key `agentic_commerce.consent.page_title`. After an update of the package, add only the keys that are missing.
 
 The consent page and the pages for connected apps use glossary keys. The glossary keys of the scopes are the text that the buyer reads next to each permission.
 
@@ -316,11 +380,11 @@ The consent page and the pages for connected apps use glossary keys. The glossar
 grep -rn -A1 'data_entity: glossary' data/import
 ```
 
-2. Append the glossary keys to each of these files. Make sure that each file ends with a line break, so that the first key does not join the last line of the file. For example, the B2B Demo Marketplace uses two glossary files:
+2. Append the glossary keys to each of these files. Make sure that each file ends with a line break, so that the first key does not join the last line of the file. The command changes a file only if the keys are not in it yet. For example, the B2B Demo Marketplace uses two glossary files:
 
 ```bash
-cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/common/common/glossary.csv
-cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/b2b_common/common/glossary.csv
+grep -q '^agentic_commerce.consent.page_title,' data/import/common/common/glossary.csv || cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/common/common/glossary.csv
+grep -q '^agentic_commerce.consent.page_title,' data/import/b2b_common/common/glossary.csv || cat vendor/spryker-feature/agentic-commerce/data/import/glossary.csv >> data/import/b2b_common/common/glossary.csv
 ```
 
 3. Import the data:
@@ -338,6 +402,8 @@ Make sure that the configured data has been added to the `spy_glossary_key` and 
 ### 5) Set up behavior
 
 #### Register the Glue Storefront bundle and security firewall
+
+**Already done if:** `config/GlueStorefront/bundles.php` contains `AgenticCommerceBundle`, and `config/GlueStorefront/packages/security.php` contains the firewall `agentic_commerce`.
 
 The module has a Symfony bundle. A project must register it, because Glue Storefront does not register it by itself. Without the bundle, the firewall classes, the tools, and the event subscribers are missing.
 
@@ -439,6 +505,8 @@ GLUE_APPLICATION=GLUE_STOREFRONT vendor/bin/glue cache:clear
 
 {% info_block warningBox "Verification" %}
 
+Open `https://glue-storefront.mysprykershop.com/.well-known/oauth-authorization-server` in a browser, or call it with `curl`. The response is a JSON document that has the `issuer`, `token_endpoint`, and `authorization_endpoint` fields. `authorization_endpoint` starts with the public address of the shop and has no port. A `404` response means that the issuer, the authorization endpoint, or the public key is missing, or that the bundle is not registered.
+
 Call the metadata document of the MCP resource:
 
 ```bash
@@ -474,7 +542,11 @@ On a local Docker environment, use `http://glue-storefront.eu.spryker.local` ins
 
 #### Wire the plugins
 
+**Already done if:** each plugin of the table is in the dependency provider of its example. Check them one by one: a project can have only some of them.
+
 Enable the following behaviors by registering the plugins:
+
+<div class="width-100">
 
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
@@ -503,6 +575,8 @@ Enable the following behaviors by registering the plugins:
 | AgenticCommerceAuthenticationTimeAfterCustomerAuthenticationSuccessPlugin | Records when the buyer signed in with a password. The consent page asks for a recent sign-in. | | SprykerFeature\Yves\AgenticCommerce\Plugin\CustomerPage |
 | AgenticCommerceFramingProtectionEventDispatcherPlugin | Stops other sites from showing the consent page in a frame, and stops browsers from storing it. | | SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher |
 | KillSwitchEventDispatcherPlugin | While delegated access is switched off for the current store, answers the authorization, consent, and cart hand-off pages with a page that says that connecting apps is temporarily unavailable, and status `503`. The pages for connected apps stay available. | Add it before `AgenticCommerceAuthorizeRateLimitEventDispatcherPlugin`. | SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher |
+
+</div>
 
 Add the Glue Storefront plugins:
 
@@ -612,7 +686,7 @@ class OauthDependencyProvider extends SprykerOauthDependencyProvider
 }
 ```
 
-Add the protected resource plugins and the tool scopes to the Service layer. This class does not exist in the core project, so create it:
+Add the protected resource plugins and the tool scopes to the Service layer. If this class does not exist in the project, create it:
 
 **src/Pyz/Service/AgenticCommerce/AgenticCommerceDependencyProvider.php**
 
@@ -651,7 +725,7 @@ class AgenticCommerceDependencyProvider extends SprykerAgenticCommerceDependency
 }
 ```
 
-Add the Zed plugins. This class does not exist in the core project, so create it:
+Add the Zed plugins. If this class does not exist in the project, create it:
 
 **src/Pyz/Zed/AgenticCommerce/AgenticCommerceDependencyProvider.php**
 
@@ -819,16 +893,18 @@ Make sure that the following is true:
 
 - Open the metadata document of the MCP resource again, as in the preceding verification. It still answers with `200`.
 - Call a protected resource with a token that Storefront OAuth issued, for example a token of a Storefront customer. The response is `401`. The firewall accepts only tokens of the feature.
-- Open `https://www.mysprykershop.com/connect/authorize` without parameters. The shop shows an error page of the authorization request. A `404` page means that the Yves routes are not registered yet, or that the issuer, the authorization endpoint, or the public key is not configured. Do the steps of the frontend section first.
-- Switch delegated access off for a store with `disableAgenticCommerce('DE')` of `AgenticCommerceClient`, as described in [Kill switch](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#kill-switch). Open `https://www.mysprykershop.com/connect/authorize` again. The shop shows the page that connecting apps is temporarily unavailable, with status `503`. Switch it on again with `enableAgenticCommerce('DE')`.
 
 {% endinfo_block %}
 
 #### Set up rate limits
 
+**Already done if:** `RATE_LIMIT_ENABLED` is `true` in `config/Shared/config_default.php`, and both plugins of the table are registered.
+
 Switch on rate limits for the registration, token, and authorization requests. The limits use `SecurityBlocker`.
 
-1. Add the following configuration to `config/Shared/config_default.php`:
+1. Add the following configuration:
+
+**config/Shared/config_default.php**
 
 ```php
 $config[AgenticCommerceConstants::RATE_LIMIT_ENABLED] = true;
@@ -836,10 +912,14 @@ $config[AgenticCommerceConstants::RATE_LIMIT_ENABLED] = true;
 
 2. Register the following plugins:
 
+<div class="width-100">
+
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
 | AgenticCommerceSecurityBlockerConfigurationSettingsExpanderPlugin | Adds the rate limit settings for registration, token, failed token grant, authorization, and metadata requests. | `SecurityBlocker` is installed and configured. | SprykerFeature\Client\AgenticCommerce\Plugin\SecurityBlocker |
 | AgenticCommerceAuthorizeRateLimitEventDispatcherPlugin | Counts the requests to the authorization page for each IP address. It answers with status `429` when a caller makes too many requests. | | SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher |
+
+</div>
 
 **src/Pyz/Client/SecurityBlocker/SecurityBlockerDependencyProvider.php**
 
@@ -873,6 +953,7 @@ class SecurityBlockerDependencyProvider extends SprykerSecurityBlockerDependency
 namespace Pyz\Yves\EventDispatcher;
 
 use SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher\AgenticCommerceAuthorizeRateLimitEventDispatcherPlugin;
+use SprykerFeature\Yves\AgenticCommerce\Plugin\EventDispatcher\KillSwitchEventDispatcherPlugin;
 
 class EventDispatcherDependencyProvider extends SprykerEventDispatcherDependencyProvider
 {
@@ -880,6 +961,7 @@ class EventDispatcherDependencyProvider extends SprykerEventDispatcherDependency
     {
         return [
             // ...
+            new KillSwitchEventDispatcherPlugin(),
             new AgenticCommerceAuthorizeRateLimitEventDispatcherPlugin(),
         ];
     }
@@ -888,19 +970,25 @@ class EventDispatcherDependencyProvider extends SprykerEventDispatcherDependency
 
 {% info_block warningBox "Verification" %}
 
-Make sure that `RATE_LIMIT_ENABLED` is `true`, and that the Redis connection works. Send more requests to `POST /oauth/register` than your limit allows. By default, this is 10 registrations in one hour. After the limit, the endpoint refuses the requests with status `429` and a `Retry-After` header. By default, it refuses them for one hour, so do this check on a test environment.
+Make sure that `RATE_LIMIT_ENABLED` is `true`, and that the Redis connection works. Do the following check on a test environment, and only after all other steps, because it blocks new registrations for one hour. Send more requests to `POST /oauth/register` than your limit allows. By default, this is 10 registrations in one hour. After the limit, the endpoint refuses the requests with status `429` and a `Retry-After` header. By default, it refuses them for one hour.
 
 {% endinfo_block %}
 
 #### Set up the company administration of connected apps
 
+**Already done if:** `ManageCompanyAgenticCommercePermissionPlugin` is in both permission dependency providers and in `CompanyRoleConfig`, and the `spy_permission` table has a row for it.
+
 A company administrator can see the apps that the company users connected, and revoke them. This needs the Company Account feature.
 
 1. Register the following permission plugin in the Client and the Zed `PermissionDependencyProvider`:
 
+<div class="width-100">
+
 | PLUGIN | SPECIFICATION | PREREQUISITES | NAMESPACE |
 | --- | --- | --- | --- |
 | ManageCompanyAgenticCommercePermissionPlugin | The permission to see and revoke the delegated access of the users of the company. | Company Account | SprykerFeature\Shared\AgenticCommerce\Plugin\Permission |
+
+</div>
 
 **src/Pyz/Client/Permission/PermissionDependencyProvider.php**
 
@@ -982,7 +1070,9 @@ class CompanyRoleConfig extends SprykerCompanyRoleConfig
 console setup:init-db
 ```
 
-4. Give the permission to the administrator roles of the existing companies. For demo data, append rows like the following to `data/import/common/common/company_role_permission.csv`, and import them:
+4. Give the permission to the administrator roles of the existing companies. For demo data, append rows like the following, if the file does not have them yet, and import them:
+
+**data/import/common/common/company_role_permission.csv**
 
 ```csv
 Acme_Admin,ManageCompanyAgenticCommercePermissionPlugin,
@@ -1000,23 +1090,19 @@ Make sure the `spy_permission` table has a row with the key `ManageCompanyAgenti
 
 ## Install feature frontend
 
-Follow the steps in the following sections to install the Agentic Commerce feature frontend.
-
-### Prerequisites
-
-Install the required features and Glue APIs:
-
-| NAME | VERSION | INSTALLATION GUIDE |
-| --- | --- | --- |
-| Agentic Commerce feature core | ^0.15.0 | [Install feature core](#install-feature-core) |
-
 ### 1) Enable controllers
 
+**Already done if:** `AgenticCommerceRouteProviderPlugin` is in `src/Pyz/Yves/Router/RouterDependencyProvider.php`.
+
 Register the following route provider on the Storefront:
+
+<div class="width-100">
 
 | PROVIDER | NAMESPACE |
 | --- | --- |
 | AgenticCommerceRouteProviderPlugin | SprykerFeature\Yves\AgenticCommerce\Plugin\Router |
+
+</div>
 
 **src/Pyz/Yves/Router/RouterDependencyProvider.php**
 
@@ -1044,6 +1130,8 @@ class RouterDependencyProvider extends SprykerRouterDependencyProvider
 
 The plugin adds the following routes:
 
+<div class="width-100">
+
 | ROUTE | PURPOSE |
 | --- | --- |
 | `GET /connect/authorize` | Starts the authorization of a client. It checks the request and asks the buyer to sign in. |
@@ -1055,20 +1143,31 @@ The plugin adds the following routes:
 | `POST /company/connected-apps/revoke` | Lets the company administrator revoke an app of a company user. |
 | `GET /agentic-commerce/cart-handoff/{token}` | Opens a cart that an AI assistant prepared. |
 
+</div>
+
 {% info_block warningBox "Verification" %}
 
-Open `https://www.mysprykershop.com/connect/authorize` in a browser. The shop answers with an error page for an invalid authorization request. It does not answer with `404`.
+Make sure that the following is true:
+
+- Open `https://www.mysprykershop.com/connect/authorize` without parameters. The shop shows an error page of the authorization request. A `404` page means that the Yves routes are not registered, or that the issuer, the authorization endpoint, or the public key is not configured.
+- Switch delegated access off for a store with `disableAgenticCommerce('DE')` of `AgenticCommerceClient`, as described in [Kill switch](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#kill-switch). Open `https://www.mysprykershop.com/connect/authorize` again. The shop shows the page that connecting apps is temporarily unavailable, with status `503`. Switch it on again with `enableAgenticCommerce('DE')`.
 
 {% endinfo_block %}
 
 ### 2) Set up widgets
 
+**Already done if:** both widgets are in `ShopApplicationDependencyProvider`, and each navigation template that the shop uses contains its widget. If the project does not override a template, check the core template in `vendor/spryker-shop/`: when it already contains the widget, do not create an override.
+
 Register the following widgets to add links to the buyer's account menu and to the company menu:
+
+<div class="width-100">
 
 | WIDGET | SPECIFICATION | NAMESPACE |
 | --- | --- | --- |
 | AgenticCommerceMenuItemWidget | Adds the menu item that opens the list of connected apps. | SprykerFeature\Yves\AgenticCommerce\Widget |
 | AgenticCommerceCompanyMenuItemWidget | Adds the company menu item that opens the connected apps of the company. It is shown only to a company user with the `ManageCompanyAgenticCommercePermissionPlugin` permission. | SprykerFeature\Yves\AgenticCommerce\Widget |
+
+</div>
 
 **src/Pyz/Yves/ShopApplication/ShopApplicationDependencyProvider.php**
 
@@ -1096,13 +1195,17 @@ class ShopApplicationDependencyProvider extends SprykerShopApplicationDependency
 }
 ```
 
-Then add the widget to the customer navigation template of your project, next to the other menu item widgets. In the core template, this is `customer-navigation.twig` of the `CustomerPage` module:
+If the project overrides the customer navigation template, or the core template does not contain the widget, add the widget to the template of your project, next to the other menu item widgets. In the core template, this is `customer-navigation.twig` of the `CustomerPage` module:
+
+**src/Pyz/Yves/CustomerPage/Theme/default/components/molecules/customer-navigation/customer-navigation.twig**
 
 ```twig
 {% raw %}{% widget 'AgenticCommerceMenuItemWidget' args [data.activePage] only %}{% endwidget %}{% endraw %}
 ```
 
-Add the company widget to the company navigation template, next to the other company menu items. In the core template, this is `company-navigation.twig` of the `CompanyPage` module:
+In the same case for the company navigation template, add the company widget to it, next to the other company menu items. In the core template, this is `company-navigation.twig` of the `CompanyPage` module:
+
+**src/Pyz/Yves/CompanyPage/Theme/default/components/molecules/company-navigation/company-navigation.twig**
 
 ```twig
 {% raw %}{% widget 'AgenticCommerceCompanyMenuItemWidget' args [data.activePage] only %}{% endwidget %}{% endraw %}
@@ -1123,6 +1226,8 @@ Sign in as a company administrator. The company menu shows the item for connecte
 {% endinfo_block %}
 
 ## Register an OAuth client
+
+**Already done if:** the `spy_agentic_commerce_client` table has a row whose `registration_metadata` contains `Test assistant`. Do not register the test client again: each registration creates a new row.
 
 An AI assistant must be a known client before a buyer can connect it. A client can register itself with Dynamic Client Registration (DCR, RFC 7591), or use the URL of its Client ID Metadata Document (CIMD) as its `client_id` when `CLIENT_ID_METADATA_DOCUMENT_ENABLED` is `true`. Most MCP clients do one of these on their own after they read the metadata of your shop. You can also register a client by hand to test your setup.
 
@@ -1158,7 +1263,7 @@ If the response is `404`, dynamic registration is off or the issuer is not set. 
 
 ## Verify the installation end to end
 
-To check the whole flow, connect an MCP client to your shop, as a buyer.
+To check the whole flow, connect an MCP client to your shop, as a buyer. Steps 4, 8, and 9 need a person in the browser. If you cannot do them, ask the user, and report these checks as open until the user confirms them.
 
 1. Create test data. Use a customer that has a company user and that can sign in with a password. Create a cart for this customer in the shop and add a product to it. A buyer who uses a Single Sign-On login cannot connect an app, because the consent page needs a sign-in with a password.
 
@@ -1191,6 +1296,8 @@ claude mcp add --transport http mysprykershop https://glue-storefront.mysprykers
 
 Check the following tables after the preceding steps:
 
+<div class="width-100">
+
 | TABLE | EXPECTED RESULT |
 | --- | --- |
 | `spy_agentic_commerce_client` | One row for the registered client. |
@@ -1198,10 +1305,16 @@ Check the following tables after the preceding steps:
 | `spy_agentic_commerce_consent_event` | Events for the grant and for the revocation. |
 | `spy_agentic_commerce_cart_handoff` | One row for the link of step 7. |
 
+</div>
+
 {% endinfo_block %}
 
-## Install related features
+## Final report
 
-| NAME | REQUIRED FOR THE CURRENT FEATURE | INSTALLATION GUIDE |
-| --- | --- | --- |
-| Storefront MCP server | &check; | [Install the Storefront MCP server](/docs/dg/dev/ai/ai-commerce/storefront-mcp-server/install-storefront-mcp-server.html) |
+Do this check last:
+
+1. Go through **Already done if** of each step again. Each one must be true.
+2. Run `git status`. Make sure that the changed files are only the files that this guide names, `composer.json`, and `composer.lock`, and that no key file is in the list.
+3. Report the result of each verification to the user: passed, failed, or open, with the reason. List the environment variables that the user must set on the other environments, and the commands that each existing environment needs and that its deploy recipe does not run yet: `console propel:install`, `console data:import glossary`, `console setup:init-db`, and `console data:import company-role-permission`.
+
+{% endagent_steps %}

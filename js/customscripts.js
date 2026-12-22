@@ -843,7 +843,9 @@ function initToc() {
     nav.each(function (i, el) {
         Toc.init({
             $nav: $(el),
-            $scope: $('.post-content h2, .post-content h3'),
+            $scope: $('.post-content h2, .post-content h3').filter(function () {
+                return !$(this).closest('.agent-steps').length;
+            }),
         });
     });
 
@@ -868,6 +870,9 @@ function initToc() {
     function checkHash() {
         if (location.hash) {
             let target = $(location.hash);
+
+            // A heading in a collapsed block has no position until the block is open.
+            target.closest('details').prop('open', true);
 
             $window.scrollTop(target.offset().top - pageOffset + 1);
         }

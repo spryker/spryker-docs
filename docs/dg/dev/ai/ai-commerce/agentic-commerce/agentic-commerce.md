@@ -1,7 +1,7 @@
 ---
 title: Agentic Commerce
 description: Learn how the Agentic Commerce feature lets an AI assistant act for a buyer in a Spryker shop, with OAuth consent, scopes, MCP tools, and a cart hand-off link.
-last_updated: Dec 21, 2026
+last_updated: Dec 22, 2026
 template: concept-topic-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, oauth, delegated access, consent, scopes, cart hand-off, agent
@@ -36,12 +36,16 @@ The assistant never places an order for the buyer in this release.
 
 ## Actors
 
+<div class="width-100">
+
 | ACTOR | DESCRIPTION |
 | --- | --- |
 | Buyer | A customer of the shop. A buyer can also be a company user of a company. The buyer connects an AI assistant to the shop and decides what it may do. |
 | Principal | The account that the assistant acts for. It is the customer or one of the company users of the customer. The assistant sees only what this account sees. |
 | AI client | The app of the assistant, for example an MCP client. It is the OAuth client. It must register in the shop, or use a Client ID Metadata Document, before a buyer can connect it. |
 | Shop | The Yves storefront shows the consent page. Glue Storefront serves the OAuth endpoints and the MCP endpoint `/mcp`. Zed keeps the clients, the consents, and the hand-off links. |
+
+</div>
 
 ## How a buyer connects an assistant
 
@@ -67,11 +71,11 @@ A consent is the approval of one client by one buyer. It is for a set of permiss
 
 ### Separate keys
 
-The feature signs its access tokens with its own key pair and encrypts its refresh tokens with its own key. A token of an assistant never works as a Storefront token, and a Storefront token never works for an assistant. Create keys of its own for each production environment. Demo shops, test environments, and local development can reuse the Storefront keys. For the steps, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).
+The feature signs its access tokens with its own key pair and encrypts its refresh tokens with its own key. A token of an assistant never works as a Storefront token, and a Storefront token never works for an assistant. Create separate keys for the feature in each production environment. Demo shops, test environments, and local development can reuse the Storefront keys. For the steps, see [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration).
 
 The keys of the feature decide how the tokens are kept apart:
 
-- **With a key pair of its own,** the signature already keeps the tokens apart. You can also replace the keys of the feature without signing out the buyers of your Storefront.
+- **With a separate key pair for the feature,** the signature already keeps the tokens apart. You can also replace the keys of the feature without signing out the buyers of your Storefront.
 - **With the Storefront key pair,** the feature checks the claims of each token, so a Storefront token is refused. `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin` keeps tokens of assistants out of your Storefront APIs.
 - **With the Storefront encryption key,** the Storefront refresh grant refuses a refresh token of an assistant, because the token belongs to another client.
 
@@ -80,6 +84,8 @@ The feature does not check that the keys differ. If your project needs this chec
 ## Scopes
 
 A scope is one permission, written as `area:action`. A token has only the scopes that the buyer allowed on the consent page. A client can never get more scopes than its own limit, which the project sets for it.
+
+<div class="width-100">
 
 | SCOPE | WHAT THE CLIENT MAY DO |
 | --- | --- |
@@ -91,9 +97,13 @@ A scope is one permission, written as `area:action`. A token has only the scopes
 | `order:place` | Reserved for placing orders. No tool uses it in the current release, so the assistant cannot place orders even with this scope. |
 | `agentic-commerce:principal-read` | Read who the token acts for: the consent, the client, the principal, and the scopes. |
 
+</div>
+
 ## MCP tools
 
 The tools are on the MCP endpoint `/mcp` of Glue Storefront, for example `https://glue-storefront.mysprykershop.com/mcp`, or `http://glue-storefront.eu.spryker.local/mcp` on a local Docker environment. A browser cannot open this address, because the endpoint answers only MCP requests with a token. Only a token of the feature reaches this endpoint. Before a tool runs, the shop checks that the token has the scope of the tool. A tool never reads data on its own. It calls the same Storefront API operation that the shop uses for this principal. A buyer sees only their own carts and orders.
+
+<div class="width-100">
 
 | TOOL | SCOPE | WHAT IT DOES |
 | --- | --- | --- |
@@ -104,6 +114,8 @@ The tools are on the MCP endpoint `/mcp` of Glue Storefront, for example `https:
 | `update_cart` | `cart:write` | Adds products to a cart, removes products from it, or both, and returns the new cart. The assistant first reads the cart with `get_cart` and passes the `etag` of the cart. When the cart changed in the meantime, the tool changes nothing and returns the current cart. |
 | `get_order` | `order:read` | Returns one order with its lines and totals. |
 | `get_cart_handoff_link` | `cart:write` | Returns a link that opens a cart in the shop, and the time when the link ends. |
+
+</div>
 
 ## Cart hand-off
 

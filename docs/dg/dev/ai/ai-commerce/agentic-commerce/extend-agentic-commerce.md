@@ -1,7 +1,7 @@
 ---
 title: Extend and configure Agentic Commerce
 description: Learn how to add an MCP tool to the Agentic Commerce feature, configure the limits of the tools, use the plugin extension points, and test your changes.
-last_updated: Dec 21, 2026
+last_updated: Dec 22, 2026
 template: howto-guide-template
 label: early-access
 keywords: ai, agentic commerce, mcp, model context protocol, tool, scope, plugin, extension point, housekeeping, codeception, extend
@@ -44,7 +44,7 @@ Knowing the path of a call helps you to see which parts you must add:
 
 1. The AI client sends `tools/call` to `/mcp` with its access token.
 2. `AgenticCommerceMcpToolScopeSubscriber` looks up the tool name in the tool-to-scope map. The map comes from the plugins of `AgenticCommerceMcpToolScopeProviderPluginInterface`. A tool that is not in the map is refused with `403`. A token without the scope of the tool also gets `403`.
-3. The MCP server finds the tool as an operation of the Storefront API resource `agentic-commerce-tools`. The operation has an `mcp` section with the tool name and its arguments.
+3. The MCP server finds the tool as an operation of the Storefront API resource `agentic-commerce-tools`. The operation has an `mcp` section with the tool name, and lists the arguments in `openapiContext.parameters`.
 4. `AgenticCommerceToolStorefrontProvider` reads the tool name from the operation, asks `ToolReader` for the PHP class of the tool, and calls `execute()` with the arguments of the call.
 5. The tool class reads the data through the existing Storefront API for the buyer, cuts the result down, and returns it.
 
@@ -52,15 +52,23 @@ A tool never reads data on its own. It calls the same Storefront API operation t
 
 {% info_block infoBox "Direct calls answer 401" %}
 
-Each tool operation is also a `GET` route under `/agentic-commerce/tools/`. These routes are not part of the API. They are under no protected resource, so a direct call always answers `401`, also with a valid token. The tool runs only through `/mcp`.
+Each tool operation also creates a `GET` route, for example `/agentic-commerce/tools/get-order-status` for the tool in this document. Do not call this route directly. The shop accepts the access token of an AI assistant only on the paths that are declared as protected resources, such as `/mcp`. The tool routes are not declared, so a direct call always gets `401`, even with a valid token. To run a tool, send `tools/call` to `/mcp`.
 
 {% endinfo_block %}
 
 ### Choose a scope
 
-A tool needs one scope. Use one of the scopes that the feature already knows. For the list and the meaning of each scope, see [Scopes](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#scopes).
+Every tool that you add needs exactly one scope. Use one of the scopes that the feature already knows. For the list and the meaning of each scope, see [Scopes](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#scopes).
 
-The protected resource `/mcp` publishes the scopes that it declares as `scopes_supported`. If you add a new scope, you must also declare it with a plugin of `AgenticCommerceScopeProviderPluginInterface` and add it to a protected resource of your own, as described in [Extension points](#extension-points).
+The protected resource `/mcp` publishes the scopes that it declares as `scopes_supported`.
+
+If you add a new scope, do the following:
+
+1. Declare the scope with a plugin of `AgenticCommerceScopeProviderPluginInterface`, as described in [Extension points](#extension-points).
+2. Add the scope to the `mcp` protected resource. Create a project plugin that extends `McpAgenticCommerceProtectedResourceProviderPlugin`, calls `parent::getProtectedResources()`, and adds the scope to the returned resource with `addScope()`. In `getAgenticCommerceProtectedResourceProviderPlugins()`, replace the plugin of the feature with yours. Do not wire both: a resource that is declared twice causes an `AgenticCommerceConfigurationException`.
+3. Add the scope to the scope list of self-registered clients, as described in [Set up the configuration](/docs/dg/dev/ai/ai-commerce/agentic-commerce/install-agentic-commerce.html#2-set-up-the-configuration), step 5.
+
+Without step 2, the metadata and the `401` answer of `/mcp` do not name the scope, so a client does not know that it must ask for it.
 
 ### 1) Implement the tool class
 
@@ -76,7 +84,7 @@ A tool class implements `SprykerFeature\Glue\AgenticCommerce\Tool\ToolInterface`
 
 </div>
 
-Argument names are in camel case, for example `orderReference`, `cartUuid`, and `removeSkus`. Since version 0.13.0, the feature uses camel case for all tool arguments. Older names, such as `order_reference`, do not work any more.
+Argument names are in camel case, for example `orderReference`, `cartUuid`, and `removeSkus`. Since version 0.13.0, the feature uses camel case for all tool arguments. Older names, such as `order_reference`, no longer work.
 
 The interface carries the tag `ToolInterface::TAG` (`agentic_commerce.tool`). `ToolReader` collects all tools that have this tag.
 
@@ -165,7 +173,7 @@ The helper classes in the example come with the feature:
 
 | CLASS | PURPOSE |
 | --- | --- |
-| `ToolAccessGuard` | Throws `AccessDeniedException` when the token does not have the role of the scope, or the role of the principal type. |
+| `ToolAccessGuard` | Throws `AccessDeniedException` when the token does not have the role of the scope, or the role of the principal type. See [Choose the role of the principal](#choose-the-role-of-the-principal). |
 | `ToolArgumentReader` | Reads an identifier argument. It accepts only letters, digits, `.`, `_`, and `-`, so an argument cannot change the path of the Storefront API call. |
 | `StorefrontSubRequestInvoker` | Calls a Storefront API operation for the principal of the token, in the same process. |
 | `ToolResultShaper` | Keeps only the attributes that you name in the shape, and cleans every text value. It turns attribute names into snake case. |
@@ -193,6 +201,28 @@ The model decides when to call a tool and which arguments to send. Treat every t
 - Prefer read-only tools. A tool that changes data, such as `update_cart`, must check preconditions, for example the `etag` of a cart.
 
 {% endinfo_block %}
+
+#### Choose the role of the principal
+
+The scope says what the assistant may do. The role says for which type of principal it may do it. The principal is the account that the assistant acts for: the customer, or one of the company users of the customer. The buyer chooses it on the consent page. For details, see [Actors](/docs/dg/dev/ai/ai-commerce/agentic-commerce/agentic-commerce.html#actors).
+
+Pass the roles that your tool requires as the second argument of `ToolAccessGuard::denyAccessUnlessGranted()`:
+
+<div class="width-100">
+
+| SECOND ARGUMENT | WHO CAN CALL THE TOOL |
+| --- | --- |
+| No second argument | Every principal that has the scope. `search_products` and `get_product` use this. |
+| `[AgenticCommerceConfig::ROLE_CUSTOMER]` | Customers and company users, because a company user has both roles. The cart tools, the order tool, and `get_company_context` use this. |
+| `[AgenticCommerceConfig::ROLE_COMPANY_USER]` | Only company users. Use it for a tool that makes sense only for a company, for example a tool that reads company data. No tool of the feature uses this role. |
+
+</div>
+
+If you pass more than one role, the principal must have all of them. For example, to allow the example tool only for company users, change the first line of `execute()`:
+
+```php
+$this->toolAccessGuard->denyAccessUnlessGranted($this->getScope(), [AgenticCommerceConfig::ROLE_COMPANY_USER]);
+```
 
 ### 2) Register the tool class as a service
 
@@ -270,7 +300,7 @@ Pay attention to the following keys:
 | KEY | PURPOSE |
 | --- | --- |
 | `extraProperties.agenticCommerce: true` | Puts the route under the firewall of the feature. Every operation of a protected resource needs it. |
-| `security` | The role of the scope: `ROLE_SCOPE_` followed by the scope in upper case, with `:` and `-` replaced by `_`. For `order:read`, it is `ROLE_SCOPE_ORDER_READ`. |
+| `security` | The role of the scope: `ROLE_SCOPE_` followed by the scope in upper case, with `:` replaced by `_` and `-` replaced by `__` (two underscores). For `order:read`, it is `ROLE_SCOPE_ORDER_READ`. For `agentic-commerce:principal-read`, it is `ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ`. |
 | `mcp.name` | The tool name. It must be the same as `getName()` of the tool class. |
 | `openapiContext.parameters` | The arguments of the tool. Each entry with `in: query` becomes an argument. Use camel case names. |
 
@@ -280,7 +310,7 @@ For the other keys of the `mcp` section, see [Tool schema keys](/docs/dg/dev/ai/
 
 ### 4) Declare the scope of the tool
 
-The MCP server refuses every tool that is not in the tool-to-scope map. The feature fills this map with `CommerceAgenticCommerceMcpToolScopeProviderPlugin`. Add a plugin of your own that implements `AgenticCommerceMcpToolScopeProviderPluginInterface`. The method `getToolScopes()` returns the scope for each tool name. An empty string means that the tool needs no scope:
+The MCP server refuses every tool that is not in the tool-to-scope map. The feature fills this map with `CommerceAgenticCommerceMcpToolScopeProviderPlugin`. Add a plugin of your own that implements `AgenticCommerceMcpToolScopeProviderPluginInterface`. The method `getToolScopes()` returns the scope for each tool name. For your tool, return the same scope as `getScope()` of the tool class. Do not return an empty string for a tool that implements `ToolInterface`: `/mcp` then does not check the scope before the call, and if `getScope()` is also empty, `ToolAccessGuard` refuses every call. The feature uses an empty string only for `health-check`, a tool that the MCP server itself ships and that needs no scope:
 
 **src/Pyz/Service/AgenticCommerce/Plugin/AgenticCommerce/ProjectAgenticCommerceMcpToolScopeProviderPlugin.php**
 
@@ -364,6 +394,10 @@ class AgenticCommerceConfig extends SprykerAgenticCommerceConfig
 **config/GlueStorefront/ApplicationServices.php**
 
 ```php
+use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig as SprykerAgenticCommerceConfig;
+
+// ...
+
 $services->set(SprykerAgenticCommerceConfig::class, Pyz\Glue\AgenticCommerce\AgenticCommerceConfig::class);
 ```
 
@@ -475,7 +509,7 @@ The feature signs its access tokens with its own key pair. A token of an assista
 
 {% info_block infoBox "Coming soon" %}
 
-Order placement by an AI assistant is planned for a later release. In version 0.15.1, an assistant cannot place orders, also with the scope `order:place`.
+Order placement by an AI assistant is planned for a later release. In version 0.15.1, an assistant cannot place orders, even with the scope `order:place`.
 
 {% endinfo_block %}
 
@@ -502,9 +536,11 @@ Delegated access creates data that grows over time: consents, consent events, an
 - Delete revoked and expired consents 365 days after their last change.
 - Clear the IP address and the user agent of consent events after 30 days.
 
+Housekeeping deletes consent events and revoked or expired consents only after you add a plugin of `AgenticCommerceConsentEventRetentionPluginInterface`. The feature ships no such plugin. Without one, housekeeping skips both steps and logs a warning.
+
 ## Test your changes
 
-The package publishes its Codeception helpers, so your project tests can use them. The helpers are in the autoload of `spryker-feature/agentic-commerce`, in the namespace `SprykerFeatureTest\<Layer>\AgenticCommerce\Helper`. Add the helpers that you need to the `modules` list of your `codeception.yml`.
+The package publishes its Codeception helpers, so your project tests can use them. The helpers are in the autoload of `spryker-feature/agentic-commerce`, in the namespace `SprykerFeatureTest\<Layer>\AgenticCommerce\Helper`. The helpers of the `StorefrontApi` suite are in the namespace `SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper`. Add the helpers that you need to the `modules` list of your `codeception.yml`.
 
 <div class="width-100">
 

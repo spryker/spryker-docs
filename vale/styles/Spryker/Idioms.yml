@@ -1,5 +1,5 @@
 extends: existence
-message: "'%s' is an idiom or a marketing word. Use plain words that a translation tool can handle."
+message: "'%s' is an idiom or a marketing term. Use plain words that are easy to understand for non-native speakers."
 level: warning
 ignorecase: true
 tokens:

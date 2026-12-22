@@ -12,7 +12,7 @@ These rules are the single source for the `documentation-writer` and `documentat
 ## Who reads the documentation
 
 - Developers at customers and partners, and Spryker's own developers.
-- Most of them are not native English speakers. Many read with a translation tool.
+- Most of them are not native English speakers. 
 - They open a page because they have a task. They scan first and read in detail only where they need to.
 
 A page is good when this reader can finish the task after one read.

@@ -1,7 +1,7 @@
 ---
 title: Integrating an external CPQ with Spryker
 description: Plan a CPQ integration with Spryker - see which system owns configuration, price, stock and quotes, choose the configurator and quote patterns, and learn the rules that always hold.
-last_updated: Dec 11, 2026
+last_updated: Dec 17, 2026
 template: concept-topic-template
 ---
 
@@ -45,6 +45,17 @@ This guideline covers the connection between Spryker and the CPQ. Spryker's
 already carries a configuration from the configurator through cart, wishlist, shopping list, request for quote,
 order and reorder. Asset-based ordering and subscriptions (renew, modify, terminate an installed configuration) are out of
 scope.
+
+Spryker also ships an
+[example product configurator](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#example-product-configurator)
+that works without a CPQ: a Back Office user uploads a JSON configuration per product with its option groups, rules and
+prices, and buyers configure the product on the storefront. Its limits: one option per option group, rules that only
+exclude or require options of other groups. The feature ships with *an example* of the configurator application that is not ready for production use: it evaluates prices and
+rules only in the browser, see
+[Limitations of the example product configurator](/docs/pbc/all/product-information-management/latest/base-shop/feature-overviews/configurable-product-feature-overview/configurable-product-feature-overview.html#limitations-of-the-example-product-configurator).
+It can be a simpler first step before the CPQ is connected, when two conditions hold: the rules of the products fit it,
+and the project plans the work to make the configurator application ready for production, at least to calculate and
+validate the price on the server.
 
 ## What always holds
 
@@ -513,7 +524,9 @@ names the extension point for each need.
 
 ## Phasing
 
-Start with the defaults: embedded, Spryker request for quote, and revalidation before order placement. Each
+Start with the defaults: embedded, Spryker request for quote, and revalidation before order placement. You can also
+start with the [example product configurator](#scope) for the products it covers, after the project makes its
+configurator application ready for production, and connect the CPQ later. Each
 alternative scenario adds to this scope without a rewrite:
 
 - **Headless** replaces the configurator handover for the products that need it. The configurator key per product lets

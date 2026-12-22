@@ -360,6 +360,8 @@ class CustomersStorefrontProcessor extends AbstractStorefrontProcessor
 
 The `ApiUser` object provides the following methods:
 
+<div class="width-100">
+
 | Method | Return Type | Description |
 |--------|-------------|-------------|
 | `getUserIdentifier()` | `string` | The user ID extracted from the JWT token |
@@ -367,6 +369,8 @@ The `ApiUser` object provides the following methods:
 | `getOauthClientId()` | `string` | The OAuth client ID from the token |
 | `getOauthAccessTokenId()` | `string` | The OAuth access token ID |
 | `getUserData()` | `array` | The user data from the JSON in the `sub` claim of the token, or an empty array if `sub` does not contain JSON |
+
+</div>
 
 ## Error responses
 

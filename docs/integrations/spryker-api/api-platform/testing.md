@@ -109,12 +109,16 @@ AbstractApiTestCase (base class from core)
 
 The testing infrastructure provides specialized Codeception helpers to streamline test development:
 
+<div class="width-100">
+
 | Helper Class | Purpose |
 |--------------|---------|
 | `BootstrapHelper` | Configures application plugin providers for test environments via codeception.yml. Allows different Codeception test suites to use different factory implementations without hardcoding dependencies in test infrastructure. |
 | `ApiPlatformHelper` | Configures resource generation and cache lifecycle for the test kernel. Has two modes — `project` (default, preserves the compiled container for speed) and `core` (generates fresh resources per Codeception suite and cleans the container cache afterwards, used when testing the API Platform module itself). See [ApiPlatformHelper modes](#apiplatformhelper-modes). |
 | `ApiPlatformConfigBuilder` | Provides a fluent interface for building test-specific API Platform configurations. Useful for creating isolated test scenarios with custom settings. |
 | `ApiResourceGeneratorHelper` | Assists with testing resource generation functionality. Provides methods to generate test resources, validate generation output, and clean up generated files. |
+
+</div>
 
 These helpers are automatically available in your test cases through the Codeception actor and provide essential functionality for testing API Platform resources effectively.
 
@@ -1044,10 +1048,14 @@ modules:
             mode: 'project'      # default; or 'core' for module-level tests
 ```
 
+<div class="width-100">
+
 | Mode | Use this when | Before Codeception suite | After Codeception suite |
 |---|---|---|---|
 | `project` (default) | Testing your own project's API resources end-to-end. | Uses the pre-generated resources in `src/Generated/Api/{ApiType}/`. When `apiType` is set and none are found, logs a debug note rather than failing. Skips generation. | Resets the shared kernel and the container delegator, so no resolved service leaks into the next suite. Keeps the compiled container cache on disk for fast subsequent runs. |
 | `core` | Testing the `ApiPlatform` module itself (or any module that ships its own schemas in isolation from a project). | Generates fresh resources into `tests/_data/Api/{ApiType}/`. Requires `apiType` to be set on the helper. | Removes the generated resources and clears the compiled test kernel cache so the next suite starts from a clean slate. |
+
+</div>
 
 Use `project` mode for almost all real-world Codeception test suites — it is significantly faster because the compiled Symfony container is reused. Reach for `core` mode only when you intentionally want each suite to regenerate resources from scratch (typical when testing schema generation or a single module without a project around it).
 
@@ -1105,6 +1113,8 @@ The container knows nothing about stubs at compile time. They are bound afterwar
 
 The host lane has no Redis, no Elasticsearch, and nothing draining the queue. These helpers put a real substitute behind each one, so the code above them runs unchanged. None of them stubs the resource under test. `SqliteStorageHelper`, `StorageCacheHelper`, and `SearchResponseStubHelper` are not part of the umbrella; list them after it.
 
+<div class="width-100">
+
 | Helper | Stands in for | Provides |
 |---|---|---|
 | `\SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper` | Redis, read side | Points the Storage client at the storage-database plugin, so reads hit the `spy_*_storage` tables of the lane's SQLite database. Configuration only, no methods. |
@@ -1112,6 +1122,8 @@ The host lane has no Redis, no Elasticsearch, and nothing draining the queue. Th
 | `\SprykerTest\Shared\Testify\Helper\StorageCacheHelper` | — | `resetStorageCaches()`, plus a reset before every test. Storage clients memoize in statics that survive a container reset, so a read taken before the arrange step otherwise pins the empty result for the whole process. Add further caches from the Codeception suite's `codeception.yml` with `caches: { \Some\Client\Reader: [staticPropertyName] }`. |
 | `\SprykerTest\Client\Search\Helper\SearchResponseStubHelper` | Elasticsearch | `stubSearchResult(array $formattedSearchResult)` replaces the search-adapter plugin list. The Catalog client, query plugins, and query expanders still run, but the query is discarded and the result formatters are bypassed. So the array is the post-formatting result, keyed by formatter name such as `products` and `pagination`, and not a raw Elasticsearch body. |
 | `\SprykerTest\Client\Queue\Helper\QueueHelper` | — | Backs the publish leg's in-memory queue. Set `application: Zed` for a `Glue`-namespaced Codeception suite: without it, the configuration resolver guesses the application from the suite namespace, guesses `Glue`, and finds no queue configuration. The umbrella helper forces this when `publish: true`. |
+
+</div>
 
 A storage resource whose name does not derive its table as `spy_<resource>_storage` needs an entry in `SprykerTest\Client\StorageDatabase\Sqlite\SqliteStorageDatabaseConfig`. Three exist by default: `translation` maps to `spy_glossary_storage`, `product_search_config_extension` maps to `spy_product_search_config_storage`, and `product_abstract_tax_set` maps to `spy_tax_product_storage`.
 

@@ -1,7 +1,7 @@
 ---
 title: Workflows, Skills, and Agents
 description: Reference of the workflows, skills, and agents shipped with the AI Dev SDK
-last_updated: Dec 16, 2026
+last_updated: Dec 22, 2026
 keywords: ai, ai-dev, claude, claude code, windsurf, copilot, workflows, wizards, skills, agents, subagents, spryker
 template: concept-topic-template
 redirect_from:
@@ -11,6 +11,7 @@ redirect_from:
   - /docs/sdk/dev/ai-dev-sdk/ai-dev-sdk
   - /docs/sdk/dev/ai-dev-sdk/ai-dev-sdk.html
   - /docs/sdk/dev/ai-dev-sdk/install-the-ai-dev-sdk.html
+  - /docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html
 ---
 
 ## Overview
@@ -147,7 +148,7 @@ The `demo-prep-wizard` runs these as its phases, and each also works standalone.
 | `code-review` | `/spryker-ai-dev-sdk:code-review` | Review a diff, a branch, a PR, or a list of files against Spryker coding standards — by default, the diff against `master` | Splits the change across parallel reviewer agents, checks frontend files against the Yves, Back Office, and Merchant Portal rules, and returns findings with file and line references; you choose which ones to fix | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/code-review/README.md) |
 | `propel-schema` | `/spryker-ai-dev-sdk:propel-schema` | Create, update, and review Propel ORM schema files | Follows Spryker schema conventions automatically; a generator writes a new table with its primary key, foreign keys, indexes, and behaviors | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/propel-schema/README.md) |
 | `data-import` | `/spryker-ai-dev-sdk:data-import` | Create or fix the data importer of an entity — the import module, its plugin registration, the `data/import` entry, and a sample CSV | Generates importers that fit Spryker's data-import path from the table's Propel schema; checks an import by the row count in the database. To fill or change existing import CSV files, use `project-data` | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/data-import/README.md) |
-| `static-validation` | `/spryker-ai-dev-sdk:static-validation` | Run static analysis over only the code that changed against a base branch — PHP and frontend | Validates the diff rather than the whole project; groups PHP by changed file or by whole changed module | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/static-validation/README.md) |
+| `static-validation` | `/spryker-ai-dev-sdk:static-validation` | Run static analysis over only the code that changed against a base branch — PHP and frontend | Validates the diff rather than the whole project; groups PHP by changed file or by whole changed module; validates the Propel schema and transfer definitions of the project when one of these XML files changes. To check changed test files with Code Sniffer, add the `--include-tests` option | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/static-validation/README.md) |
 | `payment-template` | `/spryker-ai-dev-sdk:payment-template` | Scaffold payment method integration | Follows Spryker payment module patterns end-to-end | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/payment-template/README.md) |
 | `yves-atomic-frontend` | `/spryker-ai-dev-sdk:yves-atomic-frontend` | Create and override atomic design components for the Yves storefront — Twig, SCSS, and TypeScript | Components match the project's atomic conventions; a generator writes a new component and refuses a name that shadows a core component; catches project-specific pitfalls such as an `index.ts` that replaces the core entry or a same-name component that silently shadows a core one | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/yves-atomic-frontend/README.md) |
 | `yves-twig-integration` | `/spryker-ai-dev-sdk:yves-twig-integration` | Place a feature's Yves widgets and components in the project's own Twig templates after an install or upgrade | Finds widgets that templates the project overrides no longer render; takes what goes where from the vendor templates and how it looks from the project's design; applies only the placements the developer picks | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/yves-twig-integration/README.md) |
@@ -168,7 +169,7 @@ The `demo-prep-wizard` runs these as its phases, and each also works standalone.
 
 | Skill | Command | Purpose | Benefits | Reference |
 |-------|---------|---------|----------|---------|
-| `codecept-functional` | `/spryker-ai-dev-sdk:codecept-functional` | Write, fix, and run Codeception unit and functional tests | Tests follow Spryker test patterns out of the box; for a new module, a generator writes the test class, the tester, and the suite configuration | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/codecept-functional/README.md) |
+| `codecept-functional` | `/spryker-ai-dev-sdk:codecept-functional` | Write, fix, and run Codeception unit and functional tests; find the assertions that static analysis already enforces | Tests follow Spryker test patterns out of the box; a lookup table names the PHPStan, Code Sniffer, or Architecture Sniffer rule that makes an assertion redundant, and the properties that always need a test; for a new module, a generator writes the test class, the tester, and the suite configuration | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/codecept-functional/README.md) |
 | `cypress-tests` | `/spryker-ai-dev-sdk:cypress-tests` | Create, run, review, and validate Cypress end-to-end tests | Day-to-day E2E work against your project's own suite — storefront, Back Office, Merchant Portal, and Glue API | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/cypress-tests/README.md) |
 | `cypress-migration` | `/spryker-ai-dev-sdk:cypress-migration` | Replace Spryker's demoshop test suites with a project-owned Cypress baseline | One-time migration; vendors in a proven reference implementation, wires up CI, and generates the companion `cypress-tests` skill for the project | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/cypress-migration/README.md) |
 | `spryker-qa-coverage` | `/spryker-ai-dev-sdk:spryker-qa-coverage` | Turn acceptance criteria into a four-bucket test plan executed against the live app | Coverage goes beyond literal acceptance criteria — happy, negative, authorization, and corner cases; reports pass/fail with real evidence | [README](https://github.com/spryker-sdk/ai-dev/blob/master/plugins/spryker-ai-dev-sdk/skills/spryker-qa-coverage/README.md) |

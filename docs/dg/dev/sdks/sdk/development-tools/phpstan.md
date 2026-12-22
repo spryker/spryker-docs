@@ -32,8 +32,6 @@ related:
     link: docs/dg/dev/sdks/sdk/development-tools/static-security-checker.html
   - title: Tooling config file
     link: docs/dg/dev/sdks/sdk/development-tools/tooling-configuration-file.html
-  - title: What static analysis proves
-    link: docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html
 ---
 
 [PHPStan](https://github.com/phpstan/phpstan) is a static code analyzer that introspects the code without running it and catches various classes of bugs prior to unit testing.

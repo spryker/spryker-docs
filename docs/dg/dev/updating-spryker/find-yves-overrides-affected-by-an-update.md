@@ -216,13 +216,13 @@ For example, core added the item count to the cart title. Your project already s
 
     If the file has several open changes, add an item for each of them.
 
-3. Pass the file to the command:
+3. Run the command again:
 
     ```bash
-    docker/sdk cli vendor/bin/frontend-overrides --record-decisions data/frontend-overrides/task/decisions.json
+    docker/sdk cli vendor/bin/frontend-overrides
     ```
 
-    The command saves the decision in `data/frontend-overrides/reviewed.json`. The file is no longer in the `TO DO` list. There is nothing to commit: this directory is ignored by Git, and the saved decisions are deleted when a new list starts.
+    The command moves the decision to `data/frontend-overrides/reviewed.json`, and the file is no longer in the `TO DO` list. There is nothing to commit: this directory is ignored by Git, and the saved decisions are deleted when a new list starts.
 
 If you edit the project file later, the command shows the change again, so that you can check if your decision is still correct.
 
@@ -244,7 +244,6 @@ If the command shows the `CORE FILE REMOVED` section, core deleted or moved a fi
 | `--all` | Shows the details of every override in the `TO DO` list. |
 | `-v`, `--verbose` | Shows every status, list, and detail. |
 | `--format=json` | Prints a machine-readable report. Does not write the task for an AI assistant. |
-| `--record-decisions <path>` | Saves the decisions from a JSON file, so that the decided changes leave the list. |
 | `-h`, `--help` | Shows the help message. |
 
 </div>

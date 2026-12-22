@@ -262,6 +262,8 @@ An array that a test asserts as `[]` has no element, so the element paths of the
 
 A replay test case sends the generated example of every servable operation of the resources that it names. It fails on a `5xx` response. A `4xx` response is correct for a placeholder value. Extend `SprykerTest\ApiPlatform\Test\AbstractOpenApiExampleReplayTestCase`, name the resources in `#[ReplaysOpenApiExamples]`, and fill the path variables, headers, and fixture values in `createReplayContext()`:
 
+**Storefront API**
+
 ```php
 #[ReplaysOpenApiExamples('wishlists', 'wishlist-items')]
 class WishlistsOpenApiExampleReplayStorefrontApiIntegrationTest extends AbstractOpenApiExampleReplayTestCase
@@ -276,6 +278,8 @@ class WishlistsOpenApiExampleReplayStorefrontApiIntegrationTest extends Abstract
 ```
 
 The request body comes from the `openapiContext.example` of the writable properties, and the query from the parameter examples. To skip an operation, return `OpenApiExampleReplayContext::skip('reason')`.
+
+**Backend API**
 
 The test case replays Storefront API resources by default. To replay Backend API resources, override two constants in your test class:
 

@@ -1264,7 +1264,7 @@ You do not have to declare the common error responses. The generated OpenAPI doc
 - `400` to every operation.
 - `401` and `403` to every protected operation. An operation is protected when it has a `security` expression or when `securityBearerAuthRequired` is set on it. Use `securityBearerAuthRequired` for an operation whose processor demands a bearer token without a `security` expression.
 - `404` to every item operation.
-- A `default` response that covers `405`, `406`, and `500`, and `415` for operations with a request body.
+- A `default` response to every operation. It covers `405`, `406`, and `500`. For operations with a request body, it also covers `415`.
 
 All error responses except `500` use the Glue error schema with examples. A `500` response uses the error resource of API Platform, which also has the members `id`, `title`, and `type`. Responses that you declare are kept, and the error examples that you declare for them are kept too.
 

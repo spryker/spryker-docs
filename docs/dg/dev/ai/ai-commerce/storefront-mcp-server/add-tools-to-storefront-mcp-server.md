@@ -92,7 +92,7 @@ class AgenticCommerceToolStorefrontProvider extends AbstractStorefrontProvider
 }
 ```
 
-The property is set only when the operation runs as a tool call. A normal REST request to the same operation does not have it, so the provider must handle an empty value.
+The property `mcpToolName` is set only when the operation runs as a tool call. A normal REST request to the same operation does not have it, so the provider must handle an empty value.
 
 {% info_block infoBox "Tool name" %}
 

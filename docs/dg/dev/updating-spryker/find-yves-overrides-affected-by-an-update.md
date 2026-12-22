@@ -71,7 +71,7 @@ The command compares the project before and after an update, so it needs a copy 
 
     The command adds the `pre-update-cmd` and `post-update-cmd` scripts to `composer.json`. It then stops with the message `No state from before a composer update is saved` and exit code 1. This is expected: there is no update to compare yet.
 
-5. Commit `composer.json`.
+5. Commit `composer.json`. The command creates no other file for you to commit: everything else it writes is in `data/frontend-overrides/`, which Git ignores.
 
 ### What the Composer hook does
 
@@ -123,7 +123,7 @@ If the command cannot add the scripts without reformatting `composer.json`, it p
     1 package changed in vendor/composer/installed.json; 3 project overrides of core files compared.
 
       To do             3  files need a core change: see TO DO
-      Decided           0  files have every core change decided in overrides.reviewed.json
+      Decided           0  files have every core change decided in data/frontend-overrides/reviewed.json
       Nothing to do     0
 
     TO DO: 3 files need the core change
@@ -179,7 +179,7 @@ Sometimes a file stays in the `TO DO` list although you have nothing left to do 
 - You do not need the core change.
 - Your file does the same in its own way, so the code looks different.
 
-The command compares code, so it cannot know this and shows the file on every run. To remove the file from the list, record your decision. The decision and its reason are saved in `overrides.reviewed.json`, so your team can see why the core change is not in the file.
+The command compares code, so it cannot know this and shows the file on every run. To remove the file from the list, record your decision. The decision applies to the current list only.
 
 If an AI assistant ported the changes, it records these decisions itself, and you can skip this section.
 
@@ -196,7 +196,7 @@ For example, core added the item count to the cart title. Your project already s
     ]
     ```
 
-2. In the project root, create `decisions.json` with your decision about this change:
+2. Create `data/frontend-overrides/task/decisions.json` with your decision about this change:
 
     ```json
     [
@@ -212,19 +212,17 @@ For example, core added the item count to the cart title. Your project already s
     - `projectPath`: the path to your file, as in `entry.json`.
     - `change`: the `id` of the change from `openChanges`.
     - `decision`: `left-out` if you do not need the change, `ported` if you made it in your own way, or `already-there` if your file had it before the update.
-    - `note`: the reason, for your team.
+    - `note`: the reason.
 
     If the file has several open changes, add an item for each of them.
 
 3. Pass the file to the command:
 
     ```bash
-    docker/sdk cli vendor/bin/frontend-overrides --record-decisions decisions.json
+    docker/sdk cli vendor/bin/frontend-overrides --record-decisions data/frontend-overrides/task/decisions.json
     ```
 
-    The command adds the decision to `overrides.reviewed.json`. The file is no longer in the `TO DO` list.
-
-4. Delete `decisions.json` and commit `overrides.reviewed.json`.
+    The command saves the decision in `data/frontend-overrides/reviewed.json`. The file is no longer in the `TO DO` list. There is nothing to commit: this directory is ignored by Git, and the saved decisions are deleted when a new list starts.
 
 If you edit the project file later, the command shows the change again, so that you can check if your decision is still correct.
 
@@ -246,8 +244,7 @@ If the command shows the `CORE FILE REMOVED` section, core deleted or moved a fi
 | `--all` | Shows the details of every override in the `TO DO` list. |
 | `-v`, `--verbose` | Shows every status, list, and detail. |
 | `--format=json` | Prints a machine-readable report. Does not write the task for an AI assistant. |
-| `--record-decisions <path>` | Adds the decisions from a JSON file to `overrides.reviewed.json`. |
-| `--php <path>` | Sets the path to PHP. The command checks only Twig, SCSS, and TypeScript files, but it runs PHP to find the blocks in Twig templates. You need this option only if `php` is not available in your shell. |
+| `--record-decisions <path>` | Saves the decisions from a JSON file, so that the decided changes leave the list. |
 | `-h`, `--help` | Shows the help message. |
 
 </div>

@@ -15,14 +15,6 @@ related:
     link: docs/dg/dev/frontend-development/latest/yves/frontend-builder-for-yves-v2.html
 ---
 
-<style>
-  .post-content pre {
-    white-space: pre;
-    word-break: normal;
-    overflow-x: auto;
-  }
-</style>
-
 When a project overrides a core Yves file, a fix that core later makes in that file may not reach the project. Composer does not tell you about it, so the fix gets lost.
 
 Starting from `spryker/development` version 3.61.0, the `vendor/bin/frontend-overrides` command finds these files. After a Composer update, it lists the Twig, SCSS, and TypeScript overrides that miss a core change and shows what to change in each of them. It also writes a task that an AI assistant can follow to port the changes.

@@ -54,26 +54,32 @@ If the arrange section of a module API test becomes too complex, consider adding
 
 ## Test naming and structure
 
-Every Codeception suite follows one convention for naming test methods and structuring their bodies. This section defines the convention, and other pages link here instead of restating it.
-
-The convention applies to every test you write or change from now on. Existing tests are brought in line when they are touched; nobody rewrites a green suite to satisfy a naming rule.
+This section describes how to name test methods and how to structure their bodies. Other pages link here instead of repeating it.
 
 ### Method naming
 
-Name test methods Given-When-Then. The name states the precondition, the action, and the observable outcome:
+The recommended way to name test methods is Given-When-Then. After the `test` prefix, the name has three parts, in this order:
+
+- `Given…`: the state the test starts from, meaning what exists or is set up before the action. If the arrange step is short or empty, it names the precondition the test relies on.
+- `When…`: the one action under test, including the input it is called with.
+- `Then…`: the outcome that the assertions check.
 
 ```php
-public function testGivenMissingEmailWhenCreatingCustomerThenValidationErrorIsReturned(): void
+public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsRegisteredWithoutAnEmailThenAValidationErrorIsReturned(): void
 ```
 
+The input of the action belongs to the `When` part, not to the `Given` part. A name such as `testGivenValidDataWhenCreatingCustomerThenCustomerIsCreated()` describes the request in its `Given` part and says nothing about the starting state.
+
 Avoid names that describe only the action or say nothing about the outcome, such as `testCreate()` or `testSuccess()`.
+
+Use Given-When-Then names in new test files. When you add a method to an existing test file, follow the naming that the file already uses. Don't rename the methods of a passing test file only to match this recommendation.
 
 ### Three-step testing approach
 
 Structure a test method body as Arrange, Act, Assert, marked with those three comments, in that order, once each:
 
 ```php
-public function testGivenExistingCustomerWhenRegisteringWithTheSameEmailThenRegistrationFails(): void
+public function testGivenACustomerWithTheSameEmailExistsWhenTheCustomerIsRegisteredThenTheRegistrationFails(): void
 {
     // Arrange
     $existingCustomerTransfer = $this->tester->haveCustomer();

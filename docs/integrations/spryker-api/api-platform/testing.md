@@ -728,7 +728,7 @@ protected function tearDown(): void
 ### JSON-LD (default)
 
 ```php
-public function testGivenJsonLdAcceptHeaderWhenRetrievingCollectionThenJsonLdIsReturned(): void
+public function testGivenTheCustomersResourceIsAvailableWhenTheCollectionIsRequestedAsJsonLdThenTheResponseIsJsonLd(): void
 {
     static::createClient()->request('GET', '/customers', [
         'headers' => [
@@ -744,7 +744,7 @@ public function testGivenJsonLdAcceptHeaderWhenRetrievingCollectionThenJsonLdIsR
 ### JSON:API
 
 ```php
-public function testGivenJsonApiAcceptHeaderWhenRetrievingCollectionThenJsonApiIsReturned(): void
+public function testGivenTheCustomersResourceIsAvailableWhenTheCollectionIsRequestedAsJsonApiThenTheResponseIsJsonApi(): void
 {
     static::createClient()->request('GET', '/customers', [
         'headers' => [
@@ -760,7 +760,7 @@ public function testGivenJsonApiAcceptHeaderWhenRetrievingCollectionThenJsonApiI
 ### HAL+JSON
 
 ```php
-public function testGivenHalJsonAcceptHeaderWhenRetrievingCollectionThenHalJsonIsReturned(): void
+public function testGivenTheCustomersResourceIsAvailableWhenTheCollectionIsRequestedAsHalJsonThenTheResponseIsHalJson(): void
 {
     static::createClient()->request('GET', '/customers', [
         'headers' => [
@@ -1111,9 +1111,9 @@ class CustomerHelper extends Module
 
 ## Best practices
 
-### 1. Follow the shared test naming and structure convention
+### 1. Follow the shared test naming and structure guidance
 
-Name test methods Given-When-Then and structure their bodies as Arrange, Act, Assert. The convention and its adoption rule are defined in [Test naming and structure](/docs/dg/dev/guidelines/testing-guidelines/testing-best-practices/best-practices-for-effective-testing.html#test-naming-and-structure).
+Structure test bodies as Arrange, Act, Assert. The recommended way to name test methods is Given-When-Then. The best practices page describes both in [Test naming and structure](/docs/dg/dev/guidelines/testing-guidelines/testing-best-practices/best-practices-for-effective-testing.html#test-naming-and-structure).
 
 ### 2. Test one thing per test
 
@@ -1163,10 +1163,10 @@ $customer = $this->tester->haveCustomer(['email' => 'test@example.com']);
 
 ```php
 // Always test both success and failure scenarios
-public function testGivenValidDataWhenCreatingCustomerThenCustomerIsCreated(): void { /* ... */ }
-public function testGivenInvalidDataWhenCreatingCustomerThenValidationErrorIsReturned(): void { /* ... */ }
-public function testGivenDuplicateEmailWhenCreatingCustomerThenErrorIsReturned(): void { /* ... */ }
-public function testGivenNonExistentCustomerWhenRetrievingCustomerThen404IsReturned(): void { /* ... */ }
+public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsCreatedWithValidDataThenTheCreatedCustomerIsReturned(): void { /* ... */ }
+public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsCreatedWithAnInvalidEmailThenAValidationErrorIsReturned(): void { /* ... */ }
+public function testGivenACustomerWithTheSameEmailExistsWhenTheCustomerIsCreatedThenAValidationErrorIsReturned(): void { /* ... */ }
+public function testGivenNoCustomerWithTheUuidExistsWhenTheCustomerIsRequestedThenNotFoundIsReturned(): void { /* ... */ }
 ```
 
 ### 6. Use constants for repeated values
@@ -1177,7 +1177,7 @@ class CustomersBackendApiTest extends BackendApiTestCase
     private const TEST_EMAIL = 'test@example.com';
     private const TEST_FIRST_NAME = 'John';
 
-    public function testGivenValidDataWhenCreatingCustomerThenCustomerIsCreated(): void
+    public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsCreatedWithValidDataThenTheCreatedCustomerIsReturned(): void
     {
         $data = [
             'email' => self::TEST_EMAIL,

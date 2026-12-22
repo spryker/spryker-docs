@@ -1,7 +1,7 @@
 ---
 title: Add tools to the Storefront MCP server
 description: Learn how to turn an operation of a Storefront API resource into an MCP tool, and how to protect the tool.
-last_updated: Dec 18, 2026
+last_updated: Dec 22, 2026
 template: howto-guide-template
 label: early-access
 keywords: ai, mcp, model context protocol, storefront api, glue storefront, api platform, tools, security
@@ -96,7 +96,7 @@ The property is set only when the operation runs as a tool call. A normal REST r
 
 {% info_block infoBox "Tool name" %}
 
-The value is the name of the `McpTool` operation, which is the `name` key of the `mcp:` section, i.e. `example-items` in this example.
+The value is the name of the `McpTool` operation, which is the `name` key of the `mcp:` section, that is, `example-items` in this example.
 
 {% endinfo_block %}
 

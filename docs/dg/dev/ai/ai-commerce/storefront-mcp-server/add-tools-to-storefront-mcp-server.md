@@ -64,7 +64,7 @@ The type of a query property comes from `schema.type`: `string`, `integer`, `num
 
 An operation can have only one provider, but several tools can use the same operation. For example, a resource can declare one `Get` operation for each tool, and all operations can point to the same provider.
 
-`McpOperationToolProcessor` adds the name of the called tool to the source operation as the extra property `mcpToolName`. The name of the constant is `McpOperationToolProcessor::EXTRA_PROPERTY_TOOL_NAME`. A provider reads it from the operation to decide what to do. This property is available since `spryker/api-platform` 1.60.0.
+Starting from `spryker/api-platform` 1.60.0, `McpOperationToolProcessor` adds the name of the called tool to the source operation as the extra property `mcpToolName`. The name of the constant is `McpOperationToolProcessor::EXTRA_PROPERTY_TOOL_NAME`. A provider reads it from the operation to decide what to do. 
 
 The following example is based on `AgenticCommerceToolStorefrontProvider`. The provider reads the tool name and loads the matching tool:
 

@@ -172,11 +172,31 @@ The task contains the porting rules and, for each file, the core version before 
 
 To get a task for only a part of the list, run the command with file names or parts of paths first.
 
-## Record a decision
+## Close a change that the command still shows
 
-The command cannot recognize a change that you ported in your own markup or left out on purpose. Such a change stays in the `TO DO` list until you record a decision about it.
+Sometimes a file stays in the `TO DO` list although you have nothing left to do in it:
 
-1. Create a JSON file, for example, `decisions.json`:
+- You do not need the core change.
+- Your file does the same in its own way, so the code looks different.
+
+The command compares code, so it cannot know this and shows the file on every run. To remove the file from the list, record your decision. The decision and its reason are saved in `overrides.reviewed.json`, so your team can see why the core change is not in the file.
+
+If an AI assistant ported the changes, it records these decisions itself, and you can skip this section.
+
+For example, core added the item count to the cart title. Your project already shows the item count in the header, so you do not need this change:
+
+1. In `data/frontend-overrides/task/task.md`, find the folder of the file. Open `entry.json` in this folder and find the change in `openChanges`:
+
+    ```json
+    "openChanges": [
+        {
+            "id": "9d5e6efc9136",
+            "summary": "line 1, 1 changed line: + <span>{% raw %}{{ data.itemCount }}{% endraw %}</span>"
+        }
+    ]
+    ```
+
+2. In the project root, create `decisions.json` with your decision about this change:
 
     ```json
     [
@@ -189,29 +209,32 @@ The command cannot recognize a change that you ported in your own markup or left
     ]
     ```
 
-    Take `projectPath` and the `id` of the change from `openChanges` in `data/frontend-overrides/task/entries/<number>/entry.json`. The `decision` field accepts these values:
+    - `projectPath`: the path to your file, as in `entry.json`.
+    - `change`: the `id` of the change from `openChanges`.
+    - `decision`: `left-out` if you do not need the change, `ported` if you made it in your own way, or `already-there` if your file had it before the update.
+    - `note`: the reason, for your team.
 
-    - `ported`: you made the change in your own way.
-    - `already-there`: the file had the change before the update.
-    - `left-out`: you do not need the change.
+    If the file has several open changes, add an item for each of them.
 
-2. Record the decision:
+3. Pass the file to the command:
 
     ```bash
     docker/sdk cli vendor/bin/frontend-overrides --record-decisions decisions.json
     ```
 
-3. Commit `overrides.reviewed.json` together with the ported files.
+    The command adds the decision to `overrides.reviewed.json`. The file is no longer in the `TO DO` list.
 
-A decision is valid until the project file changes. After that, the command asks you to check it again.
+4. Delete `decisions.json` and commit `overrides.reviewed.json`.
 
-## Finish the list
+If you edit the project file later, the command shows the change again, so that you can check if your decision is still correct.
 
-Run the command without file names until `To do` is 0 and it prints `Nothing is left to port`. The next Composer update then starts a new list.
+## Finish the update
 
-Until the list is finished, the command keeps the saved state, so several updates in a row stay in one list.
+You are done when the command prints `Nothing is left to port`. To see this message, run the command without file names. The next Composer update then starts a new list.
 
-If the `CORE FILE REMOVED` section is shown, core no longer has the file that you override. Check where the file moved, then move or delete your override. The list is not finished while such a file is left.
+You can also update again before you are done. The files that you did not port stay in the list, and the command adds the new ones to it.
+
+If the command shows the `CORE FILE REMOVED` section, core deleted or moved a file that you override, so your file no longer overrides anything. Find the new location of the core file and move your file there, or delete your file. Until then, the list is not finished.
 
 ## Options
 
@@ -224,7 +247,7 @@ If the `CORE FILE REMOVED` section is shown, core no longer has the file that yo
 | `-v`, `--verbose` | Shows every status, list, and detail. |
 | `--format=json` | Prints a machine-readable report. Does not write the task for an AI assistant. |
 | `--record-decisions <path>` | Adds the decisions from a JSON file to `overrides.reviewed.json`. |
-| `--php <path>` | Sets the PHP executable. The default is `php`. |
+| `--php <path>` | Sets the path to PHP. The command checks only Twig, SCSS, and TypeScript files, but it runs PHP to find the blocks in Twig templates. You need this option only if `php` is not available in your shell. |
 | `-h`, `--help` | Shows the help message. |
 
 </div>

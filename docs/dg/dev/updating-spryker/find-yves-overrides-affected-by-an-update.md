@@ -261,11 +261,6 @@ The `-v` and `--format=json` options show a status for each override:
 
 Only `needs-port` and `core-file-removed` require an action.
 
-## Limitations
-
-- A project file created between two updates in one list counts as new and is not compared.
-- If you build Yves with a custom configuration file through `--config`, the command does not read [code buckets](/docs/dg/dev/architecture/code-buckets.html) from that file. It reads them only from `config/Yves/frontend-build-config.json`.
-
 ## Troubleshooting
 
 <div class="width-100">

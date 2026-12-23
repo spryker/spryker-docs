@@ -1,8 +1,11 @@
 ---
 title: Installing features and updating modules
 description: Learn how to take different kinds of updates and install new packages within your Spryker based projects.
-last_updated: Jun 16, 2021
+last_updated: Dec 22, 2026
 template: concept-topic-template
+related:
+  - title: Testing updates
+    link: docs/dg/dev/updating-spryker/testing-updates.html
 redirect_from:
 - /docs/scos/dev/updating-spryker/installing-features-and-updating-modules.html
 - /docs/installing-spryker-with-docker
@@ -25,6 +28,8 @@ Before taking minor updates for the modules you customized on the project level,
 1. Go to `https://github.com/[module-name-here]/compare/[your-version]…[available-version]`.  For example, [https://github.com/spryker/price/compare/4.0.0...5.0.0](https://github.com/spryker/price/compare/4.0.0...5.0.0).
 2. Carefully check the code changes.
 3. Fix or integrate with any issues you find.
+
+For Yves templates, styles, and scripts, use the `frontend-overrides` command instead of checking the code by hand. See [Find Yves overrides affected by an update](/docs/dg/dev/updating-spryker/find-yves-overrides-affected-by-an-update.html).
 
 ## Update to a major versions and install new packages
 
@@ -62,7 +67,3 @@ Sometimes, you may want to install a feature of a version higher than that of yo
 A new feature may require a higher major version of a specific module. In this case, do a [single module update](#update-to-a-major-versions-and-install-new-packages).
 
 You can learn about new Spryker features from the [release notes](/docs/about/all/releases/product-and-code-releases.html). Not to miss new release notes, we recommend [subscribing to our release newsletter](/docs/about/all/releases/product-and-code-releases.html).
-
-## Next steps
-
-[Testing updates](/docs/dg/dev/updating-spryker/testing-updates.html)

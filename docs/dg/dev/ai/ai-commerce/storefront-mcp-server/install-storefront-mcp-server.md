@@ -1,7 +1,7 @@
 ---
 title: Install the Storefront MCP server
 description: Learn how to enable the MCP server of the Storefront API in a Spryker project.
-last_updated: Nov 5, 2026
+last_updated: Dec 21, 2026
 template: feature-integration-guide-template
 label: early-access
 keywords: ai, mcp, model context protocol, storefront api, glue storefront, api platform, install, claude code
@@ -30,19 +30,27 @@ This is an early-access preview for evaluation and prototyping. The interface, t
 
 ## Prerequisites
 
-- The project uses Glue Storefront based on API Platform.
-- `spryker/api-platform` 1.53.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
-- `spryker-sdk/ai-dev` 0.9.0 or later is installed. `spryker-sdk/ai-dev` 0.8.0 requires `mcp/sdk` ^0.9, which does not match the `mcp/sdk` ^0.8 that `api-platform/mcp` requires.
+- The project uses Glue Storefront based on API Platform. If the project does not use API Platform yet, first follow [Integrate API Platform](/docs/integrations/spryker-api/migrate-from-glue-to-api-platform/integrate-api-platform.html) and use API Platform 5.
+- `spryker/api-platform` 1.54.0 or later and `spryker/glue-storefront-api-application` 1.8.0 or later are installed. These releases contain the MCP tool generator, the discovery documents, and `McpHandshakeEraRefusalSubscriber`.
+- `spryker-sdk/ai-dev` 0.9.0 or later is installed.
 
 ## Install the server
 
 The server needs the official MCP packages and a set of project configuration files. To enable the server, do the following:
 
-1. Require the packages:
+1. Require the packages that match the API Platform version of the project:
 
-   ```bash
-   composer require api-platform/mcp:^4.4.6 mcp/sdk:^0.8.1 symfony/mcp-bundle:^0.14.1 symfony/object-mapper:^7.4
-   ```
+   - API Platform 5 (recommended), which needs `spryker/api-platform` 1.56.0 or later:
+
+     ```bash
+     composer require api-platform/mcp:^5.0.8 mcp/sdk:^0.9 symfony/mcp-bundle:^0.15 symfony/object-mapper:^7.4
+     ```
+
+   - API Platform 4:
+
+     ```bash
+     composer require api-platform/mcp:^4.4.6 mcp/sdk:^0.8.1 symfony/mcp-bundle:^0.14.1 symfony/object-mapper:^7.4
+     ```
 
 2. In `config/GlueStorefront/packages/api_platform.php`, enable MCP with `$apiPlatform->mcp()->enabled(true)`. In `config/GlueBackend/packages/api_platform.php`, disable MCP with `$apiPlatform->mcp()->enabled(false)`.
 3. Register `Symfony\AI\McpBundle\McpBundle` in `config/GlueStorefront/bundles.php`.
@@ -280,3 +288,15 @@ To connect Claude Code, do the following:
 The following example shows the status of a connected server:
 
 ![Claude Code status of the connected Spryker Storefront MCP server with protocol 2026-07-28 and the list of actions](https://spryker.s3.eu-central-1.amazonaws.com/docs/dg/dev/ai-commerce/storefront-mcp-server-claude-code-status.png)
+
+## Troubleshooting
+
+<div class="width-100">
+
+| SYMPTOM | CAUSE | SOLUTION |
+|---------|-------|----------|
+| The client gets HTTP `400` with the JSON-RPC error `-32022` "Unsupported protocol version". The `data.supported` field of the error contains `["2026-07-28"]`. | The client supports only the older handshake protocol (`2025-11-25` and earlier). It sends `initialize`, requests with `Mcp-Session-Id`, `GET`, or `DELETE`. | Use a client that supports the `2026-07-28` protocol version. |
+| A client that supports only `2025-11-25` or earlier connects to the server. | `McpHandshakeEraRefusalSubscriber` is not registered. `symfony/mcp-bundle` 0.14 and 0.15 also serve the older handshake protocol when only `2026-07-28` is configured. | Check step 4 of [Install the server](#install-the-server), then clear the cache. |
+| A `POST` request to `/mcp` gets HTTP `400` with the JSON-RPC parse error `-32700`. | The request body is not a JSON object or array. | Send a JSON-RPC message as the request body. |
+
+</div>

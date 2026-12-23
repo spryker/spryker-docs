@@ -21,7 +21,7 @@ Run the CI gates, present each failure, fix it after approval, re-run. A page ca
 ## Guardrails
 
 - **Never apply a fix without approval.** One issue at a time.
-- **Changed files only.** The tree carries a large backlog of pre-existing findings — `check_related_links.yml` scopes to changed pages for exactly this reason. A whole-tree run is for reporting, never for editing. Do not fix backlog findings unless asked.
+- **Changed files only.** The tree carries a large backlog of pre-existing findings — `page_checks.yml` scopes to changed pages for exactly this reason. A whole-tree run is for reporting, never for editing. Do not fix backlog findings unless asked.
 - **`last_updated` on every file you edit** — current date, `Mon D, YYYY` format (`Sep 9, 2026`). CI enforces it.
 - **Never edit archived version directories** — `docs/**/202311.0/**`, `docs/**/202404.0/**`. Vale skips them; the other tools do not, so a well-meant fix there is out of scope. Release notes likewise keep their historical wording and versioned links.
 - **Link format differs by location:**
@@ -58,7 +58,7 @@ Sidebar checker — `check_sidebar.yml`. The second command is the gate.
 cat _scripts/sidebar_checker/missing-documents.yml 2>/dev/null || echo "No missing documents found."
 ```
 
-Related-links checker — `check_related_links.yml`
+Related-links checker — `page_checks.yml`
 ```bash
 _scripts/related_checker/related_checker.py --selftest   # run this first
 _scripts/related_checker/related_checker.py              # files changed vs master
@@ -66,12 +66,20 @@ _scripts/related_checker/related_checker.py docs/a.md    # named files
 _scripts/related_checker/related_checker.py --all        # whole tree: report only, never bulk-edit
 ```
 
-`last_updated` gate — `check_last_modified.yml`. Arguments are (minimum changed lines, maximum age in days).
+`last_updated` gate — `page_checks.yml`, plus the `last-updated-autofix` job. Arguments are (minimum changed lines, maximum age in days).
 ```bash
 GITHUB_BASE_SHA=$(git merge-base master HEAD) GITHUB_HEAD_SHA=HEAD \
   bash ./_scripts/last_updated_checker.sh 2 30
 ```
 Two escape hatches exist on the PR, both maintainer decisions — mention them, do not assume them: the `ignore-last-updated` label skips the check when old dates are deliberate (restoring dates a bulk edit bumped), and `Allow autofix` lets the bot bump them. Branches matching `*archive*` never run this check.
+
+Page rules checker — `page_checks.yml`. Applies path-scoped rules, for example "`last_updated` of release notes is not in the future". See `_scripts/page_rules_checker/run-page-rules-checker.md`.
+```bash
+_scripts/page_rules_checker/page_rules_checker.py --selftest   # run this first
+_scripts/page_rules_checker/page_rules_checker.py              # files changed vs master
+```
+
+The `last_updated` gate above never flags a future date. A future date counts as fresh there, so the page rules checker is the only gate for it.
 
 Build and internal link validation — `ci.yml`. The rake tasks are the only gate that catches a broken internal link.
 ```bash

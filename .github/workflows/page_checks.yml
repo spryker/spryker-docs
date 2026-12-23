@@ -1,0 +1,181 @@
+name: Page checks
+
+# Checks on the pages that a pull request changes. All checks share one job, so
+# the repository is fetched once instead of once for each check.
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - labeled
+
+jobs:
+  page-checks:
+    name: Page checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      stale-files: ${{ steps.stale.outputs.files }}
+    env:
+      GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      IS_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+      AUTOFIX: ${{ contains(github.event.pull_request.labels.*.name, 'Allow autofix') }}
+
+    steps:
+      # Full commit history so the diff against the pull request base is available,
+      # but no trees and no file contents except for the checked-out commit
+      # (filter tree:0). The checks only diff two commits, and git fetches the
+      # few trees and files that the diff needs on demand. This keeps the fetch at
+      # about 10 MiB instead of about 165 MiB.
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: List changed pages
+        run: |
+          git diff --name-only --diff-filter=d "$GITHUB_BASE_SHA...HEAD" -- 'docs/**/*.md' > "$RUNNER_TEMP/changed.txt"
+          echo "Changed pages:"
+          cat "$RUNNER_TEMP/changed.txt"
+
+      # Every check below runs even when an earlier check fails (!cancelled()),
+      # so one run reports all findings. Any failed check fails the job.
+
+      # --- last_updated is not older than 30 days ---------------------------------
+      # Archived docs are intentionally frozen with old dates, so never run this
+      # check against any archive base branch (archive, archive-doc-*,
+      # manual_archive_*, product-release-archive-*, …).
+      # Opt-out escape hatch: the "ignore-last-updated" label skips the check on a
+      # PR that intentionally keeps old dates (e.g. restoring dates a bulk edit
+      # bumped). Adding the label fires a `labeled` event, so the check re-runs.
+      # With the "Allow autofix" label on a non-fork PR, a stale date does not fail
+      # this job: the last-updated-autofix job bumps the date instead.
+      - name: Check last_updated is not older than 30 days
+        id: last-updated
+        if: ${{ !cancelled() && !contains(github.base_ref, 'archive') && !contains(github.event.pull_request.labels.*.name, 'ignore-last-updated') }}
+        continue-on-error: ${{ github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'Allow autofix') }}
+        env:
+          STALE_LIST_FILE: ${{ runner.temp }}/stale_last_updated.txt
+        run: |
+          if bash ./_scripts/last_updated_checker.sh 2 30; then
+            exit 0
+          fi
+          # Fork PRs run with a read-only token, so the bot can't push a fix.
+          if [ "$IS_FORK" = "true" ]; then
+            echo "::error::last_updated is stale, but this is a fork PR and can't be auto-fixed. Please bump last_updated to the current date."
+          elif [ "$AUTOFIX" != "true" ]; then
+            echo "::error::last_updated is stale. Bump it to the current date, or add the 'Allow autofix' label to let the bot bump it for you."
+          else
+            echo "last_updated is stale. The last-updated-autofix job bumps it."
+          fi
+          exit 1
+
+      # Missing-field cases are not recorded in the stale list: they can't be fixed
+      # by bumping a date and must stay a hard failure.
+      - name: Hand stale files to the autofix job
+        id: stale
+        if: ${{ !cancelled() && steps.last-updated.outcome == 'failure' && env.IS_FORK == 'false' && env.AUTOFIX == 'true' }}
+        env:
+          STALE_LIST_FILE: ${{ runner.temp }}/stale_last_updated.txt
+        run: |
+          if [ ! -s "$STALE_LIST_FILE" ]; then
+            echo "::error::Checker failed but no auto-fixable file was recorded (e.g. a missing last_updated field)."
+            exit 1
+          fi
+          {
+            echo 'files<<EOF'
+            sort -u "$STALE_LIST_FILE"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      # --- Media URLs return 200 ---------------------------------------------------
+      # The internal link checker skips images, videos, and external URLs, so a
+      # screenshot that points to a missing S3 object is otherwise not reported.
+      # Only lines added in the pull request are checked: pre-existing URLs on a
+      # touched page do not fail the job.
+      - name: Check media URLs on added lines
+        if: ${{ !cancelled() }}
+        run: ./_scripts/media_url_checker.sh
+
+      # --- Page rules ------------------------------------------------------------
+      # A scope pattern that matches nothing reports nothing and looks like a pass,
+      # so verify the rules before trusting the run. A rule violation is introduced
+      # by editing the page, so a pull request has to leave the pages it touches
+      # clean. Pages outside the scope of every rule are skipped.
+      - name: Check page rules
+        if: ${{ !cancelled() }}
+        run: |
+          ./_scripts/page_rules_checker/page_rules_checker.py --selftest
+          xargs -r -d '\n' ./_scripts/page_rules_checker/page_rules_checker.py < "$RUNNER_TEMP/changed.txt"
+
+      # --- Related links -----------------------------------------------------------
+      # Changed pages only: the tree carries a large backlog of pre-existing
+      # findings, so a whole-tree gate would fail every pull request.
+      # Opt-out escape hatch: the "ignore-related" label skips the check.
+      - name: Check related links
+        if: ${{ !cancelled() && !contains(github.event.pull_request.labels.*.name, 'ignore-related') }}
+        run: |
+          ./_scripts/related_checker/related_checker.py --selftest
+          xargs -r -d '\n' ./_scripts/related_checker/related_checker.py < "$RUNNER_TEMP/changed.txt"
+
+      # --- Self-redirects ----------------------------------------------------------
+      # A self-redirect is only ever introduced by editing a page's redirect_from
+      # block, so a pull request has to leave the pages it touches clean.
+      # Opt-out escape hatch: the "ignore-self-redirects" label skips the check.
+      - name: Check self-redirects
+        if: ${{ !cancelled() && !contains(github.event.pull_request.labels.*.name, 'ignore-self-redirects') }}
+        run: |
+          ./_scripts/self_redirect_checker/self_redirect_checker.py --selftest
+          xargs -r -d '\n' ./_scripts/self_redirect_checker/self_redirect_checker.py < "$RUNNER_TEMP/changed.txt"
+
+  # Auto-bumping pushes a bot commit to the PR branch, so it is opt-in: it only
+  # runs when the maintainer adds the "Allow autofix" label to a non-fork PR and
+  # the page-checks job found stale dates. It is the only job with write access.
+  last-updated-autofix:
+    name: Bump stale last_updated dates
+    needs: page-checks
+    if: ${{ !cancelled() && needs.page-checks.outputs.stale-files != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+          filter: tree:0
+
+      - name: Bump stale last_updated dates to today
+        env:
+          STALE_FILES: ${{ needs.page-checks.outputs.stale-files }}
+        run: |
+          TODAY=$(LC_ALL=C date '+%b %-d, %Y')
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            echo "Bumping last_updated -> $TODAY in $file"
+            sed -i -E "s/^last_updated:.*/last_updated: ${TODAY}/" "$file"
+          done <<< "$STALE_FILES"
+
+      - name: Commit and push date bumps
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "docs: auto-bump stale last_updated to current date"
+          commit_user_name: spryker-docs-bot
+          commit_user_email: spryker-docs-bot@users.noreply.github.com
+          file_pattern: '**/*.md'
+          disable_globbing: true
+
+      # Confirm the bump resolved the drift. Uses the post-commit local HEAD (the
+      # event's head SHA predates the fix commit).
+      - name: Re-verify after auto-fix
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          export GITHUB_HEAD_SHA="$(git rev-parse HEAD)"
+          /bin/bash ./_scripts/last_updated_checker.sh 1 30

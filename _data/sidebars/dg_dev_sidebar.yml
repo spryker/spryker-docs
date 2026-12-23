@@ -1774,6 +1774,8 @@ entries:
         url: /docs/dg/dev/updating-spryker/planning-updates.html
       - title: Installing features and updating modules
         url: /docs/dg/dev/updating-spryker/installing-features-and-updating-modules.html
+      - title: Find Yves overrides affected by an update
+        url: /docs/dg/dev/updating-spryker/find-yves-overrides-affected-by-an-update.html
       - title: Testing updates
         url: /docs/dg/dev/updating-spryker/testing-updates.html
       - title: Analyzing and upgrading projects with Spryker Jarvis

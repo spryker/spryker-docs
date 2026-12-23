@@ -1234,7 +1234,9 @@ The Storefront API also documents its shared error codes on every response that 
 
 #### Documenting the not-found response
 
-The OpenAPI document and the real `404` response must show the same error. There are two ways to declare it.
+On the Storefront API, the OpenAPI document and the real `404` response must show the same error. There are two ways to declare it.
+
+On the Backend API, both declarations have no effect on the OpenAPI document. It always shows the code `007` and the message `Not found`. The provider constants still change the `404` response at runtime.
 
 **In the resource schema.** Use this when the module raises its own not-found error. Set `notFoundCode` and `notFoundMessage` in the `extraProperties` of the operation. This declaration only documents the error, and the document shows the message as written. Use the name of the URI variable in the message, for example `Customer with reference "{customerReference}" was not found.`:
 
@@ -1255,7 +1257,7 @@ public const string ERROR_CODE_CUSTOMER_NOT_FOUND = '404';
 public const string ERROR_MESSAGE_CUSTOMER_NOT_FOUND = 'Customer not found.';
 ```
 
-The runtime returns this error when the provider returns `null` for a missing item, and the OpenAPI document uses the same pair. A provider can declare only one pair, because a `null` result does not say which entity is missing. A second pair throws an `AmbiguousNotFoundErrorDeclarationException`. The declaration in `extraProperties` takes precedence over the provider constants.
+The runtime returns this error when the provider returns `null` for a missing item, and the OpenAPI document of the Storefront API uses the same pair. A provider can declare only one pair, because a `null` result does not say which entity is missing. A second pair throws an `AmbiguousNotFoundErrorDeclarationException`. The declaration in `extraProperties` takes precedence over the provider constants.
 
 #### Error responses in the OpenAPI document
 
@@ -1948,7 +1950,7 @@ The generator keeps the output directory in place and changes it as little as po
 
 - It writes a generated file only when the content changes. The `@generated` header of a file has no time stamp, so unchanged schemas produce identical files. Because of this, the container of a Glue application in debug mode is not rebuilt on every request.
 - After a complete run, it removes only the generated files that the current schemas no longer produce. Use `--keep-existing` to keep them.
-- `--validate-only` validates the schemas and does not remove the generated resource directory.
+- `--validate-only` does not remove generated files. It stops at the first valid resource and does not report invalid schemas that it found before. To check all schemas, run `api:generate` without the option.
 - The container becomes stale when you add, change, or remove a schema file or a schema directory.
 
 {% info_block warningBox "Overriding the generator" %}

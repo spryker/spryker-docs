@@ -26,6 +26,7 @@ The following changes are part of the module releases that you need:
 
 - API Platform is integrated as described in [Integrate API Platform](/docs/integrations/spryker-api/migrate-from-glue-to-api-platform/integrate-api-platform.html).
 - Your project uses `spryker/api-platform` 1.56.0 or later. Use 1.60.1 or later to get the current minimum versions.
+- Your project uses Symfony 7.4. API Platform 5 does not support Symfony 6.4, although `spryker/api-platform` still allows it. On Symfony 6.4, `composer update` can keep API Platform 4 without an error, and the installation of `api-platform/test` in step 3 then fails. To upgrade, see [Upgrade to Symfony 7.4](/docs/dg/dev/upgrade-and-migrate/upgrade-to-symfony-7.html).
 
 ## 1. Update the packages
 

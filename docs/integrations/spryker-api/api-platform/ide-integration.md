@@ -171,7 +171,7 @@ For the full attribute list, see the [resource schemas reference](/docs/integrat
 - **Property names** must match `^[a-zA-Z_][a-zA-Z0-9_]*$`. Hyphens and other special characters are rejected.
 - **Booleans** must be lowercase (`true` / `false`) in YAML.
 - **Types** must be one of the allowed values or aliases listed above. Custom strings are rejected.
-- **Keys that are missing in the JSON Schema** are shown as unknown, although the generator accepts them. Examples are the resource keys `commonErrorCodes`, `errorMappings`, `security`, and `codeBucket`, and the property keys `allowWhitespace`, `syntheticIdentifier`, `collectionOnly`, `itemOnly`, and `writableOn`. Do not remove a key only because your IDE flags it. To check the schema, run `api:generate --validate-only`.
+- **Keys that are missing in the JSON Schema** are shown as unknown, although the generator accepts them. Examples are the resource keys `commonErrorCodes`, `errorMappings`, `security`, and `codeBucket`, and the property keys `allowWhitespace`, `syntheticIdentifier`, `collectionOnly`, `itemOnly`, and `writableOn`. Do not remove a key only because your IDE flags it. To check the schema, run `api:generate` without `--validate-only`. It reports every invalid schema and exits with an error. With `--validate-only`, the command can succeed although a schema is invalid.
 
 ### Schema changes not reflected
 

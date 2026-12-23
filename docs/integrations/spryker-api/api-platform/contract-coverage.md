@@ -270,12 +270,27 @@ class WishlistsOpenApiExampleReplayStorefrontApiIntegrationTest extends Abstract
 {
     protected function createReplayContext(ApiOperation $operation): OpenApiExampleReplayContext
     {
-        $this->tester->actingAsCustomer($this->tester->haveCustomer());
+        $customerTransfer = $this->tester->haveCustomer();
+        $this->tester->actingAsCustomer($customerTransfer);
 
-        return new OpenApiExampleReplayContext(['wishlistUuid' => $this->tester->haveWishlist()->getUuidOrFail()]);
+        $wishlistUuid = $this->tester->haveWishlist([
+            WishlistTransfer::FK_CUSTOMER => $customerTransfer->getIdCustomer(),
+        ])->getUuidOrFail();
+        $sku = $this->tester->haveProduct()->getSkuOrFail();
+        $isWishlistItemOperation = str_contains($operation->uriTemplate, '/wishlist-items');
+
+        return new OpenApiExampleReplayContext(
+            uriVariables: [
+                'wishlistUuid' => $wishlistUuid,
+                'uuid' => $isWishlistItemOperation ? $sku : $wishlistUuid,
+            ],
+            bodyAttributeOverrides: $isWishlistItemOperation ? [WishlistItemTransfer::SKU => $sku] : [],
+        );
     }
 }
 ```
+
+Every path variable of the replayed operations needs a value. Without one, the replay throws a `LogicException`. The sample does not add the product to the wishlist, so `PATCH` and `DELETE` of a wishlist item get a `4xx` response. To replay their success path, add the item in `createReplayContext()` first.
 
 The request body comes from the `openapiContext.example` of the writable properties, and the query from the parameter examples. To skip an operation, return `OpenApiExampleReplayContext::skip('reason')`.
 

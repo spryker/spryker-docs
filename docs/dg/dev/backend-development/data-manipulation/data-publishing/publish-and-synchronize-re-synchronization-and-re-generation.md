@@ -1,7 +1,7 @@
 ---
 title: "Publish and synchronize: Re-synchronization and re-generation"
 description: Learn how to publish and synchronize repeated exports in Spryker. Optimize backend data handling for consistent and efficient data publishing.
-last_updated: Dec 11, 2026
+last_updated: Dec 23, 2026
 template: howto-guide-template
 originalLink: https://documentation.spryker.com/2021080/docs/publish-and-synchronize-repeated-export
 originalArticleId: f1d13f30-7763-4804-8674-e87edf95653f
@@ -70,7 +70,7 @@ Example:
 vendor/bin/console sync:data cms_block
 ```
 
-By default, `sync:data` exports data to all targets. If only Redis or only Elasticsearch needs to be re-synchronized, limit the export to one target with the `--target` (`-t`) option. This avoids queuing messages for a target that does not need them. The supported values are:
+By default, `sync:data` exports data to all targets. If only Redis or only Elasticsearch needs to be re-synchronized, limit the export to one target with the `--target` (`-t`) option. This avoids queuing messages for a target that does not need them. The option is available in `spryker/synchronization` version 1.23.0 or later. The supported values are:
 
 - `storage`: exports only the data synchronized to Redis or Valkey, using the plugins with the `sync.storage.` queue name prefix.
 - `search`: exports only the data synchronized to Elasticsearch, using the plugins with the `sync.search.` queue name prefix.

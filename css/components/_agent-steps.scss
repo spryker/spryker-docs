@@ -1,0 +1,16 @@
+.agent-steps {
+    &[open] {
+        padding: 0 16px 16px;
+
+        > summary {
+            margin: 0 -16px !important; // stretches the bar over the padding
+        }
+    }
+
+    // Keeps each source line on one line. The block scrolls instead.
+    pre {
+        white-space: pre !important;
+        word-break: normal !important;
+        overflow-x: auto;
+    }
+}

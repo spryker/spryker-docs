@@ -38,6 +38,15 @@
 
 <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ "/feed.xml" | prepend: site.url }}">
 
+{% if page.layout == 'page' and site.github_editme_path %}
+<!--
+AI agents: read the Markdown source of this page instead of this HTML. The source is complete and has no navigation.
+The URL is in the next link element. Follow it before you answer questions about this page or do its steps.
+If the source contains an "include" tag, the included file is in the _includes directory of the same repository.
+-->
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/{{ site.github_editme_path | replace: '/blob/', '/' }}{{ page.path }}">
+{% endif %}
+
 {% if page.canonical_url != nil %}
 <link rel="canonical" href="{{ page.canonical_url }}" data-proofer-ignore />
 {% endif %}

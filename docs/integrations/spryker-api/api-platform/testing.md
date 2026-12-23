@@ -757,7 +757,7 @@ $response = $this->tester->handleApiFormRequest('POST', '/oauth/token', [
 ### JSON-LD (default)
 
 ```php
-public function testJsonLdFormat(): void
+public function testGivenTheCustomersResourceIsAvailableWhenTheCollectionIsRequestedAsJsonLdThenTheResponseIsJsonLd(): void
 {
     static::createClient()->request('GET', '/customers', [
         'headers' => [
@@ -773,7 +773,7 @@ public function testJsonLdFormat(): void
 ### JSON:API
 
 ```php
-public function testJsonApiFormat(): void
+public function testGivenTheCustomersResourceIsAvailableWhenTheCollectionIsRequestedAsJsonApiThenTheResponseIsJsonApi(): void
 {
     static::createClient()->request('GET', '/customers', [
         'headers' => [
@@ -789,7 +789,7 @@ public function testJsonApiFormat(): void
 ### HAL+JSON
 
 ```php
-public function testHalJsonFormat(): void
+public function testGivenTheCustomersResourceIsAvailableWhenTheCollectionIsRequestedAsHalJsonThenTheResponseIsHalJson(): void
 {
     static::createClient()->request('GET', '/customers', [
         'headers' => [
@@ -1167,33 +1167,11 @@ class CustomerHelper extends Module
 
 ## Best practices
 
-### 1. Use descriptive test method names
+### 1. Follow the shared test naming and structure guidance
 
-```php
-// ✅ Good
-public function testGivenInvalidEmailWhenCreatingCustomerViaPostThenValidationErrorIsReturned(): void
+Structure test bodies as Arrange, Act, Assert. The recommended way to name test methods is Given-When-Then. The best practices page describes both in [Test naming and structure](/docs/dg/dev/guidelines/testing-guidelines/testing-best-practices/best-practices-for-effective-testing.html#test-naming-and-structure).
 
-// ❌ Bad
-public function testCreate(): void
-```
-
-### 2. Follow Arrange-Act-Assert pattern
-
-```php
-public function testExample(): void
-{
-    // Arrange - Set up test data and preconditions
-    $data = ['email' => 'test@example.com'];
-
-    // Act - Execute the operation being tested
-    static::createClient()->request('POST', '/customers', ['json' => $data]);
-
-    // Assert - Verify the results
-    $this->assertResponseIsSuccessful();
-}
-```
-
-### 3. Test one thing per test
+### 2. Test one thing per test
 
 ```php
 // ✅ Good - Tests one specific validation rule
@@ -1210,7 +1188,7 @@ public function testCustomerCreation(): void
 }
 ```
 
-### 4. Use meaningful test data
+### 3. Use meaningful test data
 
 ```php
 // ✅ Good
@@ -1228,7 +1206,7 @@ $customerData = [
 ];
 ```
 
-### 5. Clean up test data appropriately
+### 4. Clean up test data appropriately
 
 ```php
 // For Backend API tests - use tester helpers for setup
@@ -1237,17 +1215,17 @@ $customer = $this->tester->haveCustomer(['email' => 'test@example.com']);
 // Cleanup happens automatically via test kernel shutdown
 ```
 
-### 6. Test error cases
+### 5. Test error cases
 
 ```php
 // Always test both success and failure scenarios
-public function testSuccessfulCreation(): void { /* ... */ }
-public function testValidationErrors(): void { /* ... */ }
-public function testDuplicateEmail(): void { /* ... */ }
-public function testNotFound(): void { /* ... */ }
+public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsCreatedWithValidDataThenTheCreatedCustomerIsReturned(): void { /* ... */ }
+public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsCreatedWithAnInvalidEmailThenAValidationErrorIsReturned(): void { /* ... */ }
+public function testGivenACustomerWithTheSameEmailExistsWhenTheCustomerIsCreatedThenAValidationErrorIsReturned(): void { /* ... */ }
+public function testGivenNoCustomerWithTheUuidExistsWhenTheCustomerIsRequestedThenNotFoundIsReturned(): void { /* ... */ }
 ```
 
-### 7. Use constants for repeated values
+### 6. Use constants for repeated values
 
 ```php
 class CustomersBackendApiTest extends BackendApiTestCase
@@ -1255,7 +1233,7 @@ class CustomersBackendApiTest extends BackendApiTestCase
     private const TEST_EMAIL = 'test@example.com';
     private const TEST_FIRST_NAME = 'John';
 
-    public function testExample(): void
+    public function testGivenNoCustomerWithTheEmailExistsWhenTheCustomerIsCreatedWithValidDataThenTheCreatedCustomerIsReturned(): void
     {
         $data = [
             'email' => self::TEST_EMAIL,
@@ -1266,7 +1244,7 @@ class CustomersBackendApiTest extends BackendApiTestCase
 }
 ```
 
-### 8. Group related tests
+### 7. Group related tests
 
 ```php
 /**
@@ -1284,7 +1262,7 @@ class CustomersBackendApiTest extends BackendApiTestCase
 }
 ```
 
-### 9. Provision fixtures through data helpers
+### 8. Provision fixtures through data helpers
 
 Build transfers through data builders, reached through a module's own helper. Never hand-roll a transfer in a test, and never let a test carry its own UUIDs, names, or counts.
 

@@ -1,7 +1,7 @@
 ---
 title: Test API Platform resources
 description: Learn how to write and run tests for your API Platform resources in Spryker.
-last_updated: Dec 22, 2026
+last_updated: Dec 23, 2026
 template: howto-guide-template
 related:
   - title: Prove API Platform contract coverage
@@ -922,7 +922,7 @@ Name the Codeception suite. A module configuration can still carry legacy Docker
 
 ### Enable the test container
 
-Both tiers resolve services from the container, which needs Symfony's test container. Turn `framework.test` on for the environment the Codeception suites run in—it is configured per application in `config/<App>/packages/framework.php`. Without it, the suites fail with `Could not find service "test.service_container"`. It is already on for `devtest`, `dockerdev`, and `dockerci`.
+Both tiers resolve services from the container, which needs Symfony's test container. Turn `framework.test` on for the environment the Codeception suites run in — it is configured per application in `config/<App>/packages/framework.php`. Without it, the suites fail with `Could not find service "test.service_container"`. It is already on for `devtest`, `dockerdev`, and `dockerci`.
 
 The container is compiled on first use and then cached, which takes roughly 45 seconds. That is a one-time cost per checkout and after any change to configuration or generated resources. Run the Codeception suites once after regenerating and the compile is behind you.
 
@@ -1082,7 +1082,7 @@ These keys are all opt-in. Omitting one keeps the slower per-method boot with de
       reuseApplicationContainer: true  # keep the container delegator singleton; default false
 ```
 
-With `bootOnce`, the kernel is built once per Codeception suite rather than once per test method, and `ApiPlatformHelper` takes it before each method runs. The container is still reset between methods, which is what lets each method bind its own stubs—a service already bound in the container cannot be replaced.
+With `bootOnce`, the kernel is built once per Codeception suite rather than once per test method, and `ApiPlatformHelper` takes it before each method runs. The container is still reset between methods, which is what lets each method bind its own stubs — a service already bound in the container cannot be replaced.
 
 ### Add bundles and package configuration to the test kernel
 
@@ -1277,7 +1277,7 @@ $wishlistTransfer = $this->tester->haveWishlist([WishlistTransfer::FK_CUSTOMER =
 
 The authenticated customer transfer comes from the core `\SprykerTest\Shared\Customer\Helper\CustomerDataHelper`: `haveCustomerTransfer()` for the logic tier and `haveCustomer()` for the integration tier. The API test lanes carry no customer code of their own.
 
-Authenticate with `\SprykerTest\ApiPlatform\Helper\ApiLoginHelper`—`actingAsCustomer()`, `actingAsCompanyUser()`, `actingWithScopes()`, or `actingWithInvalidToken()`. A request left anonymous exercises the real firewall. Dispatch requests with `\SprykerTest\ApiPlatform\Helper\ApiRequestHelper`, for example `$this->tester->handleApiRequest('GET', '/wishlists/' . $uuid)`. Enable `\SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper` in any Codeception suite that mints or verifies a real token.
+Authenticate with `\SprykerTest\ApiPlatform\Helper\ApiLoginHelper` — `actingAsCustomer()`, `actingAsCompanyUser()`, `actingWithScopes()`, or `actingWithInvalidToken()`. A request left anonymous exercises the real firewall. Dispatch requests with `\SprykerTest\ApiPlatform\Helper\ApiRequestHelper`, for example `$this->tester->handleApiRequest('GET', '/wishlists/' . $uuid)`. Enable `\SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper` in any Codeception suite that mints or verifies a real token.
 
 ## Troubleshooting
 

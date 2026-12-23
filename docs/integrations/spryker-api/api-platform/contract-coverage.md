@@ -1,7 +1,7 @@
 ---
 title: Prove API Platform contract coverage
 description: Declare which API Platform operations, validation rules, and response attributes your tests cover, and let a CI gate fail the build on any gap.
-last_updated: Dec 22, 2026
+last_updated: Dec 23, 2026
 template: howto-guide-template
 related:
   - title: Test API Platform resources
@@ -183,7 +183,7 @@ The following checks also apply to declarations that your tests may already have
 |-----------|-----------------------------------|
 | `validation-evidence` | A `#[CoversApiValidation]` that no `422` response proves. |
 | `non-empty-arrays` | A required response attribute that the test asserts only as `[]` or `null`. |
-| `error-codes` | A response with an error code that its status does not declare. |
+| `error-codes` | A response with an error code that is missing from the `codes` of its status. A status without `codes` is not checked. |
 
 </div>
 
@@ -199,7 +199,7 @@ Each code becomes one coverage item, for example `DELETE /carts/{cartId}/voucher
 #[CoversApiOperation('DELETE', '/carts/{cartId}/vouchers/{code}', status: Response::HTTP_UNPROCESSABLE_ENTITY, code: '3301')]
 ```
 
-When `error-codes` is enforced, a response that carries a code that its status does not declare fails the test. The shared error codes of the API, such as `803` on the Storefront API, are accepted on every status that declares codes, and they need no test. See [Shared error codes](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#shared-error-codes).
+When `error-codes` is enforced, a response fails the test if its status declares `codes` and the error code of the response is not one of them. A status without `codes` is not checked. The shared error codes of the API, such as `803` on the Storefront API, are accepted on every status that declares codes, and they need no test. See [Shared error codes](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#shared-error-codes).
 
 ### Error mappings
 

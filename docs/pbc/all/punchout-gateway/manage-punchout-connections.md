@@ -1,7 +1,7 @@
 ---
 title: Manage PunchOut connections
 description: Use the Back Office UI to create, configure, and maintain PunchOut connections and their customer credentials.
-last_updated: June 19, 2026
+last_updated: Dec 23, 2026
 template: howto-guide-template
 ---
 
@@ -15,7 +15,8 @@ The grid shows:
 
 - ID
 - Name
-- Protocol type (`oci` or `cxml`)
+- Protocol (`oci` or `cxml`)
+- Channel (*Yves* or *Storefront API*)
 - Status
 - Store
 - Actions: *View*, *Edit*, *Activate*/*Deactivate*, *Delete*
@@ -25,36 +26,52 @@ The grid shows:
 1. On the connections grid, select *Create connection*.
 2. Fill in the common fields:
 
-   | Field | Notes                                                                                                                                                                                           |
+   <div class="width-100">
+
+   | Field | Notes |
    |-------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-   | **Connection Name** | Human-readable label. Required. Up to 255 characters. Not unique.                                                                                                                               |
-   | **Store** | Store the buyer must be logged in to.                                                                                                                                                           |
-   | **Protocol Type** | `oci` or `cxml`. Cannot be changed after the connection is created.                                                                                                                             |
+   | **Connection Name** | Human-readable label. Required. Up to 255 characters. Not unique. |
+   | **Store** | Store the buyer must be logged in to. |
+   | **Protocol Type** | `oci` or `cxml`. Cannot be changed after the connection is created. |
+   | **Channel** | The application that handles the PunchOut requests of this connection. Select **Yves** for a shop with the Yves storefront. Select **Storefront API** for a shop with its own frontend. The connection rejects requests from the other channel. |
+   | **Frontend start URL** | Shown and required only for the **Storefront API** channel. The page of your frontend that starts the PunchOut session, for example, `https://shop.example.com/punchout`. Only `https://` URLs are allowed. |
    | **Processor Plugin Class** | FQCN of a `PunchoutProcessorPluginInterface` (or `PunchoutCxmlProcessorPluginInterface`) implementation. The dropdown only offers plugins whose `getType()` matches the selected protocol type. |
-   | **Active** | When unchecked, requests posted to this connection are rejected.                                                                                                                                |
-   | **Allow iFrame** | When checked, the Storefront emits the iframe-friendly CSP headers while the session is active.                                                                                                 |
+   | **Active** | When unchecked, requests posted to this connection are rejected. |
+   | **Allow iFrame** | When checked, the Storefront emits the iframe-friendly CSP headers while the session is active. Applies only to the **Yves** channel. |
+
+   </div>
 
 3. Fill in the protocol-specific fields, shown dynamically, when you select the protocol type.
 
    **cXML**
 
-   | Field | Notes                                                                                                                                 |
+   <div class="width-100">
+
+   | Field | Notes |
    |-------|---------------------------------------------------------------------------------------------------------------------------------------|
-   | **Sender Identity** | Must be unique. The buyer's `Header/Sender/Credential/Identity` is matched against this value.                                        |
+   | **Sender Identity** | Must be unique. The buyer's `Header/Sender/Credential/Identity` is matched against this value. |
    | **Sender Shared Secret** | The secret is stored hashed with `password_hash()`. The incoming `SharedSecret` is later verified with `password_verify()`. |
+
+   </div>
 
    The cXML request URL is fixed at `/punchout-cxml-setup`, optionally followed by a slug. To target a specific connection, post to `/punchout-cxml-setup/<slug>`.
 
    **OCI**
 
+   <div class="width-100">
+
    | Field | Notes |
    |-------|-------|
    | **Request URL** | A slug appended to `/punchout-gateway/oci/`. Only `_`, `-`, letters, and digits are allowed. |
-   | **Form Method** | HTTP method the buyer uses to submit the OCI login form (`POST` or `GET`). |
+   | **Form Method** | HTTP method the buyer uses to submit the OCI login form (`POST` or `GET`). The **Storefront API** channel supports only `POST`. |
    | **Username Field Name** | Form field name carrying the username; defaults to `USERNAME`. |
    | **Password Field Name** | Form field name carrying the password; defaults to `PASSWORD`. |
 
+   </div>
+
 4. Save the form. The new connection appears in the grid.
+
+For the full setup of the **Storefront API** channel, see [Integrate PunchOut Gateway with the Storefront API](/docs/pbc/all/punchout-gateway/integrate-punchout-gateway-with-the-storefront-api.html).
 
 ## Edit a connection
 
@@ -86,6 +103,8 @@ To add a row, click one of the *Add Field Mapping* or *Add Extrinsic Field Mappi
 
 The **Source** field accepts the following values:
 
+<div class="width-100">
+
 | Source value | Meaning |
 |--------------|---------|
 | *(empty)* | The target field is skipped, and the built-in default applies. |
@@ -93,16 +112,22 @@ The **Source** field accepts the following values:
 | `"EA"` or `'EA'` | A literal constant. The quoted text is used as is. |
 | `item.sku&"_suffix"` | A concatenation. Segments joined with `&` are resolved individually and joined into a single string. |
 
+</div>
+
 The **Source** field is an autocomplete combobox that suggests the available source paths as you type.
 
 ![Source field autocomplete suggesting item and quote field paths](https://spryker.s3.eu-central-1.amazonaws.com/docs/pbc/all/punchout-gateway/punchout-source-expression-autocomplete.png)
 
 The following source keys are available by default:
 
+<div class="width-100">
+
 | Key | Source |
 |-----|--------|
 | `item` | Fields of the current cart item. |
 | `quote` | Fields of the current quote. |
+
+</div>
 
 ### Extrinsic name rules
 
@@ -136,12 +161,16 @@ Credentials are required only for OCI connections. They map a username and passw
 2. Select *Add credential*.
 3. Fill in:
 
+   <div class="width-100">
+
    | Field | Notes |
    |-------|-------|
    | **Username** | Sent by the buyer in the `usernameField` form field. |
    | **Password** / **Repeat Password** | Stored as a `password_hash()` value. |
    | **Customer ID** | The Spryker customer to log in when this credential authenticates. Use the customer autocomplete (powered by `CustomerSuggestController`). |
    | **Active** | When unchecked, the credential is rejected even if the username and password match. |
+
+   </div>
 
 4. Save.
 

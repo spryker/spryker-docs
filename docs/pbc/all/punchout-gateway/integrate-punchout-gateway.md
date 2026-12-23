@@ -1,7 +1,7 @@
 ---
 title: Integrate PunchOut Gateway
 description: Integrate PunchOut Gateway into a Spryker shop.
-last_updated: Jun 24, 2026
+last_updated: Dec 23, 2026
 template: howto-guide-template
 redirect_from:
   - /docs/pbc/all/punchout-management/base-shop/punchout-gateway.html
@@ -9,6 +9,8 @@ redirect_from:
 ---
 
 This document describes how to integrate the PunchOut Gateway module into a Spryker shop.
+
+If your shop has its own frontend instead of Yves, see [Integrate PunchOut Gateway with the Storefront API](/docs/pbc/all/punchout-gateway/integrate-punchout-gateway-with-the-storefront-api.html).
 
 ## 1. Install the module
 
@@ -229,6 +231,7 @@ After completing the steps above:
 
 ## Additional links
 
+- [Integrate PunchOut Gateway with the Storefront API](/docs/pbc/all/punchout-gateway/integrate-punchout-gateway-with-the-storefront-api.html) — PunchOut for headless shops.
 - [Manage PunchOut connections](/docs/pbc/all/punchout-gateway/manage-punchout-connections.html) — Back Office workflow for connections and credentials.
 - [Project configuration for PunchOut Gateway](/docs/pbc/all/punchout-gateway/project-configuration-for-punchout-gateway.html) — connection columns, processor and form-handler plugins, endpoints.
 - [PunchOut Protocols Coverage](/docs/pbc/all/punchout-gateway/punchout-protocol-coverage.html) — cXML and OCI field-by-field mapping.

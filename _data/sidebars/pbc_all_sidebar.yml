@@ -3830,6 +3830,8 @@ entries:
         nested:
           - title: Integrate PunchOut Gateway
             url: /docs/pbc/all/punchout-gateway/integrate-punchout-gateway.html
+          - title: Integrate PunchOut Gateway with the Storefront API
+            url: /docs/pbc/all/punchout-gateway/integrate-punchout-gateway-with-the-storefront-api.html
           - title: Project configuration for PunchOut Gateway
             url: /docs/pbc/all/punchout-gateway/project-configuration-for-punchout-gateway.html
           - title: Manage PunchOut connections

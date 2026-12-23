@@ -1,7 +1,7 @@
 ---
 title:  PunchOut Gateway
 description: Find out how PunchOut Gateway works in the Spryker Shop
-last_updated: May 29, 2026
+last_updated: Dec 23, 2026
 template: howto-guide-template
 redirect_from:
   - /docs/integrations/custom-building-integrations/punchout-development-plan.html
@@ -25,6 +25,8 @@ For cXML flow, a single cart is created or reused for each `BuyerCookie` value.
 ### Additional links
 
 [Integration guide](/docs/pbc/all/punchout-gateway/integrate-punchout-gateway.html) explains how to enable cXML and OCI PunchOut flows in your Spryker shop.
+
+[Storefront API integration guide](/docs/pbc/all/punchout-gateway/integrate-punchout-gateway-with-the-storefront-api.html) explains how to enable these flows in a headless shop.
 
 [Project Configuration](/docs/pbc/all/punchout-gateway/project-configuration-for-punchout-gateway.html) contains details about fine-tuning the integration on the project level.
 

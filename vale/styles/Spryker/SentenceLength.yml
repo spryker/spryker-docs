@@ -1,0 +1,7 @@
+extends: occurrence
+message: "This sentence has more than 25 words. Split it into shorter sentences."
+level: warning
+scope: sentence
+ignorecase: false
+max: 25
+token: '\b(\w+)\b'

@@ -1,7 +1,7 @@
 ---
 title: Upgrade Workflow
 description: Upgrade a heavily customized Spryker project to a newer release — driven by the spryker-upgrade skill and its deterministic damage detectors
-last_updated: Dec 16, 2026
+last_updated: Dec 24, 2026
 keywords: ai, ai-dev, claude, claude code, copilot, spryker-upgrade, upgrade, migration, composer, release, security fixes, performance, release steps
 template: concept-topic-template
 related:
@@ -122,7 +122,7 @@ The dependency between the detectors is real. The skill runs them in the correct
 
 ## Security fixes
 
-The skill reads the security release notes that Spryker published after the starting release — for example, [Security release notes 202610.0](/docs/about/all/releases/security-releases/security-release-notes-202610.0.html). For each issue, it checks the installed module version in `composer.lock`:
+The skill reads the security release notes that Spryker published after the starting release. For each issue, it checks the installed module version in `composer.lock`:
 
 - **The module is below its fixed version** — the skill raises the module's constraint to the fixed version and updates it, as its own commit. When that does not resolve, the skill gives the developer the output of `composer why-not`.
 - **The fix needs extra steps** — a module update alone does not always fix an issue. The skill applies the code and configuration steps as their own commit. Steps for the environments go into the release steps.

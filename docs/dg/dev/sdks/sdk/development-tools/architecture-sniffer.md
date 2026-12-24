@@ -36,8 +36,6 @@ related:
     link: docs/dg/dev/sdks/sdk/development-tools/static-security-checker.html
   - title: Tooling config file
     link: docs/dg/dev/sdks/sdk/development-tools/tooling-configuration-file.html
-  - title: What static analysis proves
-    link: docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html
 ---
 
 We use our [Architecture Sniffer Tool](https://github.com/spryker/architecture-sniffer) to ensure the quality of Spryker project architecture. The tool builds on [PHP Mess Detector](https://phpmd.org) and ships the project ruleset:

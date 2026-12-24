@@ -34,8 +34,6 @@ related:
     link: docs/dg/dev/sdks/sdk/development-tools/static-security-checker.html
   - title: Tooling config file
     link: docs/dg/dev/sdks/sdk/development-tools/tooling-configuration-file.html
-  - title: What static analysis proves
-    link: docs/dg/dev/guidelines/testing-guidelines/what-static-analysis-proves.html
 ---
 
 To correspond to [PSR-2](http://www.php-fig.org/psr/psr-2/) and additional standards, we integrated the well known [PHPCodeSniffer](https://github.com/squizlabs/PHP_CodeSniffer).

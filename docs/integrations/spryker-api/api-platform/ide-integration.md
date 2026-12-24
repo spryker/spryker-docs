@@ -1,7 +1,7 @@
 ---
 title: IDE integration for API Platform schemas
 description: Set up PHPStorm or VSCode for autocomplete, inline documentation, and real-time validation of API Platform resource and validation YAML files.
-last_updated: Jul 31, 2026
+last_updated: Dec 22, 2026
 template: howto-guide-template
 related:
   - title: API Platform
@@ -99,6 +99,8 @@ The JSON Schema covers the full resource and validation surface. The most common
 
 ### Resource root
 
+<div class="width-100">
+
 | Field | Required | Description |
 |---|---|---|
 | `shortName` | yes | Resource identifier used in URLs. |
@@ -111,15 +113,34 @@ The JSON Schema covers the full resource and validation surface. The most common
 | `paginationEnabled` | no | Enables pagination for collection operations. |
 | `paginationItemsPerPage` | no | Default page size. |
 
+</div>
+
 ### Operation types
 
 `Get`, `GetCollection`, `Post`, `Put`, `Patch`, `Delete`.
+
+### Operation keys
+
+The JSON Schema describes these keys of an operation, next to `type`. For the full list, see [Resource schemas — Operation options](/docs/integrations/spryker-api/api-platform/resource-schemas.html#operation-options).
+
+<div class="width-100">
+
+| Key | Description |
+|---|---|
+| `security` | Security expression of the operation. |
+| `denormalizationContext` | Serializer context for the request body, for example `groups`. |
+| `inputFormats` | Media types that the request body accepts, as format name to MIME types. |
+| `headers` | Response headers that API Platform adds to the successful response, as header name to string value. |
+
+</div>
 
 ### Property types
 
 `string`, `integer`, `number`, `boolean`, `array`, `object`, `map`, `mixed`. Short aliases `int`, `bool`, `str`, and `arr` are accepted and normalized. Use `map` for structured JSON payloads with a known shape but no dedicated class—it is the recommended type for such payloads, documented via `openapiContext`. For the full type reference, see [Resource schemas — Property types](/docs/integrations/spryker-api/api-platform/resource-schemas.html#property-types).
 
 ### Property attributes
+
+<div class="width-100">
 
 | Attribute | Description |
 |---|---|
@@ -128,7 +149,11 @@ The JSON Schema covers the full resource and validation surface. The most common
 | `required` | Required when creating the resource. |
 | `writable` | Whether the property can be written via the API (default: `true`). |
 | `readable` | Whether the property can be read via the API (default: `true`). |
+| `groups` | Serialization groups that decide which write operations accept the property. |
+| `responseOptional` | Exempts the property from the required response attribute check of the contract coverage. |
 | `openapiContext` | Additional OpenAPI attributes (example, format, etc.). |
+
+</div>
 
 For the full attribute list, see the [resource schemas reference](/docs/integrations/spryker-api/api-platform/resource-schemas.html).
 
@@ -146,6 +171,7 @@ For the full attribute list, see the [resource schemas reference](/docs/integrat
 - **Property names** must match `^[a-zA-Z_][a-zA-Z0-9_]*$`. Hyphens and other special characters are rejected.
 - **Booleans** must be lowercase (`true` / `false`) in YAML.
 - **Types** must be one of the allowed values or aliases listed above. Custom strings are rejected.
+- **Keys that are missing in the JSON Schema** are shown as unknown, although the generator accepts them. Examples are the resource keys `commonErrorCodes`, `errorMappings`, `security`, and `codeBucket`, and the property keys `allowWhitespace`, `syntheticIdentifier`, `collectionOnly`, `itemOnly`, and `writableOn`. Do not remove a key only because your IDE flags it. To check the schema, run `api:generate` without `--validate-only`. It reports every invalid schema and exits with an error. With `--validate-only`, the command can succeed although a schema is invalid.
 
 ### Schema changes not reflected
 

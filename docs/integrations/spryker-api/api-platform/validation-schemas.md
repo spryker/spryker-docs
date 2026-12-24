@@ -1,7 +1,7 @@
 ---
 title: Validation schemas
 description: Understanding API Platform validation schema definitions in Spryker.
-last_updated: Jul 31, 2026
+last_updated: Dec 22, 2026
 template: concept-topic-template
 related:
   - title: API Platform
@@ -14,6 +14,10 @@ related:
     link: docs/integrations/spryker-api/api-platform/enablement.html
   - title: Test API Platform resources
     link: docs/integrations/spryker-api/api-platform/testing.html
+  - title: Troubleshooting
+    link: docs/integrations/spryker-api/api-platform/troubleshooting.html
+  - title: Symfony Validation documentation
+    link: https://symfony.com/doc/current/validation.html
 redirect_from:
   - /docs/dg/dev/architecture/api-platform/validation-schemas.html
 ---
@@ -138,6 +142,28 @@ API Platform supports all Symfony validation constraints out of the box.
     value: "today"
     message: "Must be a future date"
 ```
+
+### Boolean constraints
+
+A `Type` constraint cannot reject a wrong boolean value. The Backend API converts the submitted value to a boolean before any constraint runs, so every value passes. For example, the string `"false"` would become `true`. Use the `StrictBoolean` constraint instead. It checks the value as the client sent it and accepts only a JSON boolean or one of the strings `"true"` and `"false"`. It rejects values such as `"yes"`, `1`, `0`, and `"True"`. It also converts the accepted strings to real booleans before the resource receives them, so `"false"` stays `false`:
+
+```yaml
+post:
+  isActive:
+    - Spryker\ApiPlatform\Validation\Constraint\StrictBoolean:
+        message: 'This value should be of type bool.'
+
+patch:
+  isActive:
+    - Optional:
+        constraints:
+          - Spryker\ApiPlatform\Validation\Constraint\StrictBoolean:
+              message: 'This value should be of type bool.'
+```
+
+Without a `message`, the constraint uses `This value should be a boolean, or the string "true" or "false".`
+
+`StrictBoolean` works only on top-level attributes of `data.attributes`. On a property of a nested object it has no effect, so a wrong value passes without an error.
 
 ### Security constraints
 
@@ -316,6 +342,27 @@ use Spryker\Zed\Stock\Business\Validator\InStock;
 public array $items = [];
 ```
 
+### Sequentially in an optional field
+
+`Sequentially` runs its constraints one after another and stops at the first violation, so a client gets one error for each field. In a `patch` rule, wrap the `Sequentially` constraint in `Optional`. A field that the request does not send is then not validated, as for any other optional field:
+
+```yaml
+patch:
+  quantity:
+    - Optional:
+        constraints:
+          - Sequentially:
+              constraints:
+                - Type:
+                    type: numeric
+                - GreaterThanOrEqual:
+                    value: 0
+```
+
+The generator marks each nested constraint as optional. If the request sends the field, all constraints apply in order.
+
+When a client sends a value of the wrong type, the error names the type that the validation rule declares, for example `numeric`, and not the PHP type of the property. This also applies when the `Type` constraint is nested in `Sequentially`.
+
 ## Operation-specific validation
 
 Define different validation rules for different operations:
@@ -351,6 +398,24 @@ The operation names map to HTTP methods:
 - `put` → PUT (replace)
 - `patch` → PATCH (update)
 - `delete` → DELETE (remove)
+
+## Whitespace in submitted strings
+
+Before validation, API Platform trims leading and trailing whitespace from the strings in `data.attributes` of the request body. Your constraints, for example `NotBlank` and `Length`, therefore see the trimmed value. To validate a value as sent, for example a password, set `allowWhitespace: true` on the property in the resource schema. For details, see [Resource schemas](/docs/integrations/spryker-api/api-platform/resource-schemas.html#allowwhitespace).
+
+## Translate validation messages
+
+API Platform translates validation messages into the locale of the request. For the Storefront API, the locale comes from the `Accept-Language` header and the locales of the current store. For the Backend API, it comes from the `Accept-Language` header and the locales of the system configuration. For details, see [Request locale](/docs/integrations/spryker-api/api-platform/configuration.html#request-locale).
+
+You can translate the validation messages that you declare in your project, for example the `message` of a constraint in a `.validation.yml` file. Create one CSV file for each locale in the `data/translation/Api` directory of the project module, for example `src/Pyz/Customer/data/translation/Api/de_DE.csv`. Spryker modules ship their translations in the same way. Each line has the message and its translation, separated by a comma:
+
+```csv
+"Resource id is not specified.","Die Ressourcen-ID ist nicht angegeben."
+```
+
+API Platform registers the files of all modules in the configured `sourceDirectories()` automatically, in the `validators` translation domain. `src/Pyz` must be one of these directories. You do not need to list the files in the project configuration.
+
+Do not add the default messages of Symfony constraints to these files. `symfony/validator` already translates them in every locale that it supports.
 
 ## Validation constraint deduplication
 
@@ -529,12 +594,3 @@ post:
     - Email             # Deduplicated from both layers
     - \Pyz\Zed\Customer\Business\Validator\CompanyEmailDomain # Added in project layer
 ```
-
-## Next steps
-
-- [API Platform](/docs/integrations/spryker-api/api-platform/api-platform.html) - Architecture overview
-- [Resource schemas](/docs/integrations/spryker-api/api-platform/resource-schemas.html) - Define resource structure
-- [Implement an API Platform resource](/docs/integrations/spryker-api/api-platform/enablement.html) - Creating resources
-- [Test API Platform resources](/docs/integrations/spryker-api/api-platform/testing.html) - Writing and running tests
-- [Troubleshooting](/docs/integrations/spryker-api/api-platform/troubleshooting.html) - Common issues
-- [Symfony Validation Documentation](https://symfony.com/doc/current/validation.html) - Official Symfony validation docs

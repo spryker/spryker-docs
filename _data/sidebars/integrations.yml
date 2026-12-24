@@ -211,6 +211,8 @@ entries:
         url: /docs/integrations/spryker-api/migrate-from-glue-to-api-platform/migrate-to-api-platform-status.html
       - title: Upgrade API Platform resources to typed nested objects
         url: /docs/integrations/spryker-api/migrate-from-glue-to-api-platform/upgrade-to-api-platform-typed-nested-objects.html
+      - title: Upgrade to API Platform 5
+        url: /docs/integrations/spryker-api/migrate-from-glue-to-api-platform/upgrade-to-api-platform-5.html
     - title: Spryker API Errors and Troubleshooting
       url: /docs/integrations/spryker-api/spryker-api-errors-and-troubleshooting.html
   - title: Custom building integrations

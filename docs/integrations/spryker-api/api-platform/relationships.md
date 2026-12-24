@@ -1,7 +1,7 @@
 ---
 title: Resource relationships
 description: Configure and use relationships in API Platform to include related resources.
-last_updated: Dec 9, 2026
+last_updated: Dec 18, 2026
 template: concept-topic-template
 related:
   - title: API Platform
@@ -413,7 +413,7 @@ GET /concrete-products/066_23294028?include=concrete-product-prices,concrete-pro
 
 The response contains `concrete-product-availabilities` only. A direct request to `/concrete-products/066_23294028/concrete-product-prices` returns `403`.
 
-Set `uriTemplate` on the include to the route of the target resource the include corresponds to. The framework uses it to select the operation whose `security` is evaluated. For the selection rules and the expression variables, see [Security of included resources](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#security-of-included-resources).
+The check runs in `RelationshipAccessChecker`, through `RelationshipAccessCheckerInterface::isGranted()`. Set `uriTemplate` on the include to the route of the target resource the include corresponds to. The framework uses it to select the operation whose `security` is evaluated. For the selection rules and the expression variables, see [Security of included resources](/docs/integrations/spryker-api/authenticating-and-authorization/security.html#security-of-included-resources).
 
 **Includes with `resolverClass`.** The framework does not check access. The resolver must return only the resources that the current user is allowed to read. Do not rely on the `security` expression of the target resource, and do not rely on the parent being visible to the user: a parent collection can contain items of other users, such as the company users of the same company.
 

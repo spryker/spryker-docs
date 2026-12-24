@@ -1,7 +1,7 @@
 ---
 title: API Platform security
 description: Understanding authentication and authorization in API Platform resources.
-last_updated: Dec 9, 2026
+last_updated: Dec 22, 2026
 template: concept-topic-template
 related:
   - title: API Platform
@@ -40,6 +40,14 @@ When a request includes an `Authorization: Bearer <token>` header, the following
 4. An `ApiUser` object is created with the extracted claims and made available through Symfony's security system.
 
 If no `Authorization` header is present, the request proceeds as unauthenticated. Resources that require authentication must enforce it using security expressions.
+
+The `OauthAuthenticator` does not run for the endpoints that issue tokens or sign a user in. A stale `Authorization` header on these requests therefore cannot turn a login request into `401`:
+
+- `/token`, `/access-tokens`, and `/refresh-tokens`
+- `GET /identity-providers`
+- `GET /identity-providers/{identityProvider}`
+- `POST /identity-providers/{identityProvider}/authorization-requests`
+- `POST /identity-providers/{identityProvider}/access-tokens`
 
 ### Resolving the user behind a token
 
@@ -174,6 +182,20 @@ For an include declared with `uriVariableMappings`:
 - The URI variables of the include are available as expression variables. The `object` variable is `null`, because the check runs before the resources are loaded.
 - The operation is selected by the `uriTemplate` of the include. Without a matching `uriTemplate`, the framework takes the read operations that have the same URI variables as the include. If none match, every read operation of the target resource must grant access.
 
+The check is done by `Spryker\ApiPlatform\Relationship\RelationshipAccessChecker`, which implements `RelationshipAccessCheckerInterface::isGranted()`. The relationship configuration that API Platform compiles for each include holds the target resource class and the `uriTemplate` of the include for it.
+
+{% info_block warningBox "When an include is not checked" %}
+
+The framework returns the related resources without an access check in these cases:
+
+- Neither the selected read operation nor its resource declares a `security` expression.
+- The target resource has no `Get` or `GetCollection` operation.
+- The Symfony `SecurityBundle` is not registered in the `config/<Application>/bundles.php` file of the application. If a `.resource.yml` file declares a security expression, the container build fails instead. For the setup, see [Integrate API Platform security](/docs/integrations/spryker-api/authenticating-and-authorization/integrate-api-platform-security.html).
+
+Declare a `security` expression on every resource that needs protection, also when clients reach it only through `?include=`.
+
+{% endinfo_block %}
+
 {% info_block warningBox "Custom resolvers own their authorization" %}
 
 A relationship resolver set with `resolverClass` returns resources directly, so the `security` expression of the target resource is not applied to them. The resolver must return only the data that the current user is allowed to read. For example, a resolver that loads wishlists by the customer reference of the parent returns them only when the parent is the authenticated customer. See [Custom relationship resolvers](/docs/integrations/spryker-api/api-platform/relationships.html#custom-relationship-resolvers).
@@ -251,6 +273,10 @@ resource:
   securityGetStatusCode: 404
   securityBearerAuthRequired: true
 ```
+
+### Permission check for each operation
+
+You can make a security voter decide on each operation separately. With the `operation_permission_check` option, API Platform adds an `is_granted()` check of a permission identifier, such as `api.storefront.orders.get-collection`, to the security expression of every operation. For the setup and the `api:permission-registry:dump` command, see [Check permissions for each operation](/docs/integrations/spryker-api/api-platform/configuration.html#check-permissions-for-each-operation).
 
 ## Roles and OAuth scope mapping
 
@@ -334,12 +360,17 @@ class CustomersStorefrontProcessor extends AbstractStorefrontProcessor
 
 The `ApiUser` object provides the following methods:
 
+<div class="width-100">
+
 | Method | Return Type | Description |
 |--------|-------------|-------------|
 | `getUserIdentifier()` | `string` | The user ID extracted from the JWT token |
 | `getRoles()` | `array` | All roles including `ROLE_USER` and scope-mapped roles |
 | `getOauthClientId()` | `string` | The OAuth client ID from the token |
 | `getOauthAccessTokenId()` | `string` | The OAuth access token ID |
+| `getUserData()` | `array` | The user data from the JSON in the `sub` claim of the token, or an empty array if `sub` does not contain JSON |
+
+</div>
 
 ## Error responses
 
@@ -364,3 +395,23 @@ Error responses keep the Glue-compatible JSON:API format. The exact response dep
 - **GET requests on resources with `securityGetStatusCode`**: instead of `403`, the response is rewritten to the configured status—typically `404` with the provider's not-found error—so the API does not reveal whether a resource exists for someone else's account.
 
 - **Resources that do not require Bearer tokens** (`securityBearerAuthRequired` not set, for example agent endpoints): an unauthenticated denial returns `401` with the resource's configured error code.
+
+- **Authenticated user refused by a project voter for restricted content**: Customer Access itself refuses only callers without a token. To refuse authenticated callers too, enable the [permission check for each operation](#permission-check-for-each-operation) and register a voter in your project. When the voter refuses an operation whose resource belongs to a restricted Customer Access content type, it must set the request attribute `_customer_access_denied` to `true`. `CustomerAccessRestApiConfig::getCustomerAccessContentTypeToResourceTypeMapping()` defines which resources belong to a content type. The API then returns `403 Forbidden` with the error code `803` and the detail `Access to this content is restricted.`:
+
+  ```json
+  {
+      "errors": [
+          {
+              "code": "803",
+              "status": 403,
+              "detail": "Access to this content is restricted."
+          }
+      ]
+  }
+  ```
+
+### Shared error codes
+
+Some error codes can occur on every operation of an API, so you do not declare them on each operation. `ApiPlatformConfig::getSharedErrorCodes()` returns them for each status. The Storefront API returns `403` with code `803`. The Backend API has no shared error codes.
+
+API Platform adds the shared codes to the OpenAPI examples of every response that declares `codes` of its own, and the contract coverage check does not demand a test for them. For declaring `codes` in a resource schema, see [Declaring responses and error codes](/docs/integrations/spryker-api/api-platform/resource-schemas.html#declaring-responses-and-error-codes).

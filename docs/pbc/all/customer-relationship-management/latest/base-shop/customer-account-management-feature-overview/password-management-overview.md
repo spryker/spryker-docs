@@ -1,7 +1,7 @@
 ---
 title: Password Management overview
 description: Learn how to manage passwords within the Spryker Back office with this overview guide.
-last_updated: Dec 7, 2026
+last_updated: Dec 24, 2026
 template: concept-topic-template
 originalLink: https://documentation.spryker.com/2021080/docs/password-management-overview
 originalArticleId: 5319cfcb-db06-4238-9f68-c473289b1297
@@ -71,8 +71,6 @@ The limit of the Back Office and Merchant Portal password reset forms applies on
 ### CAPTCHA
 
 If the [CAPTCHA feature](/docs/pbc/all/identity-access-management/latest/install-and-upgrade/install-the-captcha-feature.html) is installed, the password reset forms of the Storefront, Back Office, and Merchant Portal require a CAPTCHA for every request while the **Enable CAPTCHA** setting is on. To switch it on, in the Back Office, go to **Configuration** > **Security** > **CAPTCHA**. Unlike the login forms, the password reset forms ask for the CAPTCHA in both CAPTCHA modes. A request without a valid CAPTCHA solution does not send a reset email.
-
-To install the request limits and the CAPTCHA of the password reset forms in an existing project, see [Security release notes 202612.0](/docs/about/all/releases/security-releases/security-release-notes-202612.0.html#request-limits-and-captcha-for-password-reset).
 
 ## Related Business User documents
 

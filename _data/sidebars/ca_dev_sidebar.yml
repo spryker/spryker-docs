@@ -127,6 +127,8 @@ entries:
         url: /docs/ca/dev/create-and-restore-database-backups.html
       - title: Add variables in the Parameter Store
         url: /docs/ca/dev/add-variables-in-the-parameter-store.html
+      - title: Update variables in the Parameter Store
+        url: /docs/ca/dev/update-variables-in-the-parameter-store.html
       - title: Email service
         url: /docs/ca/dev/email-service/email-service.html
         nested:

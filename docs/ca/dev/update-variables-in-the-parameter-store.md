@@ -13,7 +13,7 @@ To create a variable, see [Add variables in the Parameter Store](/docs/ca/dev/ad
 ## Prerequisites
 
 - You have access to the AWS account of the environment you want to update. By default, each environment has a separate AWS account.
-- The variable is customer-owned and has `public` in its path, for example, `/fashion_club_store/staging/secret/application/public/mail_token`. You cannot update Spryker-owned variables or variables with `limited` in their path. To request a change to these variables, create a request in the [Support Portal](https://portal.spryker.com/).
+- The variable is customer-owned and has `public` in its path, for example, `/fashion_club_store/staging/secret/app/public/mail_token`. You cannot update Spryker-owned variables or variables with `limited` in their path. To request a change to these variables, create a request in the [Support Portal](https://portal.spryker.com/).
 
 If you are rotating a credential of a third-party service, create the new credential in that service first. Keep the old credential active until you have verified the new one, so that the integration keeps working during the update.
 
@@ -42,7 +42,7 @@ Running containers do not pick up changes from the Parameter Store automatically
 
 | BUCKET | USED BY | PIPELINE |
 |---|---|---|
-| `application` | Application services | `ECS-updater-{project}-{environment}` |
+| `app` | Application services | `ECS-updater-{project}-{environment}` |
 | `scheduler` | Scheduler | `Rollout_Scheduler_{project}-{environment}` |
 | `common` | All resource types | `NORMAL_Deploy_Spryker_{project}-{environment}` |
 

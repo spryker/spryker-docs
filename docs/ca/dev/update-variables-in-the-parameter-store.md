@@ -30,7 +30,7 @@ If you are rotating a credential of a third-party service, create the new creden
 8. Click the name of the variable again, and on the **Overview** tab, check that the version number has increased by one.
 9. To check the value of a secret, click **Show** under the masked value.
 
-![The masked value of a secret in the Parameter Store with the Show link under it](/images/ca/parameter-store/aws-parameter-store-show-secret.png)
+![The masked value of a secret in the Parameter Store with the Show link under it](https://spryker.s3.eu-central-1.amazonaws.com/docs/cloud/spryker-cloud-commerce-os/parameter-store/aws-parameter-store-show-secret.png)
 
 The new value is now stored, but your environment still uses the old one. To start using the new value, apply the change.
 
@@ -59,7 +59,7 @@ To run the pipeline, do the following:
 3. Click **Release change**.
 4. In the **Release change** window, click **Release**.
 
-![The Pipelines page in AWS CodePipeline with the Release change button above the list of pipelines](/images/ca/parameter-store/aws-codepipeline-pipelines-list.png)
+![The Pipelines page in AWS CodePipeline with the Release change button above the list of pipelines](https://spryker.s3.eu-central-1.amazonaws.com/docs/cloud/spryker-cloud-commerce-os/parameter-store/aws-codepipeline-pipelines-list.png)
 
 When the **Latest execution status** of the pipeline is **Succeeded**, your environment uses the new value.
 

@@ -30,8 +30,6 @@ If you are rotating a credential of a third-party service, create the new creden
 8. Click the name of the variable again, and on the **Overview** tab, check that the version number has increased by one.
 9. To check the value of a secret, click **Show** under the masked value.
 
-![The masked value of a secret in the Parameter Store with the Show link under it](https://spryker.s3.eu-central-1.amazonaws.com/docs/cloud/spryker-cloud-commerce-os/parameter-store/aws-parameter-store-show-secret.png)
-
 The new value is now stored, but your environment still uses the old one. To start using the new value, apply the change.
 
 To update the variable in another environment, such as production, repeat the procedure in the AWS account of that environment.
@@ -64,8 +62,6 @@ To run the pipeline, do the following:
 
 The deployment does not continue until you approve it. For details, see [Run a deployment pipeline](/docs/ca/dev/deploy-in-a-production-environment.html#run-a-deployment-pipeline).
 
-![The Pipelines page in AWS CodePipeline with the Release change button above the list of pipelines](https://spryker.s3.eu-central-1.amazonaws.com/docs/cloud/spryker-cloud-commerce-os/parameter-store/aws-codepipeline-pipelines-list.png)
-
 When the **Latest execution status** of the pipeline is **Succeeded**, your environment uses the new value.
 
 ## Verify the change
@@ -89,5 +85,3 @@ If you have already revoked the old credential in the third-party service, resto
 
 - [Working with parameter versions in Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-paramstore-versions.html)
 - [Start a pipeline manually](https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-rerun-manually.html)
-
-The images on this page are from the [AWS Systems Manager User Guide](https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-create-console.html) and the [AWS CodePipeline User Guide](https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-view-console.html), © Amazon Web Services, Inc., used unmodified under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

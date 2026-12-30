@@ -1,7 +1,7 @@
 ---
 title: Add variables in the Parameter Store
 description: Learn to add and manage environment variables in Spryker's Parameter Store, including variable structure guidelines for secure and organized configuration.
-last_updated: Aug 21, 2023
+last_updated: Dec 28, 2026
 template: howto-guide-template
 keywords: environment variable management
 redirect_from:
@@ -17,6 +17,8 @@ redirect_from:
 ---
 
 Variables, such as parameters and secrets, are used for multiple purposes, like storing mail server details or providing Composer authentication details to the build and deploy process securely.
+
+To change the value of an existing variable, see [Update variables in the Parameter Store](/docs/ca/dev/update-variables-in-the-parameter-store.html).
 
 For complex or system-critical changes to variables, we recommend consulting with our support to prevent unexpected issues.
 

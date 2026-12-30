@@ -48,7 +48,7 @@ Running containers do not pick up changes from the Parameter Store automatically
 
 {% info_block warningBox "Full deployment" %}
 
-`NORMAL_Deploy_Spryker_{project}-{environment}` runs a full deployment, which also deploys the latest code from the connected branch. Before you run it in production, make sure that this code is ready to be released.
+`NORMAL_Deploy_Spryker_{project}-{environment}` runs a full deployment. It deploys the application version set in the `desired_version` parameter or, if this parameter is set to `latest`, the head of the connected branch. Before you run the pipeline, check the value of `desired_version` and make sure that the code it deploys is ready to be released. For more information about application versions, see Deploy in a production environment.
 
 {% endinfo_block %}
 
@@ -58,6 +58,11 @@ To run the pipeline, do the following:
 2. On the **Pipelines** page, select the pipeline from the preceding table.
 3. Click **Release change**.
 4. In the **Release change** window, click **Release**.
+5. If you are running `NORMAL_Deploy_Spryker_{project}-{environment}`, approve the deployment:
+   1. In the **Please_approve** stage, click **Review**.
+   2. Review the details and click **Approve**.
+
+The deployment does not continue until you approve it. For details, see [Run a deployment pipeline](/docs/ca/dev/deploy-in-a-production-environment.html#run-a-deployment-pipeline).
 
 ![The Pipelines page in AWS CodePipeline with the Release change button above the list of pipelines](https://spryker.s3.eu-central-1.amazonaws.com/docs/cloud/spryker-cloud-commerce-os/parameter-store/aws-codepipeline-pipelines-list.png)
 
